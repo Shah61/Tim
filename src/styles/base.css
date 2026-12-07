@@ -1,0 +1,215 @@
+/* ============================================================
+   FAHAM — design tokens, stage (desktop canvas) and phone frame
+   ============================================================ */
+
+:root {
+  /* surfaces */
+  --paper: #F4F1E9;
+  --paper-2: #ECE7DB;
+  --paper-3: #E3DDCE;
+  --card: #FFFFFF;
+  --card-2: #FBFAF6;
+
+  /* ink */
+  --ink: #13221C;
+  --ink-2: #47564F;
+  --ink-3: #85908A;
+  --ink-4: #B7BEBA;
+  --line: rgba(19, 34, 28, 0.08);
+  --line-2: rgba(19, 34, 28, 0.14);
+
+  /* brand */
+  --jade: #0E4F3D;
+  --jade-2: #136B52;
+  --jade-3: #1D8A69;
+  --jade-deep: #0A3B2E;
+  --lime: #D2F46C;
+  --lime-2: #E9FBB4;
+  --lime-3: #F4FDD9;
+
+  /* accents */
+  --kunyit: #FFB938;
+  --kunyit-soft: #FFF0CC;
+  --coral: #F2603F;
+  --coral-2: #FF8A70;
+  --coral-soft: #FFE6DF;
+  --good: #14966A;
+  --good-soft: #DBF3E8;
+  --sky: #2F86E0;
+  --sky-soft: #E1EFFD;
+  --lilac: #6D5CE8;
+  --lilac-soft: #ECE9FF;
+  --pink: #E0559A;
+
+  /* type */
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-ui: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-read: var(--font-ui);
+  --font-math: 'Bricolage Grotesque Variable', ui-sans-serif, sans-serif;
+
+  /* shape */
+  --r-xs: 10px;
+  --r-sm: 14px;
+  --r-md: 18px;
+  --r-card: 24px;
+  --r-lg: 30px;
+
+  --shadow-1: 0 1px 1px rgba(19, 34, 28, 0.03), 0 4px 14px -6px rgba(19, 34, 28, 0.12);
+  --shadow-2: 0 1px 2px rgba(19, 34, 28, 0.04), 0 16px 36px -14px rgba(19, 34, 28, 0.28);
+  --shadow-3: 0 30px 80px -24px rgba(10, 30, 24, 0.45);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --safe-top: 54px;
+  --safe-bottom: 34px;
+  --tabbar-h: 92px;
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background: #E9E5DA;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  font-feature-settings: 'ss01' on;
+}
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; }
+img, svg { display: block; }
+::selection { background: var(--lime); color: var(--ink); }
+
+/* ============================================================
+   Stage
+   ============================================================ */
+.stage {
+  position: fixed; inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  background:
+    radial-gradient(1200px 700px at 50% 108%, rgba(210, 244, 108, 0.35), transparent 60%),
+    radial-gradient(900px 600px at 85% -10%, rgba(14, 79, 61, 0.10), transparent 60%),
+    #ECE8DD;
+  overflow: hidden;
+}
+.stage::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(19, 34, 28, 0.10) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+}
+.stage-center { position: relative; display: grid; place-items: center; height: 100vh; z-index: 2; }
+.stage-side { position: relative; z-index: 3; height: 100vh; display: flex; padding: 28px; overflow: hidden; }
+.stage-side.left { justify-content: flex-end; }
+.stage-side.right { justify-content: flex-start; }
+
+/* ============================================================
+   Phone frame
+   ============================================================ */
+.phone-wrap { position: relative; transform-origin: center center; }
+.phone {
+  position: relative;
+  width: 414px; height: 868px;
+  border-radius: 66px;
+  padding: 12px;
+  background: linear-gradient(145deg, #2a2f2d, #0c0f0e 45%, #1d2220);
+  box-shadow:
+    0 0 0 1.5px #3b423f inset,
+    0 0 0 4px #0a0c0b,
+    0 0 0 5px #4a524e,
+    var(--shadow-3),
+    0 60px 120px -40px rgba(14, 79, 61, 0.35);
+}
+.phone-btn { position: absolute; width: 4px; background: #2b302e; border-radius: 3px; }
+.phone-btn.l1 { left: -8px; top: 150px; height: 32px; }
+.phone-btn.l2 { left: -8px; top: 210px; height: 62px; }
+.phone-btn.l3 { left: -8px; top: 286px; height: 62px; }
+.phone-btn.r1 { right: -8px; top: 236px; height: 96px; }
+
+.screen {
+  position: relative;
+  width: 390px; height: 844px;
+  border-radius: 54px;
+  overflow: hidden;
+  background: var(--paper);
+  isolation: isolate;
+  transform: translateZ(0);
+  contain: layout paint;
+}
+.device .screen { width: 100vw; height: 100dvh; border-radius: 0; }
+.device { position: fixed; inset: 0; }
+
+.island {
+  position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+  width: 122px; height: 35px; border-radius: 22px; background: #000;
+  z-index: 200; pointer-events: none;
+}
+.statusbar {
+  position: absolute; top: 0; left: 0; right: 0; height: var(--safe-top);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 30px 0 46px;
+  font-family: var(--font-ui); font-weight: 650; font-size: 15.5px; letter-spacing: -0.01em;
+  z-index: 190; pointer-events: none;
+  transition: color .3s var(--ease-out);
+}
+.statusbar.light { color: #fff; }
+.statusbar.dark { color: var(--ink); }
+.statusbar .sb-icons { display: flex; gap: 6px; align-items: center; }
+.homebar {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  width: 134px; height: 5px; border-radius: 3px; z-index: 190; pointer-events: none;
+  transition: background .3s;
+}
+.homebar.dark { background: rgba(19, 34, 28, 0.85); }
+.homebar.light { background: rgba(255, 255, 255, 0.85); }
+.device .island, .device .statusbar, .device .homebar { display: none; }
+.device { --safe-top: max(env(safe-area-inset-top), 14px); --safe-bottom: max(env(safe-area-inset-bottom), 12px); }
+
+/* ============================================================
+   Mode variables (age-adaptive)
+   ============================================================ */
+.mode-tunas {
+  --font-read: 'Andika', var(--font-ui);
+  --r-card: 28px;
+  --r-md: 22px;
+}
+.mode-primary { --r-card: 26px; }
+
+/* ============================================================
+   Scroll containers
+   ============================================================ */
+.scroll {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar { display: none; }
+.pad { padding-left: 20px; padding-right: 20px; }
+
+/* text helpers */
+.display { font-family: var(--font-display); letter-spacing: -0.025em; font-variation-settings: 'opsz' 48; }
+.h1 { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.04; letter-spacing: -0.035em; margin: 0; }
+.h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: -0.03em; margin: 0; }
+.h3 { font-family: var(--font-display); font-weight: 650; font-size: 19px; line-height: 1.2; letter-spacing: -0.02em; margin: 0; }
+.eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.small { font-size: 13px; }
+.tiny { font-size: 11.5px; }
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.gap-4 { gap: 4px; } .gap-6 { gap: 6px; } .gap-8 { gap: 8px; } .gap-10 { gap: 10px; } .gap-12 { gap: 12px; } .gap-16 { gap: 16px; }
+.grow { flex: 1; min-width: 0; }
+.center { display: grid; place-items: center; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+b, strong { font-weight: 700; }
+.math { font-family: var(--font-math); font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.math i { font-style: italic; font-family: 'Iowan Old Style', 'Palatino', Georgia, serif; font-weight: 500; font-size: 1.08em; }

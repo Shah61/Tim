@@ -1,0 +1,60 @@
+/* ============================================================
+   FX — ambient motion, sparkle and glow
+   ============================================================ */
+
+.fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 205; }
+
+/* drifting colour blobs */
+.blobs { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; filter: blur(34px) saturate(1.2); opacity: .55; }
+.blobs > i { position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%; }
+.blobs > i:nth-child(1) { left: -18%; top: -30%; animation: blob-a 11s ease-in-out infinite; }
+.blobs > i:nth-child(2) { right: -24%; top: 10%; animation: blob-b 13s ease-in-out infinite; opacity: .8; }
+.blobs > i:nth-child(3) { left: 20%; bottom: -46%; animation: blob-c 15s ease-in-out infinite; opacity: .6; }
+@keyframes blob-a { 0%, 100% { transform: translate(0, 0) scale(1) } 50% { transform: translate(26%, 18%) scale(1.2) } }
+@keyframes blob-b { 0%, 100% { transform: translate(0, 0) scale(1.1) } 50% { transform: translate(-30%, 14%) scale(.85) } }
+@keyframes blob-c { 0%, 100% { transform: translate(0, 0) scale(.9) } 50% { transform: translate(-16%, -26%) scale(1.15) } }
+
+/* twinkling stars */
+.twinkles { position: absolute; inset: 0; pointer-events: none; }
+.twinkles svg { position: absolute; animation: twinkle 3s ease-in-out infinite; opacity: 0; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg) } 45% { opacity: .95; transform: scale(1) rotate(45deg) } 60% { opacity: .9; transform: scale(.9) rotate(60deg) } }
+
+/* live mascot */
+.live-kancil { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+.lk-bubble {
+  position: absolute; bottom: calc(100% - 6px); left: 50%; translate: -50% 0; z-index: 3;
+  background: #fff; color: var(--ink); font-weight: 700; font-size: 13px; white-space: nowrap;
+  padding: 8px 12px; border-radius: 16px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.35);
+  transform-origin: 50% 100%;
+}
+.lk-bubble::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; background: #fff; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+
+/* a glossy sweep across primary buttons */
+.btn.shine { overflow: hidden; isolation: isolate; }
+.btn.shine::after {
+  content: ''; position: absolute; inset: -40% auto -40% -60%; width: 40%; z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent);
+  transform: skewX(-18deg); animation: shine 3.6s ease-in-out infinite 1.2s;
+}
+.btn-ink.shine::after, .btn-jade.shine::after { background: linear-gradient(100deg, transparent, rgba(255,255,255,.22), transparent); }
+@keyframes shine { 0% { left: -60% } 38%, 100% { left: 130% } }
+
+/* breathing glow ring for the one thing to tap */
+.pulse-wrap { position: relative; }
+.pulse-wrap::before, .pulse-wrap::after {
+  content: ''; position: absolute; inset: 0; border-radius: 22px; pointer-events: none;
+  box-shadow: 0 0 0 0 rgba(210, 244, 108, .55); animation: pulse-out 2.4s ease-out infinite;
+}
+.pulse-wrap::after { animation-delay: 1.2s; }
+.pulse-wrap.jade::before, .pulse-wrap.jade::after { box-shadow: 0 0 0 0 rgba(19, 107, 82, .45); }
+@keyframes pulse-out { 0% { box-shadow: 0 0 0 0 rgba(210, 244, 108, .55) } 100% { box-shadow: 0 0 0 16px rgba(210, 244, 108, 0) } }
+.pulse-wrap.jade::before, .pulse-wrap.jade::after { animation-name: pulse-out-jade; }
+@keyframes pulse-out-jade { 0% { box-shadow: 0 0 0 0 rgba(19, 107, 82, .4) } 100% { box-shadow: 0 0 0 16px rgba(19, 107, 82, 0) } }
+
+/* slow spin for rays / rings */
+.spin-slow { animation: spin 26s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blobs > i, .twinkles svg, .btn.shine::after, .pulse-wrap::before, .pulse-wrap::after, .spin-slow { animation: none !important; }
+  .twinkles svg { opacity: .6; }
+}
