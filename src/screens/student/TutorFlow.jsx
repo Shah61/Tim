@@ -248,7 +248,7 @@ function Recap({ q, opt, tc, showAnswer }) {
     <motion.div className="recap" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
       <div className="recap-q">
         <span className="eyebrow">{t('The question', 'Soalan')}</span>
-        <div className="recap-prompt">{tc(q.prompt)}</div>
+        <div className="recap-prompt"><Rich text={tc(q.prompt)} /></div>
         {q.math && <div className="recap-math"><MathText>{q.math}</MathText></div>}
       </div>
       {opt && !showAnswer && (

@@ -19,10 +19,13 @@ export function Subject({ id, view: initialView }) {
   const S = SUBJECTS[s.id]
   const ref = useRef(null)
   const [view, setView] = useState(initialView === 'map' && s.map ? 'map' : 'topics')
+  const [formFilter, setFormFilter] = useState('all')
+  const hasForms = s.topics.some((x) => x.form)
+  const shownTopics = hasForms && formFilter !== 'all' ? s.topics.filter((x) => String(x.form) === formFilter) : s.topics
   const done = s.topics.filter((x) => x.status === 'done').length
 
   const openTopic = (x) => {
-    if (x.featured) return nav.push('Topic', { subj: s.id, topicId: x.id })
+    if (x.featured || x.sps) return nav.push('Topic', { subj: s.id, topicId: x.id })
     nav.openSheet((close) => <TopicSheet topic={x} subj={s} close={close} />)
   }
 
@@ -65,12 +68,28 @@ export function Subject({ id, view: initialView }) {
 
         {view === 'topics' ? (
           <div className="pad topic-list">
-            {s.topics.map((x, i) => (
+            {hasForms && (
+              <div style={{ marginBottom: 8 }}>
+                <Seg
+                  value={formFilter}
+                  onChange={setFormFilter}
+                  options={[
+                    { value: 'all', label: t(`All (${s.topics.length})`, `Semua (${s.topics.length})`) },
+                    { value: '4', label: t('Form 4 (8)', 'Tingkatan 4 (8)') },
+                    { value: '5', label: t('Form 5 (5)', 'Tingkatan 5 (5)') },
+                  ]}
+                />
+              </div>
+            )}
+            {shownTopics.map((x, i) => (
               <Rise key={x.id} delay={0.02 * i}>
                 <Tap className={cx('topic-row', x.status)} onClick={() => openTopic(x)}>
                   <span className="topic-ch num">{x.status === 'done' ? <CheckCircle size={20} weight="fill" /> : x.status === 'upcoming' ? <Lock size={16} weight="bold" /> : x.ch}</span>
                   <div className="grow" style={{ minWidth: 0 }}>
-                    <div className="topic-name">{tr(x.name, undefined, lang)}</div>
+                    <div className="topic-name">
+                      {x.form ? `${t(`F${x.form} Ch ${x.ch}`, `T${x.form} Bab ${x.ch}`)} · ` : ''}{tr(x.name, undefined, lang)}
+                    </div>
+                    {x.sps && <div className="tiny faint" style={{ marginTop: 2 }}>{x.sps.length} {t('KSSM subtopics', 'subtopik KSSM')}</div>}
                     {x.status !== 'upcoming' && x.status !== 'next' ? (
                       <div className="row gap-8" style={{ marginTop: 7 }}>
                         <Bar value={x.mastery} className="thin grow" color={x.status === 'gap' ? 'var(--coral)' : S.color} delay={0.1 + i * 0.03} />
@@ -302,13 +321,12 @@ function NodeSheet({ id, close }) {
       )}
       <div className="col gap-8" style={{ marginTop: 18 }}>
         {qids.length > 0 ? (
-          <Btn kind="ink" block icon={<Play size={17} weight="fill" />} onClick={() => { close(); nav.push('Practice', { mode: 'topic', qids: qids.slice(0, 5) }, 'up') }}>{t(`Practise this (${Math.min(5, qids.length)} questions)`, `Latih ini (${Math.min(5, qids.length)} soalan)`)}</Btn>
+          <Btn kind="ink" block icon={<Play size={17} weight="fill" />} onClick={() => { close(); nav.push('Practice', { mode: 'topic', qids: qids.slice(0, 6) }, 'up') }}>{t(`Practise (${Math.min(6, qids.length)})`, `Latih (${Math.min(6, qids.length)})`)}</Btn>
         ) : v === 0 ? (
           <div className="sheet-note"><Info size={15} weight="bold" /> {t('Unlocks when your class reaches it.', 'Dibuka apabila kelas kamu sampai.')}</div>
         ) : (
           <Btn kind="ink" block icon={<Play size={17} weight="fill" />} onClick={() => { close(); nav.push('Practice', { mode: 'refresh' }, 'up') }}>{t('Quick refresh', 'Segar semula')}</Btn>
         )}
-        <Btn kind="outline" block icon={<ChatCircleDots size={18} weight="bold" />} onClick={() => { close(); nav.push('TutorChat', { prompt: t(`Explain ${tr(sk.name, undefined, 'en').toLowerCase()} to me simply`, `Terangkan ${tr(sk.name, undefined, 'ms').toLowerCase()} dengan mudah`) }, 'up') }}>{t('Ask Kancil about it', 'Tanya Kancil')}</Btn>
       </div>
     </div>
   )

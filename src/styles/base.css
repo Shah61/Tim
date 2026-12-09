@@ -1,5 +1,5 @@
 /* ============================================================
-   FAHAM — design tokens, stage (desktop canvas) and phone frame
+   FAHAM — design tokens and full-viewport responsive website shell
    ============================================================ */
 
 :root {
@@ -61,9 +61,10 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --safe-top: 54px;
-  --safe-bottom: 34px;
+  --safe-top: max(env(safe-area-inset-top), 14px);
+  --safe-bottom: max(env(safe-area-inset-bottom), 12px);
   --tabbar-h: 92px;
+  --page-max: 720px;
 
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -73,7 +74,7 @@ html, body, #root { height: 100%; margin: 0; }
 body {
   font-family: var(--font-ui);
   color: var(--ink);
-  background: #E9E5DA;
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
@@ -85,91 +86,25 @@ img, svg { display: block; }
 ::selection { background: var(--lime); color: var(--ink); }
 
 /* ============================================================
-   Stage
+   Full-viewport Website Shell (identical in desktop & mobile view)
    ============================================================ */
-.stage {
-  position: fixed; inset: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  background:
-    radial-gradient(1200px 700px at 50% 108%, rgba(210, 244, 108, 0.35), transparent 60%),
-    radial-gradient(900px 600px at 85% -10%, rgba(14, 79, 61, 0.10), transparent 60%),
-    #ECE8DD;
-  overflow: hidden;
+.device {
+  position: fixed;
+  inset: 0;
+  --safe-top: max(env(safe-area-inset-top), 14px);
+  --safe-bottom: max(env(safe-area-inset-bottom), 12px);
 }
-.stage::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background-image: radial-gradient(rgba(19, 34, 28, 0.10) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
-}
-.stage-center { position: relative; display: grid; place-items: center; height: 100vh; z-index: 2; }
-.stage-side { position: relative; z-index: 3; height: 100vh; display: flex; padding: 28px; overflow: hidden; }
-.stage-side.left { justify-content: flex-end; }
-.stage-side.right { justify-content: flex-start; }
-
-/* ============================================================
-   Phone frame
-   ============================================================ */
-.phone-wrap { position: relative; transform-origin: center center; }
-.phone {
-  position: relative;
-  width: 414px; height: 868px;
-  border-radius: 66px;
-  padding: 12px;
-  background: linear-gradient(145deg, #2a2f2d, #0c0f0e 45%, #1d2220);
-  box-shadow:
-    0 0 0 1.5px #3b423f inset,
-    0 0 0 4px #0a0c0b,
-    0 0 0 5px #4a524e,
-    var(--shadow-3),
-    0 60px 120px -40px rgba(14, 79, 61, 0.35);
-}
-.phone-btn { position: absolute; width: 4px; background: #2b302e; border-radius: 3px; }
-.phone-btn.l1 { left: -8px; top: 150px; height: 32px; }
-.phone-btn.l2 { left: -8px; top: 210px; height: 62px; }
-.phone-btn.l3 { left: -8px; top: 286px; height: 62px; }
-.phone-btn.r1 { right: -8px; top: 236px; height: 96px; }
-
 .screen {
   position: relative;
-  width: 390px; height: 844px;
-  border-radius: 54px;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
   overflow: hidden;
   background: var(--paper);
   isolation: isolate;
   transform: translateZ(0);
   contain: layout paint;
 }
-.device .screen { width: 100vw; height: 100dvh; border-radius: 0; }
-.device { position: fixed; inset: 0; }
-
-.island {
-  position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
-  width: 122px; height: 35px; border-radius: 22px; background: #000;
-  z-index: 200; pointer-events: none;
-}
-.statusbar {
-  position: absolute; top: 0; left: 0; right: 0; height: var(--safe-top);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 4px 30px 0 46px;
-  font-family: var(--font-ui); font-weight: 650; font-size: 15.5px; letter-spacing: -0.01em;
-  z-index: 190; pointer-events: none;
-  transition: color .3s var(--ease-out);
-}
-.statusbar.light { color: #fff; }
-.statusbar.dark { color: var(--ink); }
-.statusbar .sb-icons { display: flex; gap: 6px; align-items: center; }
-.homebar {
-  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-  width: 134px; height: 5px; border-radius: 3px; z-index: 190; pointer-events: none;
-  transition: background .3s;
-}
-.homebar.dark { background: rgba(19, 34, 28, 0.85); }
-.homebar.light { background: rgba(255, 255, 255, 0.85); }
-.device .island, .device .statusbar, .device .homebar { display: none; }
-.device { --safe-top: max(env(safe-area-inset-top), 14px); --safe-bottom: max(env(safe-area-inset-bottom), 12px); }
 
 /* ============================================================
    Mode variables (age-adaptive)
@@ -182,7 +117,7 @@ img, svg { display: block; }
 .mode-primary { --r-card: 26px; }
 
 /* ============================================================
-   Scroll containers
+   Scroll & responsive content containers
    ============================================================ */
 .scroll {
   position: absolute; inset: 0;
@@ -191,7 +126,81 @@ img, svg { display: block; }
   scrollbar-width: none;
 }
 .scroll::-webkit-scrollbar { display: none; }
-.pad { padding-left: 20px; padding-right: 20px; }
+.pad {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+/* Keep full-bleed surfaces edge-to-edge while centering content on wide monitors;
+   at mobile widths (<= 720px) every rule resolves to exact 100% mobile dimensions */
+.topbar,
+.wa-top,
+.assign-top {
+  padding-left: max(16px, calc((100% - var(--page-max)) / 2 + 16px)) !important;
+  padding-right: max(16px, calc((100% - var(--page-max)) / 2 + 16px)) !important;
+}
+.onb-top,
+.onb-body,
+.onb-cta,
+.welcome-bottom,
+.pr-top,
+.pr-body,
+.pr-dock,
+.tf-top,
+.chat-top,
+.tf-log,
+.chat-log,
+.tf-composer,
+.lesson-top,
+.lesson-dock,
+.sum-body,
+.reveal-head,
+.reveal-cards,
+.wa-body,
+.wa-compose {
+  width: 100%;
+  max-width: var(--page-max);
+  margin-left: auto;
+  margin-right: auto;
+}
+.lesson-card {
+  max-width: calc(var(--page-max) - 32px);
+  margin-left: auto;
+  margin-right: auto;
+}
+.tabbar {
+  max-width: 540px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.sheet {
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.float-cta {
+  max-width: calc(var(--page-max) - 32px);
+  margin-left: auto;
+  margin-right: auto;
+}
+.umap {
+  width: min(calc(100% - 12px), 520px);
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.reveal {
+  overflow-y: auto !important;
+}
+.reveal-map {
+  width: 100%;
+  max-width: 360px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
 
 /* text helpers */
 .display { font-family: var(--font-display); letter-spacing: -0.025em; font-variation-settings: 'opsz' 48; }

@@ -6,6 +6,9 @@ import { Picture, FractionBar, Shape } from './Visuals.jsx'
 import { useStore } from '../lib/store.jsx'
 import { useLang, tr } from '../lib/i18n.js'
 import { contentLang } from '../data/packs.js'
+import { Rich, plainText } from './ui.jsx'
+import { ChemFigure } from './ChemFigure.jsx'
+import { FormulaCard } from './Formula.jsx'
 import { SUBJECTS } from '../data/curriculum.js'
 import { speak } from '../lib/speech.js'
 import { cx } from '../lib/util.js'
@@ -24,21 +27,23 @@ export function QuestionStem({ q, big, autoSpeak }) {
   const { mode } = useStore()
   const { tc, cl } = useContentT(q.subj)
   const kid = mode !== 'secondary'
-  const sayText = tc(q.say || q.prompt)
+  const sayText = plainText(tc(q.say || q.prompt))
   useEffect(() => {
     if (autoSpeak) speak(sayText, cl)
   }, [q.id, autoSpeak]) // eslint-disable-line
   return (
     <div className={cx('q-stem', big && 'big')}>
+      {q.figure && <ChemFigure fig={q.figure} tc={tc} />}
       <div className="q-prompt-row">
-        <p className="q-prompt">{tc(q.prompt)}</p>
+        <p className="q-prompt"><Rich text={tc(q.prompt)} /></p>
         {kid && (
           <motion.button whileTap={{ scale: 0.9 }} className="q-speak" onClick={() => speak(sayText, cl)} aria-label="Read aloud">
             <SpeakerHigh size={20} weight="fill" />
           </motion.button>
         )}
       </div>
-      {q.math && (
+      {Array.isArray(q.math) && <FormulaCard math={q.math} tc={tc} />}
+      {q.math && !Array.isArray(q.math) && (
         <div className="q-math">
           <MathText>{q.math}</MathText>
         </div>
@@ -90,6 +95,9 @@ export function Options({ q, selected, onSelect, result, disabled, compact }) {
                 <FractionBar parts={o.bar.parts} shaded={o.bar.shaded} height={34} />
               ) : o.shape ? (
                 <Shape kind={o.shape} size={64} color={['#6D5CE8', '#F2603F', '#14966A', '#2F86E0'][i % 4]} />
+              ) : q.subj === 'km' ? (
+                // chemistry options are words + formulae: no italic math variables (e.g. "a weak acid")
+                <Rich text={tc(o.text)} />
               ) : (
                 <MathText>{tc(o.text)}</MathText>
               )}

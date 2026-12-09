@@ -2,13 +2,13 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { PACKS, PERSONAS, packFor } from '../data/packs.js'
 import { todayIdx } from './util.js'
 
-const KEY = 'faham-demo-v5'
+const KEY = 'faham-kimia-v1'
 
 const DEFAULT = {
   lang: 'en',
   role: 'student',
-  onboarded: false,
-  profile: null,
+  onboarded: true,
+  profile: { ...PERSONAS.spm },
   progress: {},
   chat: {},
   teacher: { assigned: {}, pbdConfirmed: {}, notes: [], groupsMade: false, ticketSent: false },
@@ -82,8 +82,8 @@ export function StoreProvider({ children }) {
       ensureStudent: () =>
         up((s) => {
           if (s.profile) return s
-          const profile = { ...PERSONAS.lower }
-          return { ...s, onboarded: true, profile, progress: { ...s.progress, lower: s.progress.lower || seedProgress('lower') } }
+          const profile = { ...PERSONAS.spm }
+          return { ...s, onboarded: true, profile, progress: { ...s.progress, spm: s.progress.spm || seedProgress('spm') } }
         }),
       restartOnboarding: () => up((s) => ({ ...s, onboarded: false, role: 'student' })),
       resetAll: () => {

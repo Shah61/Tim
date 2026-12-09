@@ -111,10 +111,10 @@ export function Splash() {
 
 /* ---------------- Welcome ---------------- */
 const FLOATERS = [
-  { x: 18, y: 120, r: -8, el: <span className="fl-card"><span className="tp">TP4</span> <b>↑</b></span>, d: 0.2 },
-  { x: 228, y: 96, r: 6, el: <span className="fl-card math"><MathText>{'x = {5 − y}/{2}'}</MathText></span>, d: 0.35 },
-  { x: 254, y: 214, r: -5, el: <span className="fl-card">bo · la 🔊</span>, d: 0.5 },
-  { x: 12, y: 318, r: 7, el: <span className="fl-card"><MathText>{'{2}/{3}'}</MathText> × 18</span>, d: 0.65 },
+  { x: 16, y: 112, r: -8, el: <span className="fl-card"><span className="tp">TP5</span> <b>↑</b></span>, d: 0.2 },
+  { x: 214, y: 92, r: 6, el: <span className="fl-card math">H₂SO₄ · pH 1</span>, d: 0.35 },
+  { x: 224, y: 214, r: -5, el: <span className="fl-card">ΔH = −57 kJ mol⁻¹</span>, d: 0.5 },
+  { x: 14, y: 302, r: 7, el: <span className="fl-card">6.02 × 10²³ mol⁻¹</span>, d: 0.65 },
 ]
 
 export function Welcome() {
@@ -125,17 +125,19 @@ export function Welcome() {
     <Screen tone="dark">
       <div className="welcome">
         <div className="welcome-art">
-          <div className="welcome-blob" />
-          <div className="welcome-ring" />
-          <Twinkles n={8} color="#0E4F3D" seed={5} />
-          {FLOATERS.map((f, i) => (
-            <motion.div key={i} className="floater" style={{ left: f.x, top: f.y, rotate: f.r }} initial={{ opacity: 0, y: 20, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: f.d, type: 'spring', stiffness: 200, damping: 18 }}>
-              <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3.5 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}>{f.el}</motion.div>
+          <div style={{ position: 'relative', width: '100%', maxWidth: 390, height: '100%', margin: '0 auto' }}>
+            <div className="welcome-blob" />
+            <div className="welcome-ring" />
+            <Twinkles n={8} color="#0E4F3D" seed={5} />
+            {FLOATERS.map((f, i) => (
+              <motion.div key={i} className="floater" style={{ left: f.x, top: f.y, rotate: f.r }} initial={{ opacity: 0, y: 20, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: f.d, type: 'spring', stiffness: 200, damping: 18 }}>
+                <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3.5 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}>{f.el}</motion.div>
+              </motion.div>
+            ))}
+            <motion.div className="welcome-kancil" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1, type: 'spring', stiffness: 160, damping: 16 }}>
+              <LiveKancil size={190} lang={state.lang} />
             </motion.div>
-          ))}
-          <motion.div className="welcome-kancil" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1, type: 'spring', stiffness: 160, damping: 16 }}>
-            <LiveKancil size={190} lang={state.lang} />
-          </motion.div>
+          </div>
         </div>
         <div className="welcome-bottom">
           <Rise delay={0.2}><Logo size={22} /></Rise>

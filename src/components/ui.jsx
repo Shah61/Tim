@@ -3,6 +3,7 @@ import { motion, animate, useMotionValue, useTransform } from 'motion/react'
 import { ArrowLeft, X } from '@phosphor-icons/react'
 import { useNav } from '../lib/nav.jsx'
 import { cx, initials } from '../lib/util.js'
+import { ChemEq } from './Formula.jsx'
 
 /* ---------- Button with press feedback ---------- */
 export function Btn({ kind = 'ink', size, block, className, children, onClick, disabled, icon, iconRight, style, type }) {
@@ -137,6 +138,9 @@ export function CountUp({ to, from = 0, duration = 1.1, delay = 0, decimals = 0,
 }
 
 /* ---------- Rich text: **bold** and `math` ---------- */
+/** Strips the **bold** / `math` markers, e.g. for speech or text sent to the tutor. */
+export const plainText = (s = '') => String(s).replace(/\*\*|`/g, '')
+
 export function parseRich(text = '') {
   const out = []
   const re = /(\*\*[^*]+\*\*|`[^`]+`)/g
@@ -148,6 +152,12 @@ export function parseRich(text = '') {
     if (s.startsWith('**')) out.push({ t: 'b', v: s.slice(2, -2) })
     else out.push({ t: 'm', v: s.slice(1, -1) })
     last = m.index + s.length
+    // a drawn equation sits on its own line, so drop the "." or "," that followed it in the sentence
+    if (s.startsWith('`') && /[→⇌]/.test(s)) {
+      const p = /^\s*[.,;:]\s*/.exec(text.slice(last))
+      if (p) last += p[0].length
+      re.lastIndex = last
+    }
   }
   if (last < text.length) out.push({ t: 'x', v: text.slice(last) })
   return out
@@ -163,6 +173,8 @@ function renderTokens(tokens, limit = Infinity) {
     const v = tk.v.slice(0, take)
     used += take
     if (tk.t === 'b') nodes.push(<b key={i}>{v}</b>)
+    // a whole `A + B → C` token renders as a drawn equation; partial (streaming) text stays plain
+    else if (tk.t === 'm' && take === tk.v.length && /[→⇌]/.test(v)) nodes.push(<ChemEq key={i} eq={v} small />)
     else if (tk.t === 'm') nodes.push(<span key={i} className="math">{v}</span>)
     else nodes.push(<span key={i}>{v}</span>)
   }

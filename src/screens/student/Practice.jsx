@@ -1,15 +1,16 @@
 import { useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { X, Lightbulb, ArrowRight, MagnifyingGlass, Eye, CaretDown, Check, Sparkle, Lock } from '@phosphor-icons/react'
+import { X, Lightbulb, ArrowRight, CaretDown, Check, Sparkle, XCircle, ChalkboardTeacher } from '@phosphor-icons/react'
 import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT } from '../../lib/i18n.js'
-import { Btn, IconBtn, Collapse, Rich } from '../../components/ui.jsx'
+import { Btn, IconBtn, Collapse, Rich, plainText } from '../../components/ui.jsx'
 import { QuestionStem, Options, useContentT } from '../../components/Question.jsx'
-import { Kancil, TutorAvatar } from '../../components/Kancil.jsx'
+import { TutorAvatar } from '../../components/Kancil.jsx'
 import { fx, DrawCheck } from '../../components/fx.jsx'
-import { MathText } from '../../components/MathText.jsx'
 import { TAGS } from '../../components/bits.jsx'
+import { Working } from '../../components/Formula.jsx'
+import { Walkthrough, ShowAnswerBtn } from '../../components/Walkthrough.jsx'
 import { cx } from '../../lib/util.js'
 
 function planFor(pack, progress, params) {
@@ -26,76 +27,90 @@ function planFor(pack, progress, params) {
   return pack.session.items
 }
 
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+const HINT_LABELS = [['Nudge', 'Dorongan'], ['Strategy', 'Strategi'], ['First step', 'Langkah pertama']]
+
 export function Practice(params) {
   const nav = useNav()
   const t = useT()
-  const { pack, progress, actions, mode, state } = useStore()
+  const { pack, progress, actions, mode } = useStore()
   const plan = useMemo(() => planFor(pack, progress, params), []) // eslint-disable-line
   const before = useRef({ skills: { ...progress.skills }, started: Date.now() })
   const [idx, setIdx] = useState(0)
   const [sel, setSel] = useState(null)
-  const [phase, setPhase] = useState('answer') // answer | correct | wrong
-  const [conf, setConf] = useState(null)
+  const [phase, setPhase] = useState('answer') // answer | correct | wrong | revealed (asked to be shown the answer)
+  const [revealShown, setRevealShown] = useState(false) // the walkthrough has reached the answer
   const [results, setResults] = useState([])
   const [hints, setHints] = useState(0)
   const [showWhy, setShowWhy] = useState(false)
-  const [check, setCheck] = useState(null) // null | 'open' | 'right' | 'wrong'
   const bodyRef = useRef(null)
   const q = pack.questions[plan[idx]]
+  const { tc } = useContentT(q.subj)
   const tunas = mode === 'tunas'
   const tag = TAGS[q.tag] || TAGS.advance
+  const totalHints = q.hints?.length || 0
 
   const optObj = q.options.find((o, i) => (o.id ?? String(i)) === sel)
+  const rightIdx = q.options.findIndex((o) => o.correct)
+  const rightOpt = q.options[rightIdx]
 
-  const submit = (c) => {
+  const check = () => {
     if (!sel) return
     const correct = !!optObj?.correct
-    setConf(c)
-    actions.recordAnswer({ qid: q.id, correct, conf: c, mis: optObj?.mis, skill: q.skill })
+    actions.recordAnswer({ qid: q.id, correct, conf: 'think', mis: optObj?.mis, skill: q.skill })
     if (correct) {
       actions.bumpSkills([{ id: q.skill, to: Math.min(100, (progress.skills[q.skill] ?? 50) + 3) }])
       setPhase('correct')
-      fx.confetti({ from: bodyRef.current?.querySelector('.opt.sel'), count: c === 'guess' ? 24 : 60, power: 11 })
-      if (c === 'guess' && q.check) setCheck('open')
+      fx.confetti({ from: bodyRef.current?.querySelector('.opt.sel'), count: hints ? 30 : 60, power: 11 })
     } else {
       setPhase('wrong')
+      // make sure the explanation is on screen
+      setTimeout(() => bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' }), 250)
     }
   }
 
-  const next = (extra = {}) => {
-    const r = [...results, { qid: q.id, correct: phase === 'correct', conf, mis: optObj?.mis, hints, ...extra }]
+  const next = () => {
+    const r = [...results, { qid: q.id, correct: phase === 'correct', conf: 'think', mis: optObj?.mis, hints, revealed: phase === 'revealed' }]
     setResults(r)
     if (idx + 1 >= plan.length) {
-      const fixed = r.filter((x) => x.fixed).length
       const elapsed = Math.max(1, Math.round((Date.now() - before.current.started) / 60000))
-      nav.replace('Summary', { results: r, before: before.current.skills, minutes: elapsed, mode: params.mode, fixed }, 'fade')
+      nav.replace('Summary', { results: r, before: before.current.skills, minutes: elapsed, mode: params.mode, fixed: 0 }, 'fade')
       return
     }
     setIdx(idx + 1)
     setSel(null)
     setPhase('answer')
-    setConf(null)
     setHints(0)
+    setRevealShown(false)
     setShowWhy(false)
-    setCheck(null)
+    bodyRef.current?.scrollTo({ top: 0 })
   }
 
-  const openTutor = (showAnswer) => {
-    nav.push('TutorFlow', {
-      qid: q.id,
-      optId: sel,
-      showAnswer,
-      onResolve: (res) => {
-        next({ fixed: !!res?.mis, tutor: true, path: res?.path, shown: showAnswer })
-      },
-    })
+  // Placeholder hand-off to the AI tutor (to be connected to a real model later).
+  const askAI = () => {
+    const mine = optObj ? plainText(tc(optObj.text)) : ''
+    const answer = rightOpt ? plainText(tc(rightOpt.text)) : ''
+    nav.push('TutorChat', {
+      prompt: t(
+        `I answered "${mine}" but the answer is "${answer}". Explain why: ${plainText(tc(q.prompt))}`,
+        `Saya jawab "${mine}" tetapi jawapannya "${answer}". Terangkan sebabnya: ${plainText(tc(q.prompt))}`,
+      ),
+    }, 'up')
   }
 
-  const openHints = () => {
-    const n = Math.max(1, hints || 1)
-    setHints(n)
-    nav.openSheet((close) => <HintSheet q={q} start={n} onMore={(k) => setHints(k)} close={close} />)
+  const revealHint = () => {
+    setHints((h) => Math.min(totalHints, h + 1))
+    setTimeout(() => bodyRef.current?.querySelector('.hintbox')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80)
   }
+
+  // After the last hint: play the worked answer. It counts as not answered correctly, so it lands in the mistake book.
+  const showAnswer = () => {
+    if (phase !== 'answer') return
+    actions.recordAnswer({ qid: q.id, correct: false, conf: 'think', skill: q.skill })
+    setPhase('revealed')
+    setTimeout(() => bodyRef.current?.querySelector('.wt')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+  }
+  const hintsOut = totalHints > 0 && hints >= totalHints
 
   const leave = () => {
     if (idx === 0 && phase === 'answer') return nav.pop()
@@ -110,6 +125,8 @@ export function Practice(params) {
     ))
   }
 
+  const isLast = idx + 1 >= plan.length
+
   return (
     <Screen tone="dark" bg={tunas ? '#FFF8E8' : 'var(--paper)'}>
       <div className="practice">
@@ -119,18 +136,23 @@ export function Practice(params) {
             {plan.map((_, i) => {
               const r = results[i]
               return (
-                <span key={i} className={cx(r && (r.correct ? 'ok' : r.fixed ? 'fixed' : 'no'), i === idx && 'cur')}>
+                <span key={i} className={cx(r && (r.correct ? 'ok' : 'no'), i === idx && 'cur')}>
                   <motion.i initial={false} animate={{ scaleX: i < idx ? 1 : i === idx ? 0.5 : 0 }} transition={{ duration: 0.5 }} />
                 </span>
               )
             })}
           </div>
-          {!tunas ? (
-            <motion.button whileTap={{ scale: 0.92 }} className={cx('hint-btn', hints && 'on')} onClick={openHints} aria-label="Hint">
-              <motion.span style={{ display: 'inline-flex' }} animate={phase === 'answer' && !hints ? { rotate: [0, -14, 12, 0] } : {}} transition={{ duration: 0.6, repeat: Infinity, repeatDelay: 7, delay: 6 }}>
-                <Lightbulb size={19} weight="fill" color="var(--kunyit)" />
-              </motion.span>
-              {t('Hint', 'Bantu')}
+          {totalHints > 0 ? (
+            <motion.button
+              whileTap={{ scale: 0.92 }}
+              className={cx('hint-btn', hints && 'on', hintsOut && phase === 'answer' && 'ans')}
+              onClick={hintsOut ? showAnswer : revealHint}
+              disabled={phase !== 'answer'}
+              aria-label={hintsOut ? 'Show answer' : 'Hint'}
+            >
+              {hintsOut
+                ? <><ChalkboardTeacher size={19} weight="fill" /> {t('Answer', 'Jawapan')}</>
+                : <><Lightbulb size={19} weight="fill" color="var(--kunyit)" /> {hints ? `${hints}/${totalHints}` : t('Hint', 'Bantu')}</>}
             </motion.button>
           ) : <div style={{ width: 42 }} />}
         </div>
@@ -143,11 +165,41 @@ export function Practice(params) {
                 <span className="pr-count">{t(`Question ${idx + 1} of ${plan.length}`, `Soalan ${idx + 1} / ${plan.length}`)}</span>
               </div>
               <QuestionStem q={q} autoSpeak={tunas} />
-              <Options q={q} selected={sel} onSelect={(id) => phase === 'answer' && setSel(id)} result={phase === 'answer' ? null : phase} disabled={phase !== 'answer'} />
+              <Options q={q} selected={sel} onSelect={(id) => phase === 'answer' && setSel(id)} result={phase === 'answer' ? null : phase === 'revealed' ? (revealShown ? 'revealed' : null) : phase} disabled={phase !== 'answer'} />
+
               {hints > 0 && phase === 'answer' && (
-                <motion.div className="hint-inline" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} onClick={openHints}>
-                  <Lightbulb size={16} weight="fill" color="var(--kunyit)" />
-                  <span><Rich text={t(q.hints[hints - 1].en, q.hints[hints - 1].ms)} /></span>
+                <motion.div className="hintbox" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+                  <div className="hintbox-head">
+                    <span className="hintbox-bulb"><Lightbulb size={16} weight="fill" /></span>
+                    <b>{t('Hints', 'Petunjuk')}</b>
+                    <span className="hintbox-n num">{hints}/{totalHints}</span>
+                  </div>
+                  {q.hints.slice(0, hints).map((h, i) => (
+                    <motion.div key={i} className="hintbox-step" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 }}>
+                      <span className="hintbox-lbl">{t(...(HINT_LABELS[i] || ['Hint', 'Petunjuk']))}</span>
+                      <div className="hintbox-txt"><Rich text={tc(h)} /></div>
+                    </motion.div>
+                  ))}
+                  {hints < totalHints ? (
+                    <button className="hintbox-more" onClick={revealHint}>{t('Show next hint', 'Petunjuk seterusnya')} <ArrowRight size={13} weight="bold" /></button>
+                  ) : (
+                    <ShowAnswerBtn onClick={showAnswer} t={t} />
+                  )}
+                </motion.div>
+              )}
+
+              {phase === 'revealed' && <Walkthrough q={q} tc={tc} t={t} onAnswer={() => setRevealShown(true)} />}
+
+              {phase === 'wrong' && (
+                <motion.div className="explain no" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+                  <div className="explain-head">
+                    <XCircle size={20} weight="fill" />
+                    <b>{t('Not quite', 'Belum tepat')}</b>
+                    <span className="explain-ans">{t('Answer', 'Jawapan')}: <b>{LETTERS[rightIdx]}</b></span>
+                  </div>
+                  <div className="explain-body"><Rich text={tc(q.why)} /></div>
+                  {q.work && <Working steps={q.work} tc={tc} />}
+                  <button className="ask-ai" onClick={askAI}><Sparkle size={14} weight="fill" /> {t('Still confused? Ask Kancil', 'Masih keliru? Tanya Kancil')}</button>
                 </motion.div>
               )}
             </motion.div>
@@ -158,25 +210,10 @@ export function Practice(params) {
         <div className="pr-dock">
           <AnimatePresence mode="wait">
             {phase === 'answer' && (
-              <motion.div key="ans" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} transition={{ duration: 0.3 }}>
-                {tunas ? (
-                  <Btn kind="jade" block disabled={!sel} onClick={() => submit('sure')}>{t('Check!', 'Semak!')}</Btn>
-                ) : (
-                  <>
-                    <motion.div key={sel ? 'sure' : 'pick'} className="conf-label2" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>{sel ? t('How sure are you? Tap one 👇', 'Sejauh mana kamu yakin? Tekan satu 👇') : t('Tap an answer first', 'Pilih jawapan dahulu')}</motion.div>
-                    <div className="conf-row">
-                      {[
-                        { k: 'sure', e: '💪', l: t('Sure', 'Pasti') },
-                        { k: 'think', e: '🤔', l: t('Think so', 'Rasanya') },
-                        { k: 'guess', e: '🎲', l: t('Guessing', 'Teka') },
-                      ].map((c) => (
-                        <motion.button key={c.k} className={cx('conf-btn', c.k)} disabled={!sel} whileTap={{ scale: 0.92 }} animate={sel ? { y: [0, -6, 0] } : { y: 0 }} transition={{ duration: 0.4, delay: ['sure', 'think', 'guess'].indexOf(c.k) * 0.06 }} onClick={() => submit(c.k)}>
-                          <span>{c.e}</span>{c.l}
-                        </motion.button>
-                      ))}
-                    </div>
-                  </>
-                )}
+              <motion.div key="ans" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} transition={{ duration: 0.25 }}>
+                <Btn kind={sel ? 'jade' : 'ink'} block size={tunas ? 'big' : undefined} disabled={!sel} onClick={check} icon={<Check size={18} weight="bold" />}>
+                  {sel ? t('Check', 'Semak') : t('Pick an answer', 'Pilih jawapan')}
+                </Btn>
               </motion.div>
             )}
 
@@ -185,38 +222,28 @@ export function Practice(params) {
                 <div className="fb-ok2">
                   <DrawCheck size={52} />
                   <div className="grow">
-                    <b>{conf === 'guess' ? t('Correct… lucky?', 'Betul… nasib?') : CHEERS[(idx + (conf === 'sure' ? 0 : 2)) % CHEERS.length](t)}</b>
-                    <span>{conf === 'guess' ? t('Let’s check it wasn’t luck.', 'Jom pastikan bukan nasib.') : conf === 'sure' ? t('You knew it — and you were sure.', 'Kamu tahu — dan kamu yakin.') : t('Right! The confidence will come.', 'Betul! Keyakinan akan datang.')}</span>
+                    <b>{CHEERS[idx % CHEERS.length](t)}</b>
+                    <span>{hints ? t('Got there with a hint — nice.', 'Berjaya dengan petunjuk — bagus.') : t('No hints needed.', 'Tanpa petunjuk.')}</span>
                   </div>
                   {!tunas && <button className="fb-why" onClick={() => setShowWhy((w) => !w)}>{t('Why?', 'Kenapa?')} <CaretDown size={12} weight="bold" style={{ transform: showWhy ? 'rotate(180deg)' : 'none' }} /></button>}
                 </div>
                 <Collapse open={showWhy || tunas}>
-                  <div className="fb-why-body"><Rich text={t(q.why.en, q.why.ms)} /></div>
+                  <div className="fb-why-body">
+                    <Rich text={tc(q.why)} />
+                    {q.work && <Working steps={q.work} tc={tc} />}
+                  </div>
                 </Collapse>
-                {check && q.check && <QuickCheck q={q} state={check} setState={setCheck} />}
-                {(!check || check !== 'open') && (
-                  <Btn kind="ink" block onClick={() => next({ locked: check === 'right' })} iconRight={<ArrowRight size={18} weight="bold" />} style={{ marginTop: 12 }}>
-                    {idx + 1 >= plan.length ? t('See what changed', 'Lihat perubahan') : t('Continue', 'Teruskan')}
-                  </Btn>
-                )}
+                <Btn kind="ink" block onClick={next} iconRight={<ArrowRight size={18} weight="bold" />} style={{ marginTop: 12 }}>
+                  {isLast ? t('See what changed', 'Lihat perubahan') : t('Next question', 'Soalan seterusnya')}
+                </Btn>
               </motion.div>
             )}
 
-            {phase === 'wrong' && (
-              <motion.div key="no" className="fb fb-no" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} transition={{ type: 'spring', damping: 26, stiffness: 300 }}>
-                <div className="fb-head">
-                  <span className="fb-kancil"><TutorAvatar mode={mode} size={44} mood="think" /></span>
-                  <div className="grow">
-                    <b>{tunas ? t('Oops! Let’s try together.', 'Alamak! Jom cuba sama-sama.') : t('Not quite. That’s OK!', 'Belum tepat. Tak apa!')}</b>
-                    <span>{conf === 'sure' && !tunas ? t('You were sure — so something’s mixed up. Let’s find it together.', 'Kamu yakin — jadi ada yang terkeliru. Jom cari bersama.') : t('Your answer tells Kancil something. Let’s find out what.', 'Jawapan kamu memberitahu Kancil sesuatu. Jom kita cari.')}</span>
-                  </div>
-                </div>
-                <Btn kind="ink" block onClick={() => openTutor(false)} icon={<MagnifyingGlass size={18} weight="bold" />} style={{ marginTop: 14 }}>
-                  {tunas ? t('Help me, Kancil!', 'Tolong saya, Kancil!') : t('Figure it out with Kancil', 'Selesaikan bersama Kancil')}
+            {(phase === 'wrong' || phase === 'revealed') && (
+              <motion.div key="no" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} transition={{ duration: 0.25 }}>
+                <Btn kind="ink" block onClick={next} iconRight={<ArrowRight size={18} weight="bold" />}>
+                  {isLast ? t('See what changed', 'Lihat perubahan') : t('Next question', 'Soalan seterusnya')}
                 </Btn>
-                {!tunas && (
-                  <button className="fb-skip" onClick={() => openTutor(true)}><Eye size={15} /> {t('Just show me the answer', 'Tunjuk jawapan sahaja')}</button>
-                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -228,65 +255,3 @@ export function Practice(params) {
 
 const CHEERS = [(t) => t('Correct! 🎉', 'Betul! 🎉'), (t) => t('Nailed it!', 'Tepat sekali!'), (t) => t('Yes! Well done', 'Ya! Syabas'), (t) => t('Spot on! ✨', 'Tepat! ✨')]
 
-function QuickCheck({ q, state, setState }) {
-  const t = useT()
-  const { tc } = useContentT(q.subj)
-  const [sel, setSel] = useState(null)
-  return (
-    <div className="qcheck">
-      <div className="qcheck-head"><Sparkle size={14} weight="fill" /> {t('20-second check — was it luck?', 'Semakan 20 saat — nasib atau faham?')}</div>
-      <div className="qcheck-q">{tc(q.check.prompt)} {q.check.math && <MathText>{q.check.math}</MathText>}</div>
-      <div className="qcheck-opts">
-        {q.check.options.map((o, i) => (
-          <button
-            key={i}
-            className={cx('qcheck-opt', sel === i && (o.correct ? 'right' : 'wrong'))}
-            onClick={() => {
-              if (sel != null) return
-              setSel(i)
-              setTimeout(() => setState(o.correct ? 'right' : 'wrong'), 500)
-            }}
-          >
-            <MathText>{tc(o.text)}</MathText>
-          </button>
-        ))}
-      </div>
-      {state === 'right' && <div className="qcheck-res ok"><Lock size={14} weight="fill" /> {t('Locked in — not luck. 🔒', 'Dikunci — bukan nasib. 🔒')}</div>}
-      {state === 'wrong' && <div className="qcheck-res no">{t('Glad we checked — I’ve added this to tomorrow’s session.', 'Nasib baik kita semak — saya tambah ini ke sesi esok.')}</div>}
-    </div>
-  )
-}
-
-function HintSheet({ q, start, onMore, close }) {
-  const t = useT()
-  const [n, setN] = useState(start)
-  const total = q.hints?.length || 0
-  const labels = [t('Nudge', 'Dorongan'), t('Strategy', 'Strategi'), t('First step', 'Langkah pertama')]
-  return (
-    <div className="hint-sheet">
-      <div className="row gap-10">
-        <span className="hint-bulb"><Lightbulb size={22} weight="fill" /></span>
-        <div className="grow">
-          <h3 className="h3">{t('Hint ladder', 'Tangga petunjuk')}</h3>
-          <span className="tiny faint">{t('Each step gives a little more. Use only what you need.', 'Setiap langkah beri sedikit lagi. Guna yang perlu sahaja.')}</span>
-        </div>
-      </div>
-      <div className="hint-steps">
-        {q.hints?.map((h, i) => (
-          <motion.div key={i} className={cx('hint-step', i < n ? 'open' : 'locked')} layout>
-            <span className="hint-n">{i + 1}</span>
-            <div className="grow">
-              <div className="hint-lbl">{labels[i] || t('Hint', 'Petunjuk')}</div>
-              {i < n ? <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="hint-txt"><Rich text={t(h.en, h.ms)} /></motion.div> : <div className="hint-txt faint">•••</div>}
-            </div>
-          </motion.div>
-        ))}
-      </div>
-      <div className="row gap-8" style={{ marginTop: 14 }}>
-        {n < total && <Btn kind="ghost" className="grow" onClick={() => { setN(n + 1); onMore(n + 1) }}>{t('Next hint', 'Petunjuk seterusnya')}</Btn>}
-        <Btn kind="ink" className="grow" onClick={close}>{t('Back to question', 'Kembali ke soalan')}</Btn>
-      </div>
-      <p className="tiny faint" style={{ textAlign: 'center', marginTop: 12 }}>{t('Hints never cost marks. They help Kancil see how independent you are getting.', 'Petunjuk tidak menolak markah. Ia membantu Kancil melihat sejauh mana kamu berdikari.')}</p>
-    </div>
-  )
-}
