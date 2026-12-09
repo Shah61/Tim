@@ -47,7 +47,7 @@ export function Sparkline({ data, width = 72, height = 26, color = 'var(--jade-2
 }
 
 /* ---------------- Line chart with hover crosshair ---------------- */
-export function LineChart({ data, labels, width = 330, height = 150, color = 'var(--jade-2)', min, max, format = (v) => v, target, targetLabel, dark, invert }) {
+export function LineChart({ data, labels, width = 330, height = 150, color = 'var(--jade-2)', min, max, format = (v) => v, target, targetLabel, dark, invert, selectedIndex = data.length - 1 }) {
   const pad = { l: 28, r: 12, t: 14, b: 22 }
   const lo = min ?? Math.min(...data, target ?? Infinity) - 4
   const hi = max ?? Math.max(...data, target ?? -Infinity) + 4
@@ -96,7 +96,7 @@ export function LineChart({ data, labels, width = 330, height = 150, color = 'va
         )}
         <motion.path d={area} fill={`url(#${gid})`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.3 }} />
         <motion.path d={d} fill="none" stroke={color} strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }} />
-        <circle cx={x(data.length - 1)} cy={y(data[data.length - 1])} r="4.5" fill={color} stroke={dark ? 'var(--jade-deep)' : '#fff'} strokeWidth="2" />
+        <circle cx={x(selectedIndex)} cy={y(data[selectedIndex])} r="4.5" fill={color} stroke={dark ? 'var(--jade-deep)' : '#fff'} strokeWidth="2" />
         {hover != null && (
           <g>
             <line x1={x(hover)} x2={x(hover)} y1={pad.t} y2={pad.t + H} stroke={ink} strokeWidth="1" />

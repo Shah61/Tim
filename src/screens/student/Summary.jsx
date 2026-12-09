@@ -5,7 +5,7 @@ import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
 import { Btn, CountUp, Rise } from '../../components/ui.jsx'
-import { fx, DrawCheck, Twinkles, BOUNCY } from '../../components/fx.jsx'
+import { fx, DrawCheck, BOUNCY } from '../../components/fx.jsx'
 
 export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, fixed = 0 }) {
   const nav = useNav()
@@ -29,8 +29,9 @@ export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, f
 
   const deltas = useMemo(() => {
     return Object.keys(progress.skills)
-      .filter((id) => (progress.skills[id] ?? 0) > (before[id] ?? 0) && pack.skills[id])
-      .map((id) => ({ id, from: before[id] ?? 0, to: progress.skills[id] }))
+      // a chapter never practised before starts from the same 50% Practice assumes
+      .filter((id) => (progress.skills[id] ?? 0) > (before[id] ?? 50) && pack.skills[id])
+      .map((id) => ({ id, from: before[id] ?? 50, to: progress.skills[id] }))
       .sort((a, b) => b.to - b.from - (a.to - a.from))
       .slice(0, 3)
   }, []) // eslint-disable-line
@@ -40,7 +41,6 @@ export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, f
       <div className="scroll summary">
         <div className="sum-hero">
           <div className="sum-rays" />
-          <Twinkles n={8} seed={21} />
           <DrawCheck size={68} />
           <Rise delay={0.2}>
             <div className="sum-eyebrow">{t('Quiz complete', 'Kuiz selesai')}</div>

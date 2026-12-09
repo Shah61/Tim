@@ -1,6 +1,6 @@
 import { tr } from '../lib/i18n.js'
 
-/* Simulated conversational tutor ("Tanya Kancil").
+/* Simulated conversational tutor ("Tanya Tim").
    Intent-matching over English, Bahasa Melayu and Malaysian "rojak" mixes.
    Every reply nudges the student to think first — it never just dumps answers. */
 
@@ -240,7 +240,7 @@ export function reply(input, ctx) {
 }
 
 function quizReply(pack, t) {
-  const pool = Object.values(pack.questions).filter((q) => (q.subj === 'km' || q.subj === 'mt') && !q.visualOptions && !q.shapeOptions && !q.word)
+  const pool = Object.values(pack.questions).filter((q) => (q.subj === 'km' || q.subj === 'mt') && !q.visualOptions && !q.shapeOptions && !q.word && !q.fig)
   const q = pool[Math.floor(Math.random() * pool.length)] || Object.values(pack.questions)[0]
   return {
     replies: [{ text: t('Here’s a KSSM question. No pressure — wrong answers teach me more about how you think than right ones. 🙂', 'Ini satu soalan KSSM. Tiada tekanan — jawapan salah memberitahu saya lebih banyak tentang cara kamu berfikir. 🙂') }, { widget: { type: 'quiz', qid: q.id } }],

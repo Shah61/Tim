@@ -1,8 +1,22 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { PACKS, PERSONAS, packFor } from '../data/packs.js'
 import { todayIdx } from './util.js'
+import { QUESTIONS, BANK_SKILLS, BANK_MIS, loadYear, onBankLoad, yearIdOf } from '../data/maths/index.js'
 
-const KEY = 'faham-kimia-v1'
+/* A pack sees the whole maths bank too: its own questions, skills and slips
+   come first, anything else (T1-…, F5-…) falls through to the bank. Listing a
+   pack's questions (Object.values) still gives only its own. */
+const wrapped = new Map()
+const fallThrough = (own, extra) => new Proxy(own, { get: (t, k) => (k in t ? t[k] : typeof k === 'string' ? extra[k] : undefined) })
+export function withBank(pack) {
+  if (!pack) return pack
+  if (!wrapped.has(pack)) {
+    wrapped.set(pack, { ...pack, questions: fallThrough(pack.questions, QUESTIONS), skills: fallThrough(pack.skills, BANK_SKILLS), mis: fallThrough(pack.mis, BANK_MIS) })
+  }
+  return wrapped.get(pack)
+}
+
+const KEY = 'tim-kimia-v1'
 
 const DEFAULT = {
   lang: 'en',
@@ -93,18 +107,12 @@ export function StoreProvider({ children }) {
       setProfile: (patch) => up((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
 
       /* ---------- learning events ---------- */
-      recordAnswer: ({ qid, correct, conf, mis, skill }) =>
+      recordAnswer: ({ qid, correct, mis, skill }) =>
         upProg((p) => {
-          const sure = conf === 'sure'
-          const calib = { ...p.calib }
-          if (correct && sure) calib.sureRight++
-          else if (correct) calib.unsureRight++
-          else if (sure) calib.sureWrong++
-          else calib.unsureWrong++
           const mistakes = correct
             ? p.mistakes
             : [{ qid, mis, skill, at: Date.now(), status: 'new' }, ...p.mistakes.filter((m) => m.qid !== qid)]
-          return { ...p, calib, answered: p.answered + 1, firstTry: p.firstTry + (correct ? 1 : 0), mistakes }
+          return { ...p, answered: p.answered + 1, firstTry: p.firstTry + (correct ? 1 : 0), mistakes }
         }),
       resolveMis: ({ qid, mis, skills = [], path }) =>
         upProg((p) => {
@@ -167,10 +175,19 @@ export function StoreProvider({ children }) {
   }, [state.lang])
 
   const progress = state.profile ? state.progress[state.profile.pack] || seedProgress(state.profile.pack) : null
-  const pack = state.profile ? PACKS[state.profile.pack] : null
+  const pack = state.profile ? withBank(PACKS[state.profile.pack]) : null
+
+  // load the student's own year of the bank, and any year their mistakes come from
+  const [bankV, setBankV] = useState(0)
+  useEffect(() => onBankLoad(() => setBankV((v) => v + 1)), [])
+  const ownYear = state.profile ? (state.profile.level === 'primary' ? 'T' : 'F') + state.profile.year : null
+  const mistakeYears = (progress?.mistakes || []).map((m) => yearIdOf(m.qid)).filter(Boolean).join(',')
+  useEffect(() => {
+    new Set([ownYear, ...mistakeYears.split(',')].filter(Boolean)).forEach((y) => loadYear(y))
+  }, [ownYear, mistakeYears])
   const mode = !state.profile ? 'secondary' : state.profile.pack === 'tunas' ? 'tunas' : state.profile.level === 'primary' ? 'primary' : 'secondary'
 
-  const value = useMemo(() => ({ state, actions, progress, pack, mode }), [state, actions, progress, pack, mode])
+  const value = useMemo(() => ({ state, actions, progress, pack, mode, bankV }), [state, actions, progress, pack, mode, bankV])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

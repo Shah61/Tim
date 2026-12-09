@@ -201,7 +201,6 @@ export default {
     skills: { 't.count': 80, 't.add': 64, 't.sub': 52, 't.shape': 75, 't.money': 0, 't.syl': 58, 't.word': 50, 't.abc': 70 },
     mis: { count: 'fixed', sub: 'active', syl: 'active' },
     sessionDone: false, sessionsCompleted: 11, answered: 96, firstTry: 70,
-    calib: { sureRight: 40, sureWrong: 6, unsureRight: 12, unsureWrong: 10 },
     rhythm: [true, true, false, true, false, false, false],
     minutes: 74, mistakes: [], fixedToday: [], paths: [], stickers: ['🌺', '🐢'], lastSession: null, classMission: 61,
     hintsUsed: 12, independence: 70,

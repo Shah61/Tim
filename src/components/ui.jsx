@@ -10,8 +10,8 @@ export function Btn({ kind = 'ink', size, block, className, children, onClick, d
   return (
     <motion.button
       type={type || 'button'}
-      whileTap={disabled ? undefined : { scale: 0.965 }}
-      transition={{ type: 'spring', stiffness: 600, damping: 30 }}
+      whileTap={disabled ? undefined : { scale: 0.95, y: 1 }}
+      transition={{ type: 'spring', stiffness: 700, damping: 17 }}
       className={cx('btn', 'btn-' + kind, size, block && 'block', className)}
       onClick={onClick}
       disabled={disabled}
@@ -116,7 +116,7 @@ export function Switch({ on, onChange }) {
 }
 
 /* ---------- Avatar ---------- */
-const AV_BG = ['#D2F46C', '#FFD38A', '#B9E3FF', '#D9CCFF', '#FFC6B8', '#BFEBD6', '#F6D3E6']
+const AV_BG = ['#e4ddcd', '#efcbb9', '#d4dfee', '#dcdbef', '#eed5c7', '#d6e2d7', '#ecd8de']
 export function Avatar({ name = '', emoji, size = 40, color, style }) {
   const bg = color || AV_BG[(name.charCodeAt(0) + name.length) % AV_BG.length]
   return (

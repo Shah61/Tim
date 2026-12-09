@@ -5,10 +5,12 @@ import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
 import { Btn, IconBtn, Stream, Rich, CountUp } from '../../components/ui.jsx'
-import { TutorAvatar, Kancil } from '../../components/Kancil.jsx'
-import { fx } from '../../components/fx.jsx'
+import { TutorAvatar, TutorMark } from '../../components/Brand.jsx'
+import { useTalkAfter } from '../../components/fx.jsx'
 import { MathText } from '../../components/MathText.jsx'
+import { Figure } from '../../components/Figure.jsx'
 import { Options, QuestionStem, useContentT } from '../../components/Question.jsx'
+import { KbatLines } from '../../components/KbatStory.jsx'
 import { Debt, Signs, Balance, Groups, DotArray, ShadeBar, CountTap, Syllables, ShapesInfo, TakeAway, CountOn, CheckDraw } from '../../components/Visuals.jsx'
 import { buildFlow, solutionFlow } from '../../data/tutor.js'
 import { tpFromMastery } from '../../data/curriculum.js'
@@ -26,10 +28,11 @@ export function TutorFlow({ qid, optId, showAnswer, onResolve }) {
   const q = pack.questions[qid]
   const opt = q.options.find((o, i) => (o.id ?? String(i)) === optId)
   const flow = useMemo(() => (showAnswer ? solutionFlow(pack, q) : buildFlow(pack, q, optId)), []) // eslint-disable-line
-  const { tc } = useContentT(q.subj)
+  const { tc } = useContentT(q.subj, q.id)
 
   const [log, setLog] = useState(() => [{ id: ++uid, kind: 'recap' }])
   const [typing, setTyping] = useState(false)
+  const talk = useTalkAfter(typing)
   const [waiting, setWaiting] = useState(null)
   const [input, setInput] = useState('')
   const queue = useRef([])
@@ -175,9 +178,9 @@ export function TutorFlow({ qid, optId, showAnswer, onResolve }) {
         <div className="tf-top">
           <IconBtn className="white" onClick={() => nav.pop()} label="Close"><X size={20} weight="bold" /></IconBtn>
           <div className="tf-title">
-            <TutorAvatar mode={mode} size={34} talking={typing} />
+            <TutorAvatar mode={mode} size={36} mood={typing ? 'think' : input ? 'listen' : 'happy'} talking={talk} />
             <div>
-              <b>Kancil</b>
+              <b>Tim</b>
               <span>{typing ? t('thinking…', 'sedang berfikir…') : t('Personal tutor · diagnosing', 'Tutor peribadi · mendiagnosis')}</span>
             </div>
           </div>
@@ -214,7 +217,7 @@ export function TutorFlow({ qid, optId, showAnswer, onResolve }) {
             <AnimatePresence>
               {typing && (
                 <motion.div className="tf-row ai" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  <div className="tf-av"><TutorAvatar mode={mode} size={30} talking /></div>
+                  <div className="tf-av"><TutorAvatar mode={mode} size={30} mood="think" /></div>
                   <div className="bubble ai typing-bubble"><span className="typing"><i /><i /><i /></span></div>
                 </motion.div>
               )}
@@ -226,7 +229,7 @@ export function TutorFlow({ qid, optId, showAnswer, onResolve }) {
         {mode !== 'tunas' && (
           <div className="tf-composer">
             <div className="composer">
-              <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={t('Reply to Kancil…', 'Balas kepada Kancil…')} />
+              <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={t('Reply to Tim…', 'Balas kepada Tim…')} />
               {input ? (
                 <motion.button whileTap={{ scale: 0.9 }} className="composer-send" onClick={send}><PaperPlaneRight size={18} weight="fill" /></motion.button>
               ) : (
@@ -248,8 +251,10 @@ function Recap({ q, opt, tc, showAnswer }) {
     <motion.div className="recap" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
       <div className="recap-q">
         <span className="eyebrow">{t('The question', 'Soalan')}</span>
-        <div className="recap-prompt"><Rich text={tc(q.prompt)} /></div>
+        {q.story && <KbatLines q={q} tc={tc} look={showAnswer ? undefined : opt?.look} />}
+        <div className="recap-prompt">{q.subj === 'mt' ? <MathText prose>{tc(q.prompt)}</MathText> : <Rich text={tc(q.prompt)} />}</div>
         {q.math && <div className="recap-math"><MathText>{q.math}</MathText></div>}
+        {q.fig && <Figure q={q} />}
       </div>
       {opt && !showAnswer && (
         <div className="recap-ans">
@@ -277,7 +282,7 @@ function BeatView({ item, showAv, mode, waiting, onProbe, onChoice, onShade, onC
 
   const wrap = (child, wide) => (
     <motion.div className={cx('tf-row ai', wide && 'wide')} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
-      <div className="tf-av">{showAv && <TutorAvatar mode={mode} size={30} />}</div>
+      <div className="tf-av">{showAv && <TutorAvatar mode={mode} size={30} still />}</div>
       <div className="tf-content">{child}</div>
     </motion.div>
   )
@@ -414,7 +419,7 @@ function StepsCard({ b, waiting, onPicked }) {
           <motion.div key={i} className={cx('step', i === pickAt && 'picked')} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
             <span className="step-n">{i + 1}</span>
             <div className="grow">
-              <div className="step-math"><MathText>{typeof s.m === 'object' ? tr(s.m, undefined, lang) : s.m}</MathText></div>
+              <div className={cx('step-math', s.prose && 'prose')}><MathText prose={s.prose}>{typeof s.m === 'object' ? tr(s.m, undefined, lang) : s.m}</MathText></div>
               {s.n && <div className="step-note">{tr(s.n, undefined, lang)}</div>}
             </div>
             {i === pickAt && <CheckDraw size={18} color="var(--good)" />}
@@ -518,7 +523,6 @@ function ResolveCard({ b, q, onFinish, skillsAtStart, partial }) {
     done.current = true
     actions.resolveMis({ qid: q.id, mis: b.shown ? null : b.mis, skills: rows.map((r) => ({ id: r.id, to: r.to })), path: b.path })
     actions.tour('tutor')
-    if (!b.shown) setTimeout(() => fx.celebrate(), 250)
     if (progress.paths.length >= 1 && !progress.paths.includes(b.path)) actions.tour('paths2')
     if (mode !== 'secondary' && state.settings.readAloud) speak(t('Well done! You fixed it!', 'Syabas! Kamu berjaya membaikinya!'), lang)
   }, []) // eslint-disable-line
@@ -534,7 +538,7 @@ function ResolveCard({ b, q, onFinish, skillsAtStart, partial }) {
   return (
     <motion.div className="resolve" initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
       <div className="resolve-burst">
-        {mode === 'secondary' ? <Kancil variant="mark" size={54} mood="joy" /> : <Kancil size={84} mood="joy" />}
+        {mode === 'secondary' ? <TutorMark variant="mark" size={54} mood="joy" /> : <TutorMark size={84} mood="joy" />}
         {b.sticker && <motion.span className="resolve-sticker" initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 8 }} transition={{ delay: 0.6, type: 'spring' }}>{b.sticker}</motion.span>}
       </div>
       <div className="resolve-title">{title}</div>
@@ -557,7 +561,7 @@ function ResolveCard({ b, q, onFinish, skillsAtStart, partial }) {
         {b.rootFixed && <span className="rf coral"><TreeStructure size={14} weight="fill" /> {t('Root gap repaired', 'Jurang asas dibaiki')}</span>}
         {main && tpTo > tpFrom && mode !== 'tunas' && <span className="rf jade"><ArrowUp size={13} weight="bold" /> {t('PBD evidence', 'Eviden PBD')} TP{tpFrom} → TP{tpTo}</span>}
         {mode === 'tunas'
-          ? <span className="rf"><CalendarCheck size={14} weight="fill" /> {t('Kancil will play this again with you soon', 'Kancil akan main ini lagi dengan kamu nanti')}</span>
+          ? <span className="rf"><CalendarCheck size={14} weight="fill" /> {t('Tim will play this again with you soon', 'Tim akan main ini lagi dengan kamu nanti')}</span>
           : <>
             <span className="rf"><CalendarCheck size={14} weight="fill" /> {t(`Re-check: ${tr(b.recheck, undefined, 'en')}`, `Semak semula: ${tr(b.recheck, undefined, 'ms')}`)}</span>
             <span className="rf"><Notebook size={14} weight="fill" /> {t('Saved to Buku Silap', 'Disimpan dalam Buku Silap')}</span>

@@ -7,7 +7,7 @@ import { useT, useLang, tr } from '../../lib/i18n.js'
 import { TopBar, Seg, Btn, Rich } from '../../components/ui.jsx'
 import { SubjBadge } from '../../components/bits.jsx'
 import { MathText } from '../../components/MathText.jsx'
-import { Kancil } from '../../components/Kancil.jsx'
+import { TutorMark } from '../../components/Brand.jsx'
 import { useContentT } from '../../components/Question.jsx'
 import { cx } from '../../lib/util.js'
 
@@ -25,7 +25,7 @@ export function MistakeBook() {
     <Screen>
       <TopBar title="Buku Silap" scrollRef={ref} />
       <div className="scroll" ref={ref}>
-        <div className="pad" style={{ paddingTop: 64 }}>
+        <div className="pad" style={{ paddingTop: 'calc(var(--safe-top) + 56px)' }}>
           <h1 className="h1">Buku Silap</h1>
         </div>
         <div className="pad" style={{ marginTop: 14 }}>
@@ -38,7 +38,7 @@ export function MistakeBook() {
           </AnimatePresence>
           {shown.length === 0 && (
             <div className="empty">
-              <Kancil variant={mode === 'secondary' ? 'mark' : 'full'} size={mode === 'secondary' ? 48 : 84} mood="joy" />
+              <TutorMark variant={mode === 'secondary' ? 'mark' : 'full'} size={mode === 'secondary' ? 48 : 84} mood="joy" />
               <p>{t('All clear! ✨', 'Semua selesai! ✨')}</p>
             </div>
           )}
@@ -58,9 +58,9 @@ function MistakeCard({ m }) {
   const nav = useNav()
   const t = useT()
   const lang = useLang()
-  const { pack } = useStore()
+  const { pack, mode } = useStore()
   const q = pack.questions[m.qid]
-  const { tc } = useContentT(q.subj)
+  const { tc } = useContentT(q.subj, q.id)
   const mis = m.mis ? pack.mis[m.mis] : null
   const st = m.status === 'new' ? 'open' : m.status === 'fixed' ? 'fixed' : 'fixing'
   return (

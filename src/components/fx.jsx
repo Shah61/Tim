@@ -1,17 +1,96 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion, useAnimationControls } from 'motion/react'
-import { Kancil } from './Kancil.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
+import { TutorMark } from './Brand.jsx'
+export { LITE } from '../lib/device.js'
 import { cx } from '../lib/util.js'
 
-/* =================================================================
-   FX kit — the app's motion language in one place.
-   Springy entrances, a live mascot, confetti, sparkles and glow.
-   Everything respects prefers-reduced-motion (MotionConfig + CSS).
-   ================================================================= */
-
 export const SPRING = { type: 'spring', stiffness: 380, damping: 28, mass: 0.8 }
-export const BOUNCY = { type: 'spring', stiffness: 520, damping: 18 }
+export const BOUNCY = { type: 'spring', stiffness: 520, damping: 32 }
 
+/* ---------------- Staggered, springy entrances ---------------- */
+const popV = {
+  hidden: { opacity: 0, y: 22, scale: 0.95 },
+  show: { opacity: 1, y: 0, scale: 1, transition: SPRING },
+}
+
+/** Children wrapped in <Pop> spring in one after another. */
+export function Stagger({ children, className, style, delay = 0.04, gap = 0.07 }) {
+  return (
+    <motion.div
+      className={className}
+      style={style}
+      initial="hidden"
+      animate="show"
+      variants={{ hidden: {}, show: { transition: { staggerChildren: gap, delayChildren: delay } } }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+export function Pop({ children, className, style, onClick, tap = !!onClick, as = 'div', ...rest }) {
+  const M = motion[as]
+  return (
+    <M className={cx(onClick && 'pressable', className)} style={style} onClick={onClick} variants={popV} whileTap={tap ? { scale: 0.965 } : undefined} {...rest}>
+      {children}
+    </M>
+  )
+}
+
+/** Circle + tick that draws itself. */
+export function DrawCheck({ size = 56, color = 'var(--good)', ink = '#fff', delay = 0 }) {
+  return (
+    <motion.svg width={size} height={size} viewBox="0 0 52 52" initial={{ scale: 0.4, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...BOUNCY, delay }}>
+      <motion.circle cx="26" cy="26" r="24" fill={color} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...BOUNCY, delay }} style={{ transformOrigin: '26px 26px' }} />
+      <motion.path d="M15 27 L23 34 L37 19" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: delay + 0.18, ease: 'easeOut' }} />
+    </motion.svg>
+  )
+}
+
+const greetings = {
+  en: ['Ready when you are.', 'One step at a time.', 'Shall we try together?'],
+  ms: ['Saya dah sedia.', 'Satu langkah demi satu.', 'Jom cuba bersama.'],
+}
+
+export function TutorGreeting({ size = 52, mood, light, lang = 'en' }) {
+  const [line, setLine] = useState(null)
+  const next = useRef(0)
+  useEffect(() => {
+    if (!line) return
+    const id = setTimeout(() => setLine(null), 1800)
+    return () => clearTimeout(id)
+  }, [line])
+  const greet = () => {
+    const lines = greetings[lang] || greetings.en
+    setLine(lines[next.current++ % lines.length])
+  }
+  return <div className="live-kancil">
+    {line && <div role="status" className="lk-bubble">{line}</div>}
+    <button type="button" onClick={greet} aria-label={lang === 'ms' ? 'Sapa Tim' : 'Say hello to Tim'}>
+      <TutorMark size={size} light={light} mood={mood} />
+    </button>
+  </div>
+}
+
+/** True for a moment after `busy` turns off: Tim "says" the reply that just landed. */
+export function useTalkAfter(busy, ms = 1500) {
+  const [talk, setTalk] = useState(false)
+  const was = useRef(busy)
+  useEffect(() => {
+    if (was.current && !busy) {
+      setTalk(true)
+      const id = setTimeout(() => setTalk(false), ms)
+      was.current = busy
+      return () => clearTimeout(id)
+    }
+    was.current = busy
+  }, [busy]) // eslint-disable-line
+  return talk
+}
+
+/* ---------------- Confetti and celebration bursts ----------------
+   Kept for the Kimia practice screens (flash cards, speed quiz, practice, lessons),
+   which call fx.confetti / fx.celebrate / fx.rain. <FxHost /> in App.jsx draws them. */
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 /* ---------------- Confetti (canvas, lives inside the phone screen) ---------------- */
@@ -147,156 +226,3 @@ export function FxHost() {
 }
 
 /* ---------------- Staggered, springy entrances ---------------- */
-const popV = {
-  hidden: { opacity: 0, y: 22, scale: 0.95 },
-  show: { opacity: 1, y: 0, scale: 1, transition: SPRING },
-}
-
-/** Children wrapped in <Pop> spring in one after another. */
-export function Stagger({ children, className, style, delay = 0.04, gap = 0.07 }) {
-  return (
-    <motion.div
-      className={className}
-      style={style}
-      initial="hidden"
-      animate="show"
-      variants={{ hidden: {}, show: { transition: { staggerChildren: gap, delayChildren: delay } } }}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
-export function Pop({ children, className, style, onClick, tap = !!onClick, as = 'div', ...rest }) {
-  const M = motion[as]
-  return (
-    <M className={cx(onClick && 'pressable', className)} style={style} onClick={onClick} variants={popV} whileTap={tap ? { scale: 0.965 } : undefined} {...rest}>
-      {children}
-    </M>
-  )
-}
-
-/* ---------------- Ambient motion ---------------- */
-export function Float({ children, amp = 6, dur = 3.4, delay = 0, rotate = 0, className, style }) {
-  return (
-    <motion.div
-      className={className}
-      style={style}
-      animate={{ y: [0, -amp, 0], rotate: rotate ? [0, rotate, 0, -rotate, 0] : 0 }}
-      transition={{ duration: dur, repeat: Infinity, ease: 'easeInOut', delay }}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
-/** Soft, slowly drifting colour blobs for hero backgrounds. */
-export function Blobs({ colors = ['#D2F46C', '#1D8A69', '#FFB938'], className }) {
-  return (
-    <div className={cx('blobs', className)} aria-hidden="true">
-      {colors.map((c, i) => <i key={i} style={{ background: c }} />)}
-    </div>
-  )
-}
-
-function rng(seed) {
-  let s = seed * 9301 + 49297
-  return () => {
-    s = (s * 9301 + 49297) % 233280
-    return s / 233280
-  }
-}
-
-/** Twinkling four-point stars scattered over a parent (position: relative). */
-export function Twinkles({ n = 7, color = '#D2F46C', seed = 3, className }) {
-  const pts = useMemo(() => {
-    const r = rng(seed)
-    return Array.from({ length: n }, () => ({ x: 4 + r() * 92, y: 6 + r() * 86, s: 7 + r() * 9, d: r() * 3.2, t: 2.4 + r() * 2 }))
-  }, [n, seed])
-  return (
-    <div className={cx('twinkles', className)} aria-hidden="true">
-      {pts.map((p, i) => (
-        <svg key={i} viewBox="0 0 10 10" style={{ left: p.x + '%', top: p.y + '%', width: p.s, height: p.s, color, animationDelay: p.d + 's', animationDuration: p.t + 's' }}>
-          <path d="M5 0 L6.1 3.9 L10 5 L6.1 6.1 L5 10 L3.9 6.1 L0 5 L3.9 3.9Z" fill="currentColor" />
-        </svg>
-      ))}
-    </div>
-  )
-}
-
-/** Circle + tick that draws itself. */
-export function DrawCheck({ size = 56, color = 'var(--good)', ink = '#fff', delay = 0 }) {
-  return (
-    <motion.svg width={size} height={size} viewBox="0 0 52 52" initial={{ scale: 0.4, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...BOUNCY, delay }}>
-      <motion.circle cx="26" cy="26" r="24" fill={color} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...BOUNCY, delay }} style={{ transformOrigin: '26px 26px' }} />
-      <motion.path d="M15 27 L23 34 L37 19" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: delay + 0.18, ease: 'easeOut' }} />
-    </motion.svg>
-  )
-}
-
-/* ---------------- Live Kancil ----------------
-   Bobs while idle, hops when tapped or when `cheer` changes,
-   and can show a little speech bubble. */
-const TAP_LINES = {
-  en: ['Hehe, that tickles!', 'Ready when you are!', 'You’ve got this 💪', 'One step at a time.', 'Mistakes help me help you!'],
-  ms: ['Hehe, geli!', 'Saya dah sedia!', 'Kamu boleh! 💪', 'Satu langkah demi satu.', 'Silap pun membantu!'],
-}
-
-export function LiveKancil({ size = 120, mood = 'happy', variant = 'full', light, cheer = 0, lang = 'en', say, tappable = true, talking, className, style }) {
-  const ctl = useAnimationControls()
-  const [line, setLine] = useState(null)
-  const [hopMood, setHopMood] = useState(null)
-  const lines = TAP_LINES[lang] || TAP_LINES.en
-  const n = useRef(0)
-
-  const hop = (times = 1) => {
-    setHopMood('joy')
-    ctl.start({
-      y: [0, -size * 0.2, 0, -size * 0.08, 0],
-      scaleY: [1, 1.08, 0.9, 1.03, 1],
-      scaleX: [1, 0.94, 1.08, 0.98, 1],
-      rotate: [0, -4, 0, 3, 0],
-      transition: { duration: 0.75, repeat: times - 1, ease: 'easeOut' },
-    }).then(() => setHopMood(null))
-  }
-
-  useEffect(() => {
-    if (cheer) hop(2)
-  }, [cheer]) // eslint-disable-line
-
-  const onTap = () => {
-    if (!tappable) return
-    hop(1)
-    setLine(lines[n.current++ % lines.length])
-  }
-  useEffect(() => {
-    if (!line) return
-    const t = setTimeout(() => setLine(null), 1800)
-    return () => clearTimeout(t)
-  }, [line])
-
-  const bubble = line || say
-  return (
-    <div className={cx('live-kancil', className)} style={style}>
-      {bubble && (
-        <motion.div key={bubble} className="lk-bubble" initial={{ opacity: 0, scale: 0.6, y: 8 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={BOUNCY}>
-          {bubble}
-        </motion.div>
-      )}
-      <motion.div animate={{ y: [0, -5, 0] }} transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}>
-        <motion.div animate={ctl} style={{ transformOrigin: '50% 100%', cursor: tappable ? 'pointer' : undefined }} onClick={onTap} whileTap={tappable ? { scale: 0.92 } : undefined}>
-          <Kancil size={size} variant={variant} light={light} mood={hopMood || mood} talking={talking} />
-        </motion.div>
-      </motion.div>
-    </div>
-  )
-}
-
-/** Wiggles its child every few seconds to draw the eye (used on the main CTA icon). */
-export function Nudge({ children, every = 3.2 }) {
-  return (
-    <motion.span style={{ display: 'inline-flex' }} animate={{ rotate: [0, -12, 10, -6, 0], scale: [1, 1.15, 1.1, 1.05, 1] }} transition={{ duration: 0.7, repeat: Infinity, repeatDelay: every }}>
-      {children}
-    </motion.span>
-  )
-}

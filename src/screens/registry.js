@@ -1,23 +1,33 @@
+import { lazy } from 'react'
+import { SubjectEntry } from './student/SubjectEntry.jsx'
 import { Splash, Welcome, RolePick, SignIn, LevelPick, YearPick, ClassFound, Prefs, WarmupIntro, Warmup, MapReveal } from './onboarding/Onboarding.jsx'
-import { StudentTabs } from './student/StudentTabs.jsx'
-import { Practice } from './student/Practice.jsx'
-import { TutorFlow } from './student/TutorFlow.jsx'
-import { Summary } from './student/Summary.jsx'
-import { Subject } from './student/Subject.jsx'
-import { Topic } from './student/Topic.jsx'
-import { Lesson } from './student/Lesson.jsx'
-import { TutorChat } from './student/TutorChat.jsx'
-import { MistakeBook } from './student/MistakeBook.jsx'
-import { Flashcards } from './student/Flashcards.jsx'
-import { SpeedQuiz } from './student/SpeedQuiz.jsx'
-import { TeacherTabs } from './teacher/TeacherTabs.jsx'
-import { ClassDash, Insight, StudentDetail, Assign } from './teacher/Class.jsx'
-import { SchoolHome } from './other/School.jsx'
-import { ParentHome, ParentPreview } from './other/Parent.jsx'
+
+// Each role downloads its screens when first opened.
+function screen(load, name) {
+  return lazy(async () => ({ default: (await load())[name] }))
+}
 
 export const REGISTRY = {
   Splash, Welcome, RolePick, SignIn, LevelPick, YearPick, ClassFound, Prefs, WarmupIntro, Warmup, MapReveal,
-  StudentTabs, Practice, TutorFlow, Summary, Subject, Topic, Lesson, TutorChat, MistakeBook, ParentPreview, Flashcards, SpeedQuiz,
-  TeacherTabs, ClassDash, Insight, StudentDetail, Assign,
-  SchoolHome, ParentHome,
+  StudentTabs: screen(() => import('./student/StudentTabs.jsx'), 'StudentTabs'),
+  Practice: screen(() => import('./student/Practice.jsx'), 'Practice'),
+  TutorFlow: screen(() => import('./student/TutorFlow.jsx'), 'TutorFlow'),
+  Summary: screen(() => import('./student/Summary.jsx'), 'Summary'),
+  Subject: SubjectEntry,
+  Topic: screen(() => import('./student/Topic.jsx'), 'Topic'),
+  Lesson: screen(() => import('./student/Lesson.jsx'), 'Lesson'),
+  TutorChat: screen(() => import('./student/TutorChat.jsx'), 'TutorChat'),
+  MistakeBook: screen(() => import('./student/MistakeBook.jsx'), 'MistakeBook'),
+  Flashcards: screen(() => import('./student/Flashcards.jsx'), 'Flashcards'),
+  SpeedQuiz: screen(() => import('./student/SpeedQuiz.jsx'), 'SpeedQuiz'),
+  Syllabus: screen(() => import('./student/Syllabus.jsx'), 'Syllabus'),
+  SyllabusChapter: screen(() => import('./student/Syllabus.jsx'), 'SyllabusChapter'),
+  TeacherTabs: screen(() => import('./teacher/TeacherTabs.jsx'), 'TeacherTabs'),
+  ClassDash: screen(() => import('./teacher/Class.jsx'), 'ClassDash'),
+  Insight: screen(() => import('./teacher/Class.jsx'), 'Insight'),
+  StudentDetail: screen(() => import('./teacher/Class.jsx'), 'StudentDetail'),
+  Assign: screen(() => import('./teacher/Class.jsx'), 'Assign'),
+  SchoolHome: screen(() => import('./other/School.jsx'), 'SchoolHome'),
+  ParentHome: screen(() => import('./other/Parent.jsx'), 'ParentHome'),
+  ParentPreview: screen(() => import('./other/Parent.jsx'), 'ParentPreview'),
 }

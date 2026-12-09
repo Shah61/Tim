@@ -4,7 +4,7 @@ import { ArrowLeft, Phone, DotsThreeVertical, Checks, SealCheck, Plus, Camera, M
 import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore, seedProgress } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
-import { BrandMark } from '../../components/Kancil.jsx'
+import { BrandMark } from '../../components/Brand.jsx'
 import { useDemoJumps } from '../../components/DemoPanels.jsx'
 import { PACKS, PERSONAS } from '../../data/packs.js'
 import { SUBJECTS } from '../../data/curriculum.js'
@@ -72,7 +72,7 @@ function Digest({ packId, name, teacher, onBack, preview, footer }) {
           {onBack && <button className="wa-back" onClick={onBack}><ArrowLeft size={22} weight="bold" /></button>}
           <div className="wa-av"><BrandMark size={22} light /></div>
           <div className="grow">
-            <b>faham. <SealCheck size={14} weight="fill" style={{ verticalAlign: -2 }} /></b>
+            <b>Tim. <SealCheck size={14} weight="fill" style={{ verticalAlign: -2 }} /></b>
             <span>{t('Business account', 'Akaun perniagaan')}</span>
           </div>
           <Phone size={20} weight="fill" />
@@ -103,7 +103,7 @@ function Digest({ packId, name, teacher, onBack, preview, footer }) {
             <Time />
           </Bubble>
           <Bubble delay={0.25}>
-            <p>{t(`🔎 This week ${name} worked on *${tr(subj.current, undefined, 'en')}*. Kancil noticed the hard part actually came from *${tr(root.name, undefined, 'en').toLowerCase()}* (${tr(root.where, undefined, 'en')}) — and ${name} went back and fixed it.`, `🔎 Minggu ini ${name} belajar *${tr(subj.current, undefined, 'ms')}*. Kancil dapati bahagian sukar sebenarnya berpunca daripada *${tr(root.name, undefined, 'ms').toLowerCase()}* (${tr(root.where, undefined, 'ms')}) — dan ${name} kembali membaikinya.`).split('*').map((x, i) => (i % 2 ? <b key={i}>{x}</b> : x))}</p>
+            <p>{t(`🔎 This week ${name} worked on *${tr(subj.current, undefined, 'en')}*. Tim noticed the hard part actually came from *${tr(root.name, undefined, 'en').toLowerCase()}* (${tr(root.where, undefined, 'en')}) — and ${name} went back and fixed it.`, `🔎 Minggu ini ${name} belajar *${tr(subj.current, undefined, 'ms')}*. Tim dapati bahagian sukar sebenarnya berpunca daripada *${tr(root.name, undefined, 'ms').toLowerCase()}* (${tr(root.where, undefined, 'ms')}) — dan ${name} kembali membaikinya.`).split('*').map((x, i) => (i % 2 ? <b key={i}>{x}</b> : x))}</p>
             <Time />
           </Bubble>
           <Bubble delay={0.4}>

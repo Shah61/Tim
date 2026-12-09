@@ -36,7 +36,7 @@ export function Topic({ subj, topicId }) {
     <Screen>
       <TopBar title={tr(x.name, undefined, lang)} scrollRef={ref} />
       <div className="scroll" ref={ref}>
-        <div className="pad" style={{ paddingTop: 64 }}>
+        <div className="pad" style={{ paddingTop: 'calc(var(--safe-top) + 56px)' }}>
           <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="eyebrow" style={{ color: S.color }}>
               {x.form ? t(`Form ${x.form} · Chapter ${x.ch}`, `Tingkatan ${x.form} · Bab ${x.ch}`) : `${t('Chapter', 'Bab')} ${x.ch}`}
@@ -68,7 +68,7 @@ export function Topic({ subj, topicId }) {
           <Tap className="ta-card ask" style={{ minHeight: 104 }} onClick={() => nav.push('TutorChat', { prompt: t(`Explain ${tr(x.name, undefined, 'en')} simply`, `Terangkan ${tr(x.name, undefined, 'ms')} secara ringkas`) }, 'up')}>
             <span className="ta-ico"><ChatCircleDots size={22} weight="fill" /></span>
             <b>{t('Ask', 'Tanya')}</b>
-            <span>Kancil</span>
+            <span>Tim</span>
           </Tap>
         </div>
 
@@ -125,7 +125,7 @@ export function Topic({ subj, topicId }) {
                               icon={<ChatCircleDots size={14} weight="bold" />}
                               onClick={() => nav.push('TutorChat', { prompt: t(`Help me with ${sp.code} ${tr(sp.name, undefined, 'en')}`, `Bantu saya topik ${sp.code} ${tr(sp.name, undefined, 'ms')}`) }, 'up')}
                             >
-                              {t('Ask Kancil', 'Tanya Kancil')}
+                              {t('Ask Tim', 'Tanya Tim')}
                             </Btn>
                           </div>
                         </div>
@@ -341,7 +341,7 @@ function SubtopicSheet({ sp, sets, close }) {
           icon={<ChatCircleDots size={14} weight="bold" />}
           onClick={() => { close(); nav.push('TutorChat', { prompt: t(`Help me with ${sp.code} ${tr(sp.name, undefined, 'en')}`, `Bantu saya topik ${sp.code} ${tr(sp.name, undefined, 'ms')}`) }, 'up') }}
         >
-          {t('Ask Kancil about this', 'Tanya Kancil tentang ini')}
+          {t('Ask Tim about this', 'Tanya Tim tentang ini')}
         </Btn>
       </div>
     </div>

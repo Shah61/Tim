@@ -357,7 +357,7 @@ function flowSubject(q, o) {
         diag('slip', L('“Moving across” is where signs get lost', '“Pindah ke sebelah” ialah tempat tanda hilang'),
           L('Instead of “moving” terms, do the same thing to both sides. It’s slower for 2 seconds and right every time.', 'Daripada “memindahkan” sebutan, lakukan perkara sama pada kedua-dua belah. Lambat 2 saat, tapi betul setiap kali.')),
         visual('balance', { eq: 'subject' }),
-        ai('Pro tip from Kancil: say “do the same to both sides” instead of “move it across”.', 'Tip daripada Kancil: sebut “buat perkara sama pada kedua-dua belah”, bukan “pindah ke sebelah”.'),
+        ai('Pro tip from Tim: say “do the same to both sides” instead of “move it across”.', 'Tip daripada Tim: sebut “buat perkara sama pada kedua-dua belah”, bukan “pindah ke sebelah”.'),
         choices(['Ready 💪', 'twin']),
       ],
       root: [
@@ -612,7 +612,6 @@ export default {
     },
     mis: { negcoef: 'active', negdiv: 'active', transpose: 'fixed', subsign: 'checking', partdiv: 'fixed' },
     sessionDone: false, sessionsCompleted: 23, answered: 412, firstTry: 287,
-    calib: { sureRight: 58, sureWrong: 9, unsureRight: 14, unsureWrong: 19 },
     rhythm: [true, true, false, true, false, false, false],
     minutes: 214, mistakes: [
       { qid: 'l4', mis: 'negcoef', skill: 'f1.le', at: Date.now() - 86400000, status: 'new' },

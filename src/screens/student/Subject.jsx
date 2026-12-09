@@ -9,6 +9,8 @@ import { SubjIcon } from '../../components/bits.jsx'
 import { Ring, rampColor, rampInk, RAMP } from '../../components/charts.jsx'
 import { SUBJECTS, TP, tpFromMastery, masteryLabel } from '../../data/curriculum.js'
 import { cx } from '../../lib/util.js'
+import { CurriculumPlate } from '../../components/CurriculumPlate.jsx'
+import { SyllabusLink } from './Syllabus.jsx'
 
 export function Subject({ id, view: initialView }) {
   const nav = useNav()
@@ -35,13 +37,13 @@ export function Subject({ id, view: initialView }) {
       <div className="scroll" ref={ref}>
         <div className="subj-hero" style={{ '--c': S.color, '--s': S.soft }}>
           <div className="subj-hero-bg"><SubjIcon id={s.id} size={220} weight="duotone" color={S.color} /></div>
-          <div className="pad" style={{ paddingTop: 64 }}>
+          <div className="pad" style={{ paddingTop: 'calc(var(--safe-top) + 56px)' }}>
             <div className="row gap-14">
               <Ring value={s.mastery} size={74} stroke={7} color={S.color} track="rgba(255,255,255,.7)">
                 <span className="num" style={{ fontWeight: 750, fontSize: 19 }}>{s.mastery}<small style={{ fontSize: 11 }}>%</small></span>
               </Ring>
               <div className="grow">
-                <div className="eyebrow" style={{ color: S.color }}>{S.short} · {t(`${done}/${s.topics.length} chapters`, `${done}/${s.topics.length} bab`)}</div>
+                <div className="eyebrow" style={{ color: S.color }}>{t(`${done} of ${s.topics.length} chapters done`, `${done} daripada ${s.topics.length} bab selesai`)}</div>
                 <h1 className="subj-hero-title">{tr(S.name, undefined, lang)}</h1>
                 <div className="subj-hero-cur">{tr(s.current, undefined, lang)}</div>
               </div>
@@ -55,14 +57,20 @@ export function Subject({ id, view: initialView }) {
               </div>
             )}
             {s.mustPass && (
-              <div className="mustpass"><WarningCircle size={15} weight="fill" /> {t('Must-pass for your SPM certificate. Kancil keeps this one safe.', 'Wajib lulus untuk sijil SPM. Kancil pastikan subjek ini selamat.')}</div>
+              <div className="mustpass"><WarningCircle size={15} weight="fill" /> {t('Must-pass for your SPM certificate. Tim keeps this one safe.', 'Wajib lulus untuk sijil SPM. Tim pastikan subjek ini selamat.')}</div>
             )}
           </div>
         </div>
 
+        {s.id === 'mt' && (
+          <div className="pad" style={{ marginTop: 16 }}>
+            <SyllabusLink />
+          </div>
+        )}
+
         {s.map && (
           <div className="pad" style={{ marginTop: 16 }}>
-            <Seg value={view} onChange={setView} options={[{ value: 'topics', label: t('Chapters', 'Bab') }, { value: 'map', label: t('Understanding Map', 'Peta Kefahaman') }]} />
+            <Seg value={view} onChange={setView} options={[{ value: 'topics', label: t('Chapters', 'Bab') }, { value: 'map', label: t('My map', 'Peta saya') }]} />
           </div>
         )}
 
@@ -101,7 +109,7 @@ export function Subject({ id, view: initialView }) {
                   </div>
                   {x.status === 'current' && <span className="chip xs lime">{t('Now', 'Kini')}</span>}
                   {x.status === 'gap' && <span className="chip xs coral">{t('Gap', 'Jurang')}</span>}
-                  {x.tp && x.status !== 'upcoming' && <span className="tp sm">TP{x.tp}</span>}
+                  {x.tp && x.status !== 'upcoming' && mode === 'secondary' && <span className="tp sm">TP{x.tp}</span>}
                   <CaretRight size={16} weight="bold" className="faint" />
                 </Tap>
               </Rise>
@@ -135,7 +143,7 @@ function TopicSheet({ topic, subj, close }) {
       <p className="sheet-p">
         {locked
           ? t('This chapter unlocks when your class reaches it — so you’re never pushed ahead of your teacher. You can still preview the key ideas.', 'Bab ini dibuka apabila kelas kamu sampai — supaya kamu tidak didesak mendahului guru. Kamu masih boleh pratonton idea utama.')
-          : t(`You’ve covered this chapter (TP${topic.tp}). Kancil will bring parts of it back in your daily session when they start to fade.`, `Kamu sudah melalui bab ini (TP${topic.tp}). Kancil akan bawa semula bahagiannya dalam sesi harian apabila ia mula pudar.`)}
+          : t(`You’ve covered this chapter (TP${topic.tp}). Tim will bring parts of it back in your daily session when they start to fade.`, `Kamu sudah melalui bab ini (TP${topic.tp}). Tim akan bawa semula bahagiannya dalam sesi harian apabila ia mula pudar.`)}
       </p>
       <div className="col gap-8" style={{ marginTop: 16 }}>
         {!locked && <Btn kind="ink" block icon={<ArrowCounterClockwise size={18} weight="bold" />} onClick={() => { close(); nav.push('Practice', { mode: 'refresh' }, 'up') }}>{t('2-minute refresh', 'Segar semula 2 minit')}</Btn>}
@@ -174,6 +182,8 @@ function UnderstandingMap() {
 
   return (
     <div className="umap-wrap">
+      <div className="subject-plate"><CurriculumPlate pack={pack} onOpen={open} /></div>
+      <details className="map-network"><summary>{t('Full skill map', 'Peta kemahiran penuh')}</summary>
       <div className="pad umap-legend">
         <span className="tiny faint">{t('Weak', 'Lemah')}</span>
         <span className="umap-ramp">{RAMP.map((c) => <i key={c} style={{ background: c }} />)}</span>
@@ -255,6 +265,7 @@ function UnderstandingMap() {
           </Tap>
         </div>
       )}
+      </details>
     </div>
   )
 }

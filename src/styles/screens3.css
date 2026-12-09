@@ -39,7 +39,7 @@
 .class-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-1); }
 .class-row-badge { width: 42px; height: 42px; border-radius: 14px; background: var(--ink); color: var(--lime); display: grid; place-items: center; font-family: var(--font-display); font-weight: 750; font-size: 19px; flex: none; }
 .class-row-name { font-size: 15px; font-weight: 700; }
-.class-row-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.class-row-sub { font-size: 12px; line-height: 1.35; color: var(--ink-3); margin-top: 2px; font-weight: 550; }
 .class-row-end { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
 .class-row-end b { font-size: 16px; }
 .class-card-t { }
@@ -47,6 +47,12 @@
 .cc-stats div { background: var(--paper); border-radius: 14px; padding: 10px; }
 .cc-stats b { display: block; font-size: 19px; font-weight: 700; }
 .cc-stats div > span { font-size: 11px; color: var(--ink-3); font-weight: 600; line-height: 1.25; display: block; }
+@container screen (max-width: 359px) {
+  .cc-stats { gap: 6px; }
+  .cc-stats div { padding: 9px 8px; }
+  .cc-stats b { font-size: 17px; }
+  .cc-stats div > span { font-size: 10.5px; }
+}
 .pbd-class { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: #fff; box-shadow: var(--shadow-1); }
 .pbd-class b { display: block; font-size: 14.5px; }
 .pbd-class .grow > span { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
@@ -63,6 +69,9 @@
 .tp-dist i span { font-size: 11px; font-weight: 800; font-family: var(--font-display); }
 .pbd-judge { padding-top: 14px; }
 .judge-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.judge-who > span { display: block; }
+/* small phones: the trend line gives its room to the class name */
+@container screen (max-width: 359px) { .class-row > svg { display: none; } }
 .judge-tp { display: flex; gap: 3px; background: var(--paper); border-radius: 10px; padding: 3px; }
 .judge-tp button { height: 26px; padding: 0 7px; border-radius: 7px; font-size: 11px; font-weight: 800; color: var(--ink-3); }
 .judge-tp button.on { background: var(--ink); color: #fff; }
@@ -102,7 +111,9 @@
 .heat { background: #fff; border-radius: 20px; box-shadow: var(--shadow-1); padding: 8px; display: inline-block; min-width: 100%; }
 .heat-row { display: grid; grid-template-columns: 76px repeat(8, 34px); gap: 3px; align-items: center; margin-bottom: 3px; }
 .heat-row.head { margin-bottom: 6px; align-items: end; }
-.heat-name { font-size: 11.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; display: flex; align-items: center; gap: 4px; padding-left: 2px; }
+/* block, not flex: a flex row can't put an ellipsis on a long name */
+.heat-name { font-size: 11.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; display: block; padding-left: 2px; }
+.heat-name .heat-flag { display: inline-block; vertical-align: 1px; margin-right: 4px; }
 .heat-row.head .heat-name { font-size: 10px; font-weight: 800; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
 .heat-flag { width: 6px; height: 6px; border-radius: 50%; background: var(--coral); flex: none; }
 .heat-col { display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; padding: 4px 0; border-radius: 8px; }
@@ -290,6 +301,13 @@
 .dp-lang { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .dp-lang button { height: 36px; border-radius: 12px; background: rgba(19,34,28,.05); font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .dp-lang button.on { background: var(--ink); color: #fff; }
+.dp-frames { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.dp-frames button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; padding: 8px 2px 6px; border-radius: 12px; background: rgba(19,34,28,.05); color: var(--ink-2); min-height: 74px; }
+.dp-frames button i { display: block; border-radius: 3px; border: 1.6px solid currentColor; opacity: .55; margin-bottom: 2px; }
+.dp-frames button b { font-size: 10.5px; font-weight: 750; line-height: 1.1; text-align: center; }
+.dp-frames button span { font-size: 9.5px; font-weight: 600; opacity: .6; font-variant-numeric: tabular-nums; }
+.dp-frames button.on { background: var(--ink); color: #fff; }
+.dp-frames button.on i { opacity: 1; border-color: var(--lime); }
 .dp-count { font-family: var(--font-display); color: var(--jade-2); letter-spacing: 0; font-size: 12px; }
 .dp-tasks { display: flex; flex-direction: column; gap: 2px; }
 .dp-task { display: flex; align-items: center; gap: 9px; padding: 8px 8px; border-radius: 11px; text-align: left; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.3; }

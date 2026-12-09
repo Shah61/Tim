@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { House, BookOpenText, ChartLineUp, UserCircle } from '@phosphor-icons/react'
 import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
@@ -8,17 +8,19 @@ import { Home } from './Home.jsx'
 import { Learn } from './Learn.jsx'
 import { Progress } from './Progress.jsx'
 import { Me } from './Me.jsx'
+import { LITE } from '../../lib/device.js'
 import { cx } from '../../lib/util.js'
 
 const ORDER = ['home', 'learn', 'progress', 'me']
 const slide = {
-  enter: (d) => ({ opacity: 0, x: 36 * d, scale: 0.985 }),
+  enter: (d) => ({ opacity: 0, x: 22 * d }),
   center: { opacity: 1, x: 0, scale: 1 },
-  exit: (d) => ({ opacity: 0, x: -36 * d, scale: 0.985 }),
+  exit: (d) => ({ opacity: 0, x: -16 * d }),
 }
 
 export function StudentTabs() {
   const nav = useNav()
+  const reduce = useReducedMotion()
   const { state } = useStore()
   const tab = ORDER.includes(nav.tab) ? nav.tab : 'home'
   const prev = useRef(tab)
@@ -37,7 +39,7 @@ export function StudentTabs() {
           animate="center"
           exit="exit"
           style={{ position: 'absolute', inset: 0 }}
-          transition={{ type: 'spring', stiffness: 340, damping: 34, mass: 0.9 }}
+          transition={{ duration: reduce || LITE ? 0 : .22, ease: [0.2, .78, .24, 1] }}
         >
           <Comp />
         </motion.div>
@@ -50,33 +52,27 @@ export function StudentTabs() {
 function TabBar({ tab }) {
   const nav = useNav()
   const t = useT()
+  const { pack } = useStore()
+  const kimia = pack?.subjects?.some((x) => x.id === 'km')
   const items = [
     { k: 'home', icon: House, label: t('Home', 'Utama') },
-    { k: 'learn', icon: BookOpenText, label: t('Syllabus', 'Silibus') },
+    { k: 'learn', icon: BookOpenText, label: kimia ? t('Syllabus', 'Silibus') : t('Learn', 'Belajar') },
     { k: 'progress', icon: ChartLineUp, label: t('Progress', 'Kemajuan') },
     { k: 'me', icon: UserCircle, label: t('Me', 'Saya') },
   ]
   return (
-    <motion.div className="tabbar four" initial={{ y: 120 }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.12 }}>
+    <nav className="tabbar four" aria-label={t('Student navigation', 'Navigasi murid')}>
       {items.map((it) => {
         const I = it.icon
         const on = tab === it.k
         return (
-          <button key={it.k} className={cx('tab', on && 'on')} onClick={() => nav.setTab(it.k)}>
-            {on && <motion.span layoutId="tabpill" className="tab-pill" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
-            <motion.span
-              key={on ? 'on' : 'off'}
-              style={{ display: 'inline-flex' }}
-              initial={on ? { scale: 0.6, y: 4 } : false}
-              animate={{ scale: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 600, damping: 14 }}
-            >
-              <I size={24} weight={on ? 'fill' : 'regular'} />
-            </motion.span>
+          <button key={it.k} className={cx('tab', on && 'on')} aria-current={on ? 'page' : undefined} onClick={() => nav.setTab(it.k)}>
+            {on && <motion.span aria-hidden="true" layoutId="tabpill" className="tab-bookmark" transition={{ duration: .22, ease: [.2,.78,.24,1] }} />}
+            <I size={24} weight={on ? 'fill' : 'regular'} aria-hidden="true" />
             <span>{it.label}</span>
           </button>
         )
       })}
-    </motion.div>
+    </nav>
   )
 }

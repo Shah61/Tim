@@ -6,7 +6,7 @@ import { useStore } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
 import { TopBar, Seg, Tap, Bar, Btn, Rise, Avatar, Switch, CountUp } from '../../components/ui.jsx'
 import { LineChart, Sparkline, rampColor, rampInk, RAMP } from '../../components/charts.jsx'
-import { BrandMark } from '../../components/Kancil.jsx'
+import { BrandMark } from '../../components/Brand.jsx'
 import { MathText } from '../../components/MathText.jsx'
 import { CLASSES, CLUSTERS, ROSTER, HEAT_COLS, PLAN_15, PAIRS } from '../../data/classroom.js'
 import { cx } from '../../lib/util.js'
@@ -25,7 +25,7 @@ export function ClassDash({ id = '2amanah', view: v0 }) {
     <Screen>
       <TopBar title={c.name} sub={tr(c.subject, undefined, lang)} scrollRef={ref} />
       <div className="scroll" ref={ref}>
-        <div className="pad" style={{ paddingTop: 66 }}>
+        <div className="pad" style={{ paddingTop: 'calc(var(--safe-top) + 58px)' }}>
           <div className="eyebrow">{tr(c.subject, undefined, lang)} · {tr(c.topic, undefined, lang)}</div>
           <h1 className="h1" style={{ marginTop: 4 }}>{c.name}</h1>
         </div>
@@ -56,7 +56,7 @@ function Overview({ c, main }) {
   const lang = useLang()
   const { state } = useStore()
   const clusters = main ? CLUSTERS : CLUSTERS.slice(1).map((k) => ({ ...k, count: Math.max(2, Math.round(k.count * 0.5)) }))
-  const quiet = ROSTER.filter((s) => s.lastSeen >= 5 || s.calib === 'over').slice(0, 3)
+  const quiet = ROSTER.filter((s) => s.lastSeen >= 5).slice(0, 3)
   return (
     <div>
       <div className="pad section-head" style={{ marginTop: 20 }}>
@@ -115,9 +115,9 @@ function Overview({ c, main }) {
                 <Avatar name={s.name} size={36} />
                 <div className="grow">
                   <b className="small">{s.name}</b>
-                  <div className="tiny faint">{s.lastSeen >= 5 ? t(`Not seen for ${s.lastSeen} days — was active daily`, `Tidak aktif ${s.lastSeen} hari — dahulu aktif setiap hari`) : t('Very confident, often wrong — hidden misconceptions', 'Sangat yakin, kerap salah — salah faham tersembunyi')}</div>
+                  <div className="tiny faint">{t(`Not seen for ${s.lastSeen} days — was active daily`, `Tidak aktif ${s.lastSeen} hari — dahulu aktif setiap hari`)}</div>
                 </div>
-                {s.lastSeen >= 5 ? <Moon size={18} weight="duotone" color="var(--kunyit-ink, #8A5A00)" /> : <Warning size={18} weight="duotone" color="var(--coral)" />}
+                <Moon size={18} weight="duotone" color="var(--kunyit-ink, #8A5A00)" />
               </Tap>
             ))}
           </div>
@@ -202,8 +202,7 @@ function Students() {
             <div className="row gap-4" style={{ marginTop: 3, flexWrap: 'wrap' }}>
               {s.lastSeen >= 5 && <span className="chip xs kunyit">{t(`${s.lastSeen}d inactive`, `${s.lastSeen}h tidak aktif`)}</span>}
               {s.rootGap && <span className="chip xs coral">{t('Root gap', 'Jurang asas')}</span>}
-              {s.calib === 'over' && <span className="chip xs ghost">{t('Overconfident', 'Terlalu yakin')}</span>}
-              {!s.rootGap && s.lastSeen < 5 && s.calib !== 'over' && <span className="tiny faint">{t(`${s.days} days active`, `${s.days} hari aktif`)}</span>}
+              {!s.rootGap && s.lastSeen < 5 && <span className="tiny faint">{(s.days === 1 ? t('1 day active', '1 hari aktif') : t(`${s.days} days active`, `${s.days} hari aktif`))}</span>}
             </div>
           </div>
           <Sparkline data={s.trend} width={48} height={20} color={s.trend[5] >= s.trend[0] ? 'var(--jade-2)' : 'var(--coral)'} />
@@ -233,7 +232,7 @@ export function Insight({ id = 'negcoef' }) {
     <Screen>
       <TopBar title={t('Insight', 'Wawasan')} sub="2 Amanah" scrollRef={ref} />
       <div className="scroll" ref={ref}>
-        <div className="pad" style={{ paddingTop: 66 }}>
+        <div className="pad" style={{ paddingTop: 'calc(var(--safe-top) + 58px)' }}>
           <span className={cx('chip sm', k.severity === 'high' ? 'coral' : k.severity === 'med' ? 'kunyit' : 'ghost')}>
             {k.severity === 'high' ? t('High impact', 'Impak tinggi') : k.severity === 'med' ? t('Medium', 'Sederhana') : t('Low', 'Rendah')} · {t(`${k.count} students`, `${k.count} murid`)}
           </span>
@@ -259,7 +258,7 @@ export function Insight({ id = 'negcoef' }) {
             <div className="pad">
               <div className="split">
                 <div className="split-intro">
-                  {t('Kancil asked each student one diagnostic probe:', 'Kancil tanya setiap murid satu soalan diagnostik:')} <b><MathText>−12 ÷ (−3)</MathText></b>
+                  {t('Tim asked each student one diagnostic probe:', 'Tim tanya setiap murid satu soalan diagnostik:')} <b><MathText>−12 ÷ (−3)</MathText></b>
                 </div>
                 <div className="split-cols">
                   <div className="split-col root">
@@ -323,7 +322,7 @@ export function Insight({ id = 'negcoef' }) {
           <div className="kancil-did">
             <BrandMark size={20} />
             <div className="grow">
-              <b>{t('Already done by Kancil', 'Sudah dibuat oleh Kancil')}</b>
+              <b>{t('Already done by Tim', 'Sudah dibuat oleh Tim')}</b>
               <span>{t(`Personal repair paths sent to all ${k.count} students. 3 have already fixed it.`, `Laluan pembaikan peribadi dihantar kepada ${k.count} murid. 3 sudah membaikinya.`)}</span>
             </div>
           </div>
@@ -385,7 +384,7 @@ export function StudentDetail({ id }) {
     <Screen>
       <TopBar title={s.name} sub="2 Amanah" scrollRef={ref} />
       <div className="scroll" ref={ref}>
-        <div className="pad sd-head" style={{ paddingTop: 66 }}>
+        <div className="pad sd-head" style={{ paddingTop: 'calc(var(--safe-top) + 58px)' }}>
           <Avatar name={s.name} size={64} />
           <div className="grow">
             <h1 className="h2">{s.name}</h1>
@@ -454,7 +453,6 @@ export function StudentDetail({ id }) {
         <div className="pad">
           <div className="card pad learn-style">
             <div><Eye size={16} weight="duotone" /><span>{t('Responds best to visual explanations (debt/number line) — 82% fix rate vs 54% for text-only', 'Paling berkesan dengan penerangan visual (hutang/garis nombor) — 82% berjaya vs 54% teks sahaja')}</span></div>
-            <div><Target size={16} weight="duotone" /><span>{s.calib === 'over' ? t('Often “sure” but wrong → hidden misconceptions. Ask “how do you know?”', 'Kerap “yakin” tetapi salah → salah faham tersembunyi. Tanya “bagaimana kamu tahu?”') : s.calib === 'under' ? t('Underconfident: often right while “guessing”. Praise the reasoning.', 'Kurang yakin: kerap betul semasa “meneka”. Puji cara berfikirnya.') : t('Well-calibrated — knows what they know.', 'Kalibrasi baik — tahu apa yang diketahui.')}</span></div>
             <div><Clock size={16} weight="duotone" /><span>{t('Most active 8–10 pm on weekdays', 'Paling aktif 8–10 mlm hari bekerja')}</span></div>
           </div>
         </div>
@@ -496,7 +494,7 @@ export function Assign({ id = 'negcoef' }) {
           <b>{hw ? t('Adaptive homework', 'Kerja rumah adaptif') : t('Assign plan', 'Tugaskan pelan')}</b>
           <span style={{ width: 50 }} />
         </div>
-        <div className="scroll" style={{ paddingTop: 70 }}>
+        <div className="scroll" style={{ paddingTop: 'calc(var(--safe-top) + 58px)' }}>
           <div className="pad">
             <div className="assign-what">
               <BrandMark size={22} />
