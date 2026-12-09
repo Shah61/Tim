@@ -61,8 +61,8 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --safe-top: max(env(safe-area-inset-top), 14px);
-  --safe-bottom: max(env(safe-area-inset-bottom), 12px);
+  --safe-top: 54px;
+  --safe-bottom: 34px;
   --tabbar-h: 92px;
   --page-max: 720px;
 
@@ -74,7 +74,7 @@ html, body, #root { height: 100%; margin: 0; }
 body {
   font-family: var(--font-ui);
   color: var(--ink);
-  background: var(--paper);
+  background: #E9E5DA;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
@@ -86,13 +86,24 @@ img, svg { display: block; }
 ::selection { background: var(--lime); color: var(--ink); }
 
 /* ============================================================
-   Full-viewport Website Shell (identical in desktop & mobile view)
+   Stage
    ============================================================ */
-.device {
-  position: fixed;
-  inset: 0;
-  --safe-top: max(env(safe-area-inset-top), 14px);
-  --safe-bottom: max(env(safe-area-inset-bottom), 12px);
+.stage {
+  position: fixed; inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  background:
+    radial-gradient(1200px 700px at 50% 108%, rgba(210, 244, 108, 0.35), transparent 60%),
+    radial-gradient(900px 600px at 85% -10%, rgba(14, 79, 61, 0.10), transparent 60%),
+    #ECE8DD;
+  overflow: hidden;
+}
+.stage::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(19, 34, 28, 0.10) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
 }
 .stage-center { position: relative; display: grid; place-items: center; height: 100vh; z-index: 2; }
 .stage-side { position: relative; z-index: 3; height: 100vh; display: flex; padding: 28px; overflow: hidden; }
