@@ -4,8 +4,8 @@ import { Translate, SpeakerHigh, TextAa, WifiSlash, DownloadSimple, CheckCircle,
 import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT, useLang } from '../../lib/i18n.js'
-import { Avatar, Seg, Switch, Tap, Btn, Rise } from '../../components/ui.jsx'
-import { Kancil } from '../../components/Kancil.jsx'
+import { Avatar, Seg, Switch, Tap, Btn, Rise, Collapse } from '../../components/ui.jsx'
+import { TutorMark, Wordmark } from '../../components/Brand.jsx'
 import { yearLabel, LEVELS } from '../../data/curriculum.js'
 import { cx } from '../../lib/util.js'
 
@@ -18,6 +18,8 @@ export function Me() {
   const s = state.settings
   const kid = mode !== 'secondary'
   const [dl, setDl] = useState(null)
+  // young students see only what they'd change themselves; the rest is for grown-ups
+  const [more, setMore] = useState(!kid)
 
   const download = () => {
     if (s.offlinePack === 'done' || dl != null) return
@@ -35,7 +37,7 @@ export function Me() {
       <div className="h3">{t('Switch student?', 'Tukar murid?')}</div>
       <p className="sheet-p">{t('This replays first launch so you can try a different year or level. Your demo progress is kept per level.', 'Ini mengulang pelancaran pertama supaya kamu boleh cuba tahun atau tahap lain. Kemajuan demo disimpan mengikut tahap.')}</p>
       <div className="col gap-8" style={{ marginTop: 16 }}>
-        <Btn kind="ink" block onClick={() => { close(); actions.restartOnboarding(); nav.setTab('home'); nav.reset('Splash') }}>{t('Replay first launch', 'Ulang pelancaran pertama')}</Btn>
+        <Btn kind="ink" block onClick={() => { close(); actions.restartOnboarding(); nav.setTab('home'); nav.reset('Splash', { replayFilm: true }) }}>{t('Replay first launch', 'Ulang pelancaran pertama')}</Btn>
         <Btn kind="ghost" block onClick={close}>{t('Cancel', 'Batal')}</Btn>
       </div>
     </div>
@@ -45,17 +47,19 @@ export function Me() {
     <Screen>
       <div className="scroll">
         <div className="pad tab-head">
-          <div className="eyebrow">{t('Profile', 'Profil')}</div>
+          <h1 className="h1">{t('Me', 'Saya')}</h1>
         </div>
         <div className="pad">
           <Rise className="me-card">
-            <Avatar name={p.name} emoji={p.avatar} color={p.avatarBg} size={64} />
+            <motion.span whileTap={{ scale: 0.9, rotate: -8 }} style={{ display: 'inline-flex' }}>
+              <Avatar name={p.name} emoji={p.avatar} color={p.avatarBg} size={64} />
+            </motion.span>
             <div className="grow">
               <div className="me-name">{p.name}</div>
               <div className="me-sub">{yearLabel(p.level, p.year, lang)} · {p.className}</div>
-              <div className="me-sub faint">{p.school}</div>
+              {!kid && <div className="me-sub faint">{p.school}</div>}
             </div>
-            <span className="chip sm ink">{LEVELS[p.level].curriculum}</span>
+            {!kid && <span className="chip sm ink">{LEVELS[p.level].curriculum}</span>}
           </Rise>
           <div className="me-stats">
             <div><b className="num">{progress.sessionsCompleted}</b><span>{t('sessions', 'sesi')}</span></div>
@@ -66,9 +70,9 @@ export function Me() {
 
         <Group title={t('Language', 'Bahasa')}>
           <Row icon={<Translate size={19} weight="duotone" />} title={t('App language', 'Bahasa aplikasi')}>
-            <div style={{ width: 132 }}><Seg value={state.lang} onChange={actions.setLang} options={[{ value: 'en', label: 'EN' }, { value: 'ms', label: 'BM' }]} /></div>
+            <div className="list-seg"><Seg value={state.lang} onChange={actions.setLang} options={[{ value: 'en', label: 'EN' }, { value: 'ms', label: 'BM' }]} /></div>
           </Row>
-          {(p.level === 'secondary' || p.year >= 1) && (
+          {!kid && (p.level === 'secondary' || p.year >= 1) && (
             <Row icon={<Flask size={19} weight="duotone" />} title={t('Maths & Science in English (DLP)', 'Matematik & Sains dalam BI (DLP)')} sub={t('Matches how your class is taught', 'Sepadan dengan cara kelas kamu diajar')}>
               <Switch on={!!p.dlp} onChange={(v) => actions.setProfile({ dlp: v })} />
             </Row>
@@ -76,15 +80,33 @@ export function Me() {
         </Group>
 
         <Group title={t('Learning', 'Pembelajaran')}>
-          <Row icon={<SpeakerHigh size={19} weight="duotone" />} title={t('Read questions aloud', 'Bacakan soalan')} sub={kid ? t('Kancil reads to you', 'Kancil bacakan untuk kamu') : t('Useful for long questions', 'Berguna untuk soalan panjang')}>
+          <Row icon={<SpeakerHigh size={19} weight="duotone" />} title={t('Read questions aloud', 'Bacakan soalan')} sub={kid ? t('Tim reads to you', 'Tim bacakan untuk kamu') : t('Useful for long questions', 'Berguna untuk soalan panjang')}>
             <Switch on={s.readAloud} onChange={(v) => actions.setSetting('readAloud', v)} />
           </Row>
           <Row icon={<TextAa size={19} weight="duotone" />} title={t('Text size', 'Saiz teks')}>
-            <div style={{ width: 132 }}><Seg value={s.textSize} onChange={(v) => actions.setSetting('textSize', v)} options={[{ value: 'md', label: 'A' }, { value: 'lg', label: 'A+' }]} /></div>
+            <div className="list-seg"><Seg value={s.textSize} onChange={(v) => actions.setSetting('textSize', v)} options={[{ value: 'md', label: 'A' }, { value: 'lg', label: 'A+' }]} /></div>
           </Row>
-          <Row icon={<Brain size={19} weight="duotone" />} title={t('How Kancil teaches', 'Cara Kancil mengajar')} onClick={() => nav.openSheet(() => <HowSheet />)} chevron />
+          <Row icon={<Brain size={19} weight="duotone" />} title={t('How Tim teaches', 'Cara Tim mengajar')} onClick={() => nav.openSheet(() => <HowSheet />)} chevron />
         </Group>
 
+        {kid && (
+          <div className="pad" style={{ marginTop: 14 }}>
+            <button className="me-more" onClick={() => setMore((m) => !m)} aria-expanded={more}>
+              <Users size={18} weight="duotone" />
+              <span className="grow">{t('For parents & teachers', 'Untuk ibu bapa & guru')}</span>
+              <CaretRight size={16} weight="bold" style={{ transform: more ? 'rotate(90deg)' : 'none', transition: 'transform .25s' }} />
+            </button>
+          </div>
+        )}
+
+        <Collapse open={more}>
+        {kid && (p.level === 'secondary' || p.year >= 1) && (
+          <Group title={t('Language', 'Bahasa')}>
+            <Row icon={<Flask size={19} weight="duotone" />} title={t('Maths & Science in English (DLP)', 'Matematik & Sains dalam BI (DLP)')} sub={t('Matches how your class is taught', 'Sepadan dengan cara kelas kamu diajar')}>
+              <Switch on={!!p.dlp} onChange={(v) => actions.setProfile({ dlp: v })} />
+            </Row>
+          </Group>
+        )}
         <Group title={t('Data & offline', 'Data & luar talian')}>
           <Row icon={<CellSignalLow size={19} weight="duotone" />} title={t('Data saver', 'Penjimat data')} sub={t('Text-first, ~2 MB a week', 'Teks dahulu, ~2 MB seminggu')}>
             <Switch on={s.dataSaver} onChange={(v) => actions.setSetting('dataSaver', v)} />
@@ -113,10 +135,11 @@ export function Me() {
           <Row icon={<GraduationCap size={19} weight="duotone" />} title={t('Switch student / level', 'Tukar murid / tahap')} onClick={signOut} chevron />
           <Row icon={<SignOut size={19} weight="duotone" />} title={t('Sign out', 'Log keluar')} onClick={signOut} danger />
         </Group>
+        </Collapse>
 
         <div className="me-foot">
-          <Kancil variant="mark" size={28} />
-          <span>faham. · v0.1 demo · {t('Made in Malaysia 🇲🇾', 'Dibuat di Malaysia 🇲🇾')}</span>
+          <Wordmark size={18} />
+          <span>v0.1 demo · {t('Made in Malaysia 🇲🇾', 'Dibuat di Malaysia 🇲🇾')}</span>
         </div>
         <div style={{ height: 110 }} />
       </div>
@@ -138,7 +161,7 @@ function Row({ icon, title, sub, children, onClick, chevron, danger }) {
   return (
     <C className={cx('list-row', danger && 'danger')} onClick={onClick}>
       <span className="list-ico">{icon}</span>
-      <div className="grow" style={{ minWidth: 0 }}>
+      <div className="grow">
         <div className="list-title">{title}</div>
         {sub && <div className="list-sub">{sub}</div>}
       </div>
@@ -158,7 +181,7 @@ export function HowSheet() {
   ]
   return (
     <div className="sheet-body">
-      <div className="row gap-12"><Kancil variant="mark" size={40} /><div className="h3">{t('How Kancil teaches', 'Cara Kancil mengajar')}</div></div>
+      <div className="row gap-12"><TutorMark variant="mark" size={40} /><div className="h3">{t('How Tim teaches', 'Cara Tim mengajar')}</div></div>
       <div className="how-list">
         {items.map(([a, b], i) => (
           <motion.div key={i} className="how-item" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 * i }}>

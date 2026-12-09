@@ -1,0 +1,140 @@
+/* ============================================================
+   The first commit's look (61d8356): jade and lime on warm paper,
+   Bricolage Grotesque headings, Plus Jakarta Sans text, rounded cards
+   with soft shadows and a floating tab bar.
+   Loaded last, so it wins over later layers (folio.css, notebook.css).
+   ============================================================ */
+
+:root {
+  --paper: #F4F1E9; --paper-2: #ECE7DB; --paper-3: #E3DDCE;
+  --card: #FFFFFF; --card-2: #FBFAF6;
+  --ink: #13221C; --ink-2: #47564F; --ink-3: #85908A; --ink-4: #B7BEBA;
+  --line: rgba(19, 34, 28, 0.08); --line-2: rgba(19, 34, 28, 0.14);
+  --jade: #0E4F3D; --jade-2: #136B52; --jade-3: #1D8A69; --jade-deep: #0A3B2E;
+  --lime: #D2F46C; --lime-2: #E9FBB4; --lime-3: #F4FDD9;
+  --r-card: 24px; --r-lg: 30px;
+  --shadow-1: 0 1px 1px rgba(19, 34, 28, 0.03), 0 4px 14px -6px rgba(19, 34, 28, 0.12);
+  --shadow-2: 0 1px 2px rgba(19, 34, 28, 0.04), 0 16px 36px -14px rgba(19, 34, 28, 0.28);
+  /* the later layers name two more: an accent (the logo's dot) and a serif */
+  --accent: var(--jade-3);
+  --serif: var(--font-display);
+}
+
+/* ---- headings: the serif layer set them at weight 400; Bricolage wants weight ---- */
+.sec-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: normal; letter-spacing: -0.02em; }
+.tab-head .h1 { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.04; letter-spacing: -0.035em; }
+.mode-tunas .tab-head .h1 { font-family: var(--font-read); }
+.folio-intro h1, .map-cover h1, .subject-film-caption h1, .rotation-lesson h2, .map-report h2,
+.globe-study.compact .globe-explore, .growth-reading strong {
+  font-weight: 750; letter-spacing: -0.04em;
+}
+.folio-intro h1 { font-size: clamp(32px, 10cqw, 44px); line-height: 1.02; }
+.folio-intro h1 em { font-style: normal; font-weight: inherit; }
+.map-cover h1, .subject-film-caption h1 { font-size: clamp(30px, 9.4cqw, 42px); }
+.growth-reading strong { font-size: 44px; }
+
+/* ---- cards: rounder, lifted by a soft shadow instead of a hairline ---- */
+.todo-row, .mission2, .g2-stat { border-radius: 22px; }
+.week2, .subj-tile, .sum-card { border-radius: 24px; }
+.subj-tile::before { display: block; }
+.kid-hero.folio-kid { border-radius: 26px; }
+.globe-study.compact { border-radius: var(--r-card); }
+.growth-plate { border: 0; border-radius: var(--r-card); box-shadow: var(--shadow-1); }
+.curriculum-plate { border: 0; border-radius: 20px; box-shadow: var(--shadow-1); }
+.rotation-lesson figure { border-radius: 20px; }
+
+/* ---- buttons the later layers squared off ---- */
+.folio-intro .btn, .map-footer .btn { justify-content: center; height: 56px; min-height: 56px; padding: 0 24px; border-radius: 19px; }
+.folio-intro .btn { background: var(--ink); }
+
+/* ---- today's practice card: dark jade, round, with the big lime button ---- */
+.folio-card.hero2 { padding: 22px 20px 20px; border-radius: 32px; background: radial-gradient(120% 90% at 100% 0%, #156B52 0%, #0A3B2E 55%, #072A21 100%); color: #fff; box-shadow: 0 26px 50px -22px rgba(10, 59, 46, .75), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.folio-card.hero2.done { background: radial-gradient(120% 90% at 100% 0%, #1D8A69 0%, #0E4F3D 55%, #0A3B2E 100%); }
+.folio-card .hero2-body { padding: 0; }
+.folio-card .hero2-chip { height: 30px; padding: 0 12px; border-radius: 99px; background: rgba(255, 255, 255, .14); color: #fff; }
+.folio-card .hero2-title { margin: 14px 0 10px; font-family: var(--font-display); font-weight: 750; font-size: 34px; line-height: 1.02; letter-spacing: -0.04em; }
+.folio-card .hero2-title > span { color: var(--lime); }
+.folio-card .hero2-why { color: rgba(255, 255, 255, .72); }
+.folio-card .hero2-cta { margin: 0; padding: 20px 0 0; }
+.folio-card .hero2-cta .btn { height: 64px; min-height: 64px; border-radius: 22px; font-size: 19px; box-shadow: 0 10px 24px -10px rgba(10, 40, 30, .55); }
+.folio-card .hero2-cta .btn-lime { background: var(--lime); color: var(--ink); }
+.folio-card .hero2-cta .btn-glass { background: rgba(255, 255, 255, .14); color: #fff; }
+.folio-card .hero2-stats > div { background: rgba(255, 255, 255, .1); }
+.folio-card .hero2-stats > div > span { color: rgba(255, 255, 255, .7); }
+
+/* ---- the floating tab bar: a dark pill in Fokus, white in Tunas and Jelajah ---- */
+.tabbar, .mode-tunas .tabbar, .mode-primary .tabbar {
+  left: 14px; right: 14px; bottom: max(8px, calc(var(--safe-bottom) - 10px));
+  height: 68px; padding: 0 6px; border-top: 0; border-radius: 26px;
+}
+.tabbar { background: rgba(19, 34, 28, 0.94); backdrop-filter: blur(20px) saturate(1.5); box-shadow: 0 18px 40px -14px rgba(10, 30, 24, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.mode-tunas .tabbar, .mode-primary .tabbar { background: #fff; backdrop-filter: none; box-shadow: 0 18px 40px -14px rgba(10, 30, 24, 0.3), inset 0 0 0 1px var(--line); }
+.tab { color: rgba(255, 255, 255, 0.45); }
+.tab.on { color: #fff; font-weight: 650; }
+.tab.on svg { color: var(--lime); }
+.mode-tunas .tab, .mode-primary .tab { color: var(--ink-3); }
+.mode-tunas .tab.on, .mode-primary .tab.on { color: var(--ink); }
+.mode-tunas .tab.on svg, .mode-primary .tab.on svg { color: var(--jade-2); }
+/* the active marker: a soft pill behind the icon, not a ribbon */
+.tab-bookmark { top: 9px; left: 50%; width: 46px; height: 30px; margin-left: -23px; border-radius: 12px; clip-path: none; background: rgba(210, 244, 108, 0.16); z-index: -1; }
+.mode-tunas .tab-bookmark, .mode-primary .tab-bookmark { background: var(--lime-2); }
+.tab-center-btn { width: 56px; height: 56px; margin: -30px 0 0; border-radius: 22px; background: var(--lime); box-shadow: 0 8px 20px -6px rgba(210, 244, 108, .6), inset 0 -3px 0 rgba(0, 0, 0, .08); }
+.tab-center-lbl { bottom: 7px; color: var(--lime); }
+.mode-tunas .tab-center-lbl, .mode-primary .tab-center-lbl { color: var(--jade-2); }
+
+/* ---- small marks the later layers coloured directly ---- */
+.track-index { background: var(--accent); }
+.map-notebook, .map-cover { background: var(--jade-deep); }
+.map-cover { border-bottom-color: var(--lime); }
+.map-imprint { color: var(--lime-2); border-bottom-color: rgba(255, 255, 255, .22); }
+.plate-tools button, .plate-reading select { color: var(--jade); }
+.plate-key b { background: var(--coral); }
+.plate-key button:last-child b { background: var(--jade); }
+.curriculum-plate { color: var(--ink); }
+/* CurriculumPlate.jsx draws the path in navy and the root in vermilion, as attributes */
+.curriculum-plate [stroke="#263f84"] { stroke: var(--jade); }
+.curriculum-plate [fill="#253c80"] { fill: var(--jade); }
+.curriculum-plate [fill="#a84028"] { fill: var(--coral); }
+
+/* Tim's mark: jade square, lime letter (the light version swaps them).
+   Brand.jsx writes its colours as attributes, so these match its values. */
+.tutor-seal rect[fill="#223789"], svg rect[fill="#223789"] { fill: #0E4F3D; }
+.tutor-seal path[fill="#FAF5E7"], svg path[fill="#FAF5E7"] { fill: #D2F46C; }
+.tutor-seal circle[fill="#FF8861"], svg circle[fill="#FF8861"] { fill: #D2F46C; }
+svg rect[fill="#E6E9FF"] { fill: #D2F46C; }
+svg path[fill="#263C94"], svg circle[fill="#BF492C"] { fill: #0E4F3D; }
+
+/* ---- the desktop stage and demo panel ---- */
+.stage {
+  background:
+    radial-gradient(1200px 700px at 50% 108%, rgba(210, 244, 108, 0.35), transparent 60%),
+    radial-gradient(900px 600px at 85% -10%, rgba(14, 79, 61, 0.10), transparent 60%),
+    #ECE8DD;
+}
+.stage::before { display: block; }
+.phone { box-shadow: 0 0 0 1.5px #3b423f inset, 0 0 0 4px #0a0c0b, 0 0 0 5px #4a524e, var(--shadow-3), 0 60px 120px -40px rgba(14, 79, 61, 0.35); }
+.demo-panel { width: 320px; gap: 16px; }
+.dp-brand { display: block; padding: 4px 4px 0; }
+.dp-tag { display: inline-flex; align-items: center; height: 24px; margin: 12px 0 0; padding: 0 10px; border: 0; border-radius: 8px; background: var(--ink); color: var(--lime); font: 800 11px/1 var(--font-ui); letter-spacing: .04em; text-transform: none; }
+.dp-lede { margin: 10px 0 0; font-family: var(--font-display); font-size: 21px; font-weight: 650; line-height: 1.15; letter-spacing: -0.025em; }
+.dp-section { padding: 14px; border-radius: 22px; border-top: 0; background: rgba(255, 255, 255, .72); backdrop-filter: blur(14px); box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, var(--shadow-1); }
+.dp-label { margin-bottom: 10px; font: 800 11px/1.35 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.dp-roles, .dp-lang, .dp-personas { gap: 6px; }
+.dp-frames { gap: 5px; }
+.dp-role { border-radius: 14px; }
+.dp-lang button, .dp-frames button, .dp-foot button { border-radius: 12px; }
+.dp-frames button { min-height: 74px; }
+.dp-role, .dp-lang button, .dp-frames button { background: rgba(19, 34, 28, .05); }
+.dp-role.on, .dp-lang button.on, .dp-frames button.on { background: var(--ink); color: #fff; }
+.dp-role.on svg { color: var(--lime); }
+.dp-persona { padding: 8px; border-radius: 14px; }
+.dp-av { width: 34px; height: 34px; border-radius: 50%; }
+.dp-persona.on { background: var(--ink); color: #fff; }
+.dp-persona.on .grow > span { color: rgba(255, 255, 255, .6); }
+.notes-panel { width: 300px; padding: 18px; border-radius: 24px; border-top: 0; background: var(--ink); color: #fff; box-shadow: var(--shadow-2); }
+.notes-panel .np-head { font: 800 11px/1.35 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--lime); }
+.np-title { margin-top: 12px; font-family: var(--font-display); font-size: 22px; font-weight: 650; line-height: 1.15; letter-spacing: -0.025em; }
+.np-points { gap: 10px; }
+.notes-panel .np-points li { padding-left: 16px; font-size: 13.5px; color: rgba(255, 255, 255, .78); }
+.notes-panel .np-points li::before { display: block; }
+@media (max-width: 1320px) { .demo-panel { width: 300px; } }

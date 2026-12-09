@@ -4,8 +4,8 @@ import { NavProvider, StackView, SheetHost, ToastHost, useNav } from './lib/nav.
 import { useStore } from './lib/store.jsx'
 import { REGISTRY } from './screens/registry.js'
 import { DemoPanel, NotesPanel } from './components/DemoPanels.jsx'
-import { FxHost } from './components/fx.jsx'
 import { cx } from './lib/util.js'
+import { useFrame, frameOuter, setFramed } from './lib/frame.js'
 
 export function rootFor(state) {
   if (!state.onboarded && state.role === 'student') return 'Splash'
@@ -25,23 +25,76 @@ function useViewport() {
   return vp
 }
 
+/* The app opens on its own. The reviewer's stage (phone frames, demo controls,
+   notes) lives at #/preview, or ?preview. */
+const inPreview = () => /^#\/?preview\b/.test(location.hash) || /[?&]preview\b/.test(location.search)
+
+function usePreviewRoute() {
+  const [on, setOn] = useState(inPreview)
+  useEffect(() => {
+    const fn = () => setOn(inPreview())
+    window.addEventListener('hashchange', fn)
+    window.addEventListener('popstate', fn)
+    return () => { window.removeEventListener('hashchange', fn); window.removeEventListener('popstate', fn) }
+  }, [])
+  useEffect(() => { document.title = on ? 'Tim. — Product demo' : 'Tim.' }, [on])
+  return on
+}
+
 export default function App() {
   const { state } = useStore()
+  const preview = usePreviewRoute()
   return (
     <MotionConfig reducedMotion="user">
       <NavProvider initial={{ name: rootFor(state) }}>
-        <Stage />
+        {preview ? <PreviewStage /> : <AppShell />}
       </NavProvider>
     </MotionConfig>
   )
 }
 
-function Stage() {
+/** The app itself: the whole screen on a phone; on a computer, a phone-width
+ *  column in the middle of the window. No frame, notch or fake status bar. */
+function AppShell() {
+  useKeyboardHeight(true)
+  return (
+    <div className="device app-shell">
+      <PhoneScreen device />
+    </div>
+  )
+}
+
+/** On a real phone the on-screen keyboard shrinks the visual viewport; track it so
+ *  the composer and bottom buttons stay above the keyboard instead of behind it. */
+function useKeyboardHeight(active) {
+  useLayoutEffect(() => {
+    const vv = window.visualViewport
+    if (!active || !vv) return
+    const root = document.documentElement
+    const fn = () => {
+      root.style.setProperty('--vvh', vv.height + 'px')
+      root.classList.toggle('kb-open', window.innerHeight - vv.height > 120)
+    }
+    fn()
+    vv.addEventListener('resize', fn)
+    return () => { vv.removeEventListener('resize', fn); root.classList.remove('kb-open') }
+  }, [active])
+}
+
+/** #/preview: the app inside a choice of phone frames, with the demo controls and notes beside it. */
+function PreviewStage() {
   const { w, h } = useViewport()
+  const frame = useFrame()
   const device = w < 520
+  useKeyboardHeight(device)
+  useLayoutEffect(() => {
+    setFramed(!device)
+    return () => setFramed(false)
+  }, [device])
   const showLeft = !device && w >= 1060
-  const showRight = !device && w >= 1320
-  const scale = device ? 1 : Math.min(1, (h - 40) / 868, (w - 40) / 414)
+  const showRight = !device && w >= 1180
+  const outer = frameOuter(frame)
+  const scale = device ? 1 : Math.min(1, (h - 40) / outer.h, (w - 40) / (outer.w + 20))
 
   if (device) {
     return (
@@ -56,9 +109,11 @@ function Stage() {
       <div className="stage-side left">{showLeft && <DemoPanel />}</div>
       <div className="stage-center">
         <div className="phone-wrap" style={{ transform: `scale(${scale})` }}>
-          <div className="phone">
+          <div className={cx('phone', 'kind-' + frame.kind)} style={{ '--sw': frame.w + 'px', '--sh': frame.h + 'px', '--safe-top': frame.safeTop + 'px', '--safe-bottom': frame.safeBottom + 'px' }}>
             <span className="phone-btn l1" /><span className="phone-btn l2" /><span className="phone-btn l3" /><span className="phone-btn r1" />
-            <PhoneScreen />
+            {frame.kind === 'classic' && <span className="phone-speaker" />}
+            <PhoneScreen frame={frame} />
+            {frame.kind === 'classic' && <span className="phone-home" />}
           </div>
         </div>
         {!showLeft && <CompactDemo />}
@@ -68,7 +123,8 @@ function Stage() {
   )
 }
 
-function PhoneScreen({ device }) {
+function PhoneScreen({ device, frame }) {
+  const kind = frame?.kind || 'island'
   const { state, actions, mode } = useStore()
   const nav = useNav()
   const top = nav.top?.name
@@ -83,16 +139,16 @@ function PhoneScreen({ device }) {
     <div className={cx('screen', 'mode-' + roleMode, 'text-' + state.settings.textSize)}>
       <StackView registry={REGISTRY} />
       <SheetHost />
-      <FxHost />
       <ToastHost />
-      {!device && <StatusBar tone={nav.sheet ? 'light' : nav.tone} />}
-      {!device && <div className="island" />}
-      {!device && <div className={cx('homebar', nav.tone === 'light' ? 'light' : 'dark')} />}
+      {!device && <StatusBar tone={nav.sheet ? 'light' : nav.tone} kind={kind} />}
+      {!device && kind === 'island' && <div className="island" />}
+      {!device && kind === 'punch' && <div className="punch" />}
+      {!device && kind !== 'classic' && <div className={cx('homebar', nav.tone === 'light' ? 'light' : 'dark', kind === 'punch' && 'thin')} />}
     </div>
   )
 }
 
-function StatusBar({ tone }) {
+function StatusBar({ tone, kind }) {
   const [now, setNow] = useState(new Date())
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 15000)
@@ -101,7 +157,7 @@ function StatusBar({ tone }) {
   const hh = now.getHours() % 12 || 12
   const mm = String(now.getMinutes()).padStart(2, '0')
   return (
-    <div className={cx('statusbar', tone === 'light' ? 'light' : 'dark')}>
+    <div className={cx('statusbar', tone === 'light' ? 'light' : 'dark', 'sb-' + kind)}>
       <span>{hh}:{mm}</span>
       <span className="sb-icons">
         <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor" /><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor" /><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor" /><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor" /></svg>

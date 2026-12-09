@@ -6,7 +6,7 @@ import { useStore } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
 import { Tap, Bar, Btn, Rise, Avatar, Seg, CountUp } from '../../components/ui.jsx'
 import { Sparkline, RAMP } from '../../components/charts.jsx'
-import { BrandMark } from '../../components/Kancil.jsx'
+import { BrandMark } from '../../components/Brand.jsx'
 import { MathText } from '../../components/MathText.jsx'
 import { useDemoJumps } from '../../components/DemoPanels.jsx'
 import { TEACHER, CLASSES, CLUSTERS, ALERTS, ROSTER, PBD_SPS } from '../../data/classroom.js'
@@ -39,19 +39,19 @@ function TBar({ tab }) {
     { k: 'more', icon: DotsNine, label: t('More', 'Lagi') },
   ]
   return (
-    <div className="tabbar teacher">
+    <nav className="tabbar teacher" aria-label={t('Teacher navigation', 'Navigasi guru')}>
       {items.map((it) => {
         const I = it.icon
         const on = tab === it.k
         return (
-          <button key={it.k} className={cx('tab', on && 'on')} onClick={() => nav.setTab(it.k)}>
-            {on && <motion.span layoutId="ttabpill" className="tab-pill" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+          <button key={it.k} className={cx('tab', on && 'on')} aria-current={on ? 'page' : undefined} onClick={() => nav.setTab(it.k)}>
+            {on && <motion.span aria-hidden="true" layoutId="ttabpill" className="tab-bookmark" transition={{ duration: .22 }} />}
             <I size={23} weight={on ? 'fill' : 'regular'} />
             <span>{it.label}</span>
           </button>
         )
       })}
-    </div>
+    </nav>
   )
 }
 
@@ -174,13 +174,14 @@ function ClassRow({ c }) {
     <Tap className="class-row" onClick={() => nav.push('ClassDash', { id: c.id })}>
       <div className="class-row-badge">{c.name.split(' ')[0]}</div>
       <div className="grow">
-        <div className="class-row-name">{c.name} <span className="tiny faint">· {tr(c.period, undefined, lang)}</span></div>
+        <div className="class-row-name">{c.name}</div>
+        <div className="class-row-sub">{tr(c.period, undefined, lang)}</div>
         <div className="class-row-sub">{tr(c.topic, undefined, lang)}</div>
       </div>
       <Sparkline data={c.trend} width={56} height={24} />
       <div className="class-row-end">
         <b className="num">{c.avg}%</b>
-        {c.alerts > 0 ? <span className="chip xs coral">{c.alerts} {t('alerts', 'amaran')}</span> : <span className="chip xs ghost">{t('on track', 'di landasan')}</span>}
+        {c.alerts > 0 ? <span className="chip xs coral">{c.alerts} {c.alerts === 1 ? t('alert', 'amaran') : t('alerts', 'amaran')}</span> : <span className="chip xs ghost">{t('on track', 'di landasan')}</span>}
       </div>
     </Tap>
   )
@@ -301,8 +302,7 @@ function PBD() {
                           return (
                             <div key={s.id} className="judge-row">
                               <Avatar name={s.name} size={30} />
-                              <span className="grow small">{s.first}</span>
-                              <span className="tiny faint">{t(`${8 + (s.hint % 9)} answers`, `${8 + (s.hint % 9)} jawapan`)}</span>
+                              <span className="grow small judge-who">{s.first}<span className="tiny faint">{t(`${8 + (s.hint % 9)} answers`, `${8 + (s.hint % 9)} jawapan`)}</span></span>
                               <span className="judge-tp"><button>TP{Math.max(1, tp - 1)}</button><button className="on">TP{tp}</button><button>TP{Math.min(6, tp + 1)}</button></span>
                             </div>
                           )
@@ -365,7 +365,7 @@ function More() {
             <div className="list-row">
               <span className="list-ico"><Translate size={19} weight="duotone" /></span>
               <div className="grow"><div className="list-title">{t('Language', 'Bahasa')}</div></div>
-              <div style={{ width: 132 }}><Seg value={state.lang} onChange={actions.setLang} options={[{ value: 'en', label: 'EN' }, { value: 'ms', label: 'BM' }]} /></div>
+              <div className="list-seg"><Seg value={state.lang} onChange={actions.setLang} options={[{ value: 'en', label: 'EN' }, { value: 'ms', label: 'BM' }]} /></div>
             </div>
           </div>
         </div>

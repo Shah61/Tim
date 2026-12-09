@@ -7,7 +7,7 @@ import { useT, useLang, tr } from '../../lib/i18n.js'
 import { TopBar, Seg, Btn, Tap } from '../../components/ui.jsx'
 import { SubjBadge } from '../../components/bits.jsx'
 import { MathText } from '../../components/MathText.jsx'
-import { Kancil } from '../../components/Kancil.jsx'
+import { TutorMark } from '../../components/Brand.jsx'
 import { useContentT } from '../../components/Question.jsx'
 import { cx } from '../../lib/util.js'
 
@@ -27,11 +27,11 @@ export function MistakeBook() {
     <Screen>
       <TopBar title={t('Buku Silap', 'Buku Silap')} scrollRef={ref} />
       <div className="scroll" ref={ref}>
-        <div className="pad" style={{ paddingTop: 66 }}>
+        <div className="pad" style={{ paddingTop: 'calc(var(--safe-top) + 58px)' }}>
           <div className="mb-hero">
             <div className="mb-ico"><Notebook size={26} weight="duotone" /></div>
             <h1 className="h1" style={{ marginTop: 12 }}>{t('Your mistake book', 'Buku silap kamu')}</h1>
-            <p className="muted" style={{ marginTop: 6 }}>{t('Every mistake is saved with the reason behind it. Kancil brings each one back until it’s gone for good.', 'Setiap kesilapan disimpan bersama puncanya. Kancil bawa semula setiap satu sehingga ia hilang sepenuhnya.')}</p>
+            <p className="muted" style={{ marginTop: 6 }}>{t('Every mistake is saved with the reason behind it. Tim brings each one back until it’s gone for good.', 'Setiap kesilapan disimpan bersama puncanya. Tim bawa semula setiap satu sehingga ia hilang sepenuhnya.')}</p>
           </div>
         </div>
         <div className="pad" style={{ marginTop: 16 }}>
@@ -44,7 +44,7 @@ export function MistakeBook() {
           </AnimatePresence>
           {shown.length === 0 && (
             <div className="empty">
-              <Kancil variant={mode === 'secondary' ? 'mark' : 'full'} size={mode === 'secondary' ? 50 : 90} mood="joy" />
+              <TutorMark variant={mode === 'secondary' ? 'mark' : 'full'} size={mode === 'secondary' ? 50 : 90} mood="joy" />
               <p>{t('Nothing here. Clean page! ✨', 'Tiada apa-apa. Halaman bersih! ✨')}</p>
             </div>
           )}
@@ -78,9 +78,9 @@ function MistakeCard({ m }) {
   const nav = useNav()
   const t = useT()
   const lang = useLang()
-  const { pack } = useStore()
+  const { pack, mode } = useStore()
   const q = pack.questions[m.qid]
-  const { tc } = useContentT(q.subj)
+  const { tc } = useContentT(q.subj, q.id)
   const mis = m.mis ? pack.mis[m.mis] : null
   const days = Math.max(0, Math.round((Date.now() - m.at) / 86400000))
   const wrongOpt = q.options.find((o) => o.mis === m.mis)
@@ -90,7 +90,7 @@ function MistakeCard({ m }) {
       <div className="row gap-10">
         <SubjBadge id={q.subj} size={32} radius={10} />
         <div className="grow">
-          <div className="tiny faint" style={{ fontWeight: 700 }}>{tr(q.topic, undefined, lang)} · {q.sp}</div>
+          <div className="tiny faint" style={{ fontWeight: 700 }}>{tr(q.topic, undefined, lang)}{mode === 'secondary' && q.sp ? ` · ${q.sp}` : ''}</div>
           <div className="tiny faint">{days === 0 ? t('today', 'hari ini') : days === 1 ? t('yesterday', 'semalam') : t(`${days} days ago`, `${days} hari lalu`)}</div>
         </div>
         <span className={cx('mb-status', st)}>
@@ -115,7 +115,7 @@ function MistakeCard({ m }) {
       )}
       <div className="row gap-8" style={{ marginTop: 12 }}>
         {st === 'open' ? (
-          <Btn kind="ink" size="sm" className="grow" icon={<Play size={15} weight="fill" />} onClick={() => nav.push('Practice', { mode: 'single', qid: q.id }, 'up')}>{t('Fix it with Kancil', 'Baiki dengan Kancil')}</Btn>
+          <Btn kind="ink" size="sm" className="grow" icon={<Play size={15} weight="fill" />} onClick={() => nav.push('Practice', { mode: 'single', qid: q.id }, 'up')}>{t('Fix it with Tim', 'Baiki dengan Tim')}</Btn>
         ) : (
           <div className="mb-next"><CalendarCheck size={15} weight="duotone" /> {t('Coming back in your session on Thursday', 'Akan muncul semula dalam sesi Khamis')}</div>
         )}

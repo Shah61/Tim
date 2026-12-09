@@ -6,9 +6,10 @@ import { useStore } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
 import { Bar } from '../../components/ui.jsx'
 import { SubjBadge } from '../../components/bits.jsx'
-import { Kancil } from '../../components/Kancil.jsx'
-import { Stagger, Pop, Nudge } from '../../components/fx.jsx'
+import { TutorMark } from '../../components/Brand.jsx'
+import { Stagger, Pop } from '../../components/fx.jsx'
 import { SUBJECTS } from '../../data/curriculum.js'
+import { SyllabusLink } from './Syllabus.jsx'
 
 export function Learn() {
   const nav = useNav()
@@ -41,7 +42,7 @@ export function Learn() {
         {!q && (
           <Stagger className="pad learn2-tools" delay={0.08}>
             <Pop className="tool2 snap" onClick={() => nav.push('TutorChat', { photo: true }, 'up')}>
-              <span className="tool2-ico"><Nudge every={4}><Camera size={24} weight="fill" /></Nudge></span>
+              <span className="tool2-ico"><Camera size={24} weight="fill" /></span>
               <div>
                 <b>{t('Snap a question', 'Tangkap soalan')}</b>
                 <span>{t('Stuck on homework?', 'Tersekat kerja rumah?')}</span>
@@ -60,13 +61,19 @@ export function Learn() {
           </Stagger>
         )}
 
+        {!q && (
+          <motion.div className="pad" style={{ marginTop: 12 }} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }}>
+            <SyllabusLink />
+          </motion.div>
+        )}
+
         <div className="pad sec-title">{q ? t('Results', 'Hasil') : t('My subjects', 'Subjek saya')}</div>
 
         <Stagger className="pad subj-grid" delay={0.15} gap={0.05}>
           {subjects.map((s) => {
             const S = SUBJECTS[s.id]
             return (
-              <Pop key={s.id} className="subj-tile" style={{ '--s': S.soft }} onClick={() => nav.push('Subject', { id: s.id })}>
+              <Pop as="button" type="button" key={s.id} className="subj-tile" style={{ '--s': S.soft }} onClick={() => nav.push('Subject', { id: s.id })}>
                 <motion.span style={{ display: 'inline-flex', width: 'fit-content' }} whileTap={{ rotate: [0, -14, 12, 0], scale: 1.1 }}>
                   <SubjBadge id={s.id} size={46} radius={15} />
                 </motion.span>
@@ -83,7 +90,7 @@ export function Learn() {
         </Stagger>
         {subjects.length === 0 && (
           <div className="empty">
-            <Kancil variant={kid ? 'full' : 'mark'} size={kid ? 80 : 48} mood="think" />
+            <TutorMark variant={kid ? 'full' : 'mark'} size={kid ? 80 : 48} mood="think" />
             <p>{t('Nothing found. Try “algebra” or “Sejarah”.', 'Tiada hasil. Cuba “algebra” atau “Sejarah”.')}</p>
           </div>
         )}

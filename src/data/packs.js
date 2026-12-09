@@ -9,19 +9,19 @@ export const PACKS = { tunas, primary, lower, spm }
 export const PERSONAS = {
   tunas: {
     pack: 'tunas', name: 'Aisyah', level: 'primary', year: 2, className: '2 Melur', school: 'SK Taman Seri Murni',
-    teacher: 'Cikgu Lina', avatar: '🐢', avatarBg: '#BFEBD6', prefs: ['picture', 'audio'], dlp: false, religion: 'pi',
+    teacher: 'Cikgu Lina', avatar: '✦', avatarBg: '#BFEBD6', prefs: ['picture', 'audio'], dlp: false, religion: 'pi',
   },
   primary: {
     pack: 'primary', name: 'Hana', level: 'primary', year: 4, className: '4 Cempaka', school: 'SK Taman Seri Murni',
-    teacher: 'Cikgu Ravi', avatar: '🦋', avatarBg: '#D9CCFF', prefs: ['picture', 'hint'], dlp: false, religion: 'pi',
+    teacher: 'Cikgu Ravi', avatar: '◒', avatarBg: '#D9CCFF', prefs: ['picture', 'hint'], dlp: false, religion: 'pi',
   },
   lower: {
     pack: 'lower', name: 'Aiman', level: 'secondary', year: 2, className: '2 Amanah', school: 'SMK Taman Seri Murni',
-    teacher: 'Cikgu Farah', avatar: null, avatarBg: '#D2F46C', prefs: ['hint', 'steps'], dlp: true, religion: 'pi',
+    teacher: 'Cikgu Farah', avatar: null, avatarBg: '#e4ddcd', prefs: ['hint', 'steps'], dlp: true, religion: 'pi',
   },
   spm: {
-    pack: 'spm', name: 'Kavitha', level: 'secondary', year: 5, className: '5 Sains 1', school: 'SMK Taman Seri Murni',
-    teacher: 'Pn. Lee', avatar: null, avatarBg: '#FFD38A', prefs: ['steps', 'examples'], dlp: true, religion: 'pm', stream: 'stem',
+    pack: 'spm', name: 'Meow', level: 'secondary', year: 5, className: '5 Sains 1', school: 'SMK Taman Seri Murni',
+    teacher: 'Pn. Lee', avatar: null, avatarBg: '#efcbb9', prefs: ['steps', 'examples'], dlp: true, religion: 'pm', stream: 'stem',
   },
 }
 

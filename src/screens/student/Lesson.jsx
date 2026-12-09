@@ -5,8 +5,7 @@ import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
 import { Btn, IconBtn, Rich } from '../../components/ui.jsx'
-import { fx } from '../../components/fx.jsx'
-import { Kancil } from '../../components/Kancil.jsx'
+import { TutorMark } from '../../components/Brand.jsx'
 import { MathText } from '../../components/MathText.jsx'
 import { LessonVisual, Groups } from '../../components/Visuals.jsx'
 import { speak } from '../../lib/speech.js'
@@ -36,7 +35,7 @@ export function Lesson({ id, subj, qids = [] }) {
   const kid = mode !== 'secondary'
 
   const go = (d) => {
-    if (d > 0 && last) { setFinished(true); setTimeout(() => fx.celebrate(), 200); return }
+    if (d > 0 && last) { setFinished(true); return }
     setDir(d)
     setI((v) => Math.max(0, Math.min(L.cards.length - 1, v + d)))
   }
@@ -125,7 +124,7 @@ export function Lesson({ id, subj, qids = [] }) {
               </motion.div>
             ) : (
               <motion.div key="done" className="lesson-card done" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 22 }}>
-                {kid ? <Kancil size={120} mood="joy" /> : <Kancil variant="mark" size={64} mood="joy" />}
+                {kid ? <TutorMark size={120} mood="joy" /> : <TutorMark variant="mark" size={64} mood="joy" />}
                 <h2 className="lc-title" style={{ textAlign: 'center', marginTop: 18 }}>{t('Lesson done.', 'Pelajaran selesai.')}</h2>
                 <p className="lc-body" style={{ textAlign: 'center' }}>{t('Ideas stick when you use them straight away. Try a few questions now — I’ll be right there if you get stuck.', 'Idea melekat apabila digunakan serta-merta. Cuba beberapa soalan sekarang — saya ada jika kamu tersekat.')}</p>
               </motion.div>

@@ -1,20 +1,22 @@
-import { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { Component, Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { LITE } from './device.js'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 const NavCtx = createContext(null)
 const ItemCtx = createContext({ isTop: true, params: {} })
 let seq = 0
 
-const EASE = [0.32, 0.72, 0, 1]
+const EASE = [0.2, 0.78, 0.24, 1]
 
+// A short page turn keeps the previous screen visible at the binding edge.
 const variants = {
-  enter: (d) =>
-    d === 'fade' ? { opacity: 0, scale: 1.02, x: 0 } : d === 'up' ? { y: '100%', x: 0 } : { x: '100%' },
-  center: { x: 0, y: 0, opacity: 1, scale: 1 },
-  under: { x: '-26%', y: 0, opacity: 1, scale: 1 },
-  exit: (d) =>
-    d === 'fade' ? { opacity: 0, scale: 0.985 } : d === 'pop' ? { x: '100%' } : d === 'down' ? { y: '100%' } : { x: '-26%', opacity: 0.6 },
+  enter: (d) => d === 'fade' ? { opacity: 0 } : d === 'up' ? { y: '65%' } : { x: '64%', rotateY: -5 },
+  center: { x: 0, y: 0, rotateY: 0, opacity: 1 },
+  under: { x: '-10%', y: 0, rotateY: 0, opacity: 1 },
+  exit: (d) => d === 'pop' ? { x: '70%', rotateY: -5, opacity: 0 }
+    : d === 'down' ? { y: '75%', opacity: 0 } : { opacity: 0 },
 }
+const stillPage = { enter: {opacity: 1}, center: {opacity: 1}, under: {opacity: 1}, exit: {opacity: 0} }
 
 export function NavProvider({ initial, children }) {
   const [stack, setStack] = useState(() => [{ key: ++seq, name: initial.name, params: initial.params || {} }])
@@ -86,6 +88,8 @@ export function useScreen() {
 export function StackView({ registry }) {
   const nav = useNav()
   const { stack, dir } = nav
+  const reduce = useReducedMotion()
+  const still = reduce || LITE
   return (
     <div className="stack">
       <AnimatePresence initial={false} custom={dir}>
@@ -97,22 +101,29 @@ export function StackView({ registry }) {
             <motion.div
               key={item.key}
               className="stack-item"
+              inert={isTop ? undefined : ''}
               custom={dir}
-              variants={variants}
+              variants={still ? stillPage : variants}
               initial="enter"
               animate={isTop ? 'center' : 'under'}
               exit="exit"
-              transition={{ duration: dir === 'fade' ? 0.42 : 0.5, ease: EASE }}
+              transition={{ duration: still ? 0 : dir === 'fade' ? 0.18 : 0.32, ease: EASE }}
               style={{ zIndex: i + 1, pointerEvents: isTop ? 'auto' : 'none', visibility: hidden ? 'hidden' : 'visible' }}
             >
               <ItemCtx.Provider value={{ isTop, params: item.params, name: item.name }}>
-                <ScreenBoundary>{Comp ? <Comp {...item.params} /> : <Missing name={item.name} />}</ScreenBoundary>
+                <ScreenBoundary>
+                  <Suspense fallback={<div className="screen-root route-loading" role="status"><progress aria-label="Tim." /></div>}>
+                    {Comp ? <Comp {...item.params} /> : <Missing name={item.name} />}
+                  </Suspense>
+                </ScreenBoundary>
               </ItemCtx.Provider>
+              {!still && item.anim === 'push' && <motion.i aria-hidden="true" className="page-binding"
+                initial={{ opacity: .65 }} animate={{ opacity: 0 }} transition={{ duration: .32 }} />}
               <motion.div
                 className="stack-dim"
                 initial={false}
                 animate={{ opacity: isTop ? 0 : 1 }}
-                transition={{ duration: 0.45, ease: EASE }}
+                transition={{ duration: still ? 0 : 0.26, ease: EASE }}
               />
             </motion.div>
           )

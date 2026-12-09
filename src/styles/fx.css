@@ -1,23 +1,9 @@
 /* ============================================================
-   FX — ambient motion, sparkle and glow
+   FX — confetti, the live Tim's bubble, the wordmark
    ============================================================ */
 
-.fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 205; }
-
-/* drifting colour blobs */
-.blobs { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; filter: blur(34px) saturate(1.2); opacity: .55; }
-.blobs > i { position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%; }
-.blobs > i:nth-child(1) { left: -18%; top: -30%; animation: blob-a 11s ease-in-out infinite; }
-.blobs > i:nth-child(2) { right: -24%; top: 10%; animation: blob-b 13s ease-in-out infinite; opacity: .8; }
-.blobs > i:nth-child(3) { left: 20%; bottom: -46%; animation: blob-c 15s ease-in-out infinite; opacity: .6; }
-@keyframes blob-a { 0%, 100% { transform: translate(0, 0) scale(1) } 50% { transform: translate(26%, 18%) scale(1.2) } }
-@keyframes blob-b { 0%, 100% { transform: translate(0, 0) scale(1.1) } 50% { transform: translate(-30%, 14%) scale(.85) } }
-@keyframes blob-c { 0%, 100% { transform: translate(0, 0) scale(.9) } 50% { transform: translate(-16%, -26%) scale(1.15) } }
-
-/* twinkling stars */
-.twinkles { position: absolute; inset: 0; pointer-events: none; }
-.twinkles svg { position: absolute; animation: twinkle 3s ease-in-out infinite; opacity: 0; }
-@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg) } 45% { opacity: .95; transform: scale(1) rotate(45deg) } 60% { opacity: .9; transform: scale(.9) rotate(60deg) } }
+.fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 205; overflow: hidden; }
+.fx-layer > img { position: absolute; display: block; user-select: none; }
 
 /* live mascot */
 .live-kancil { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
@@ -55,6 +41,27 @@
 .spin-slow { animation: spin 26s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .blobs > i, .twinkles svg, .btn.shine::after, .pulse-wrap::before, .pulse-wrap::after, .spin-slow { animation: none !important; }
-  .twinkles svg { opacity: .6; }
+  .btn.shine::after, .pulse-wrap::before, .pulse-wrap::after, .spin-slow { animation: none !important; }
+  /* decorative loops elsewhere; loading cues (spinner, typing dots, caret) keep moving because they carry meaning */
+  .welcome-ring, .rm-node.root .rm-dot, .sum-rays, .umap-pulse, .umap-spin, .umap-flow, .scan-line, .tree-sway, .leaf-glow { animation: none !important; }
 }
+
+/* ---------- Tim. wordmark: the living dot ---------- */
+.wordmark { font-weight: 800; letter-spacing: -0.045em; line-height: 1; display: inline-flex; align-items: baseline; white-space: nowrap; }
+.wm-dot { display: inline-block; width: 0.21em; height: 0.21em; border-radius: 50%; margin-left: 0.07em; transform-origin: 50% 100%; }
+.wm-dot.alive { animation: wm-hop 3.6s cubic-bezier(.3,.7,.4,1) infinite 1s; }
+@keyframes wm-hop {
+  0%, 72%, 100% { transform: translateY(0) scale(1, 1); }
+  76% { transform: translateY(0) scale(1.25, 0.7); }
+  83% { transform: translateY(-0.32em) scale(0.85, 1.2); }
+  90% { transform: translateY(0) scale(1.2, 0.8); }
+  95% { transform: translateY(-0.05em) scale(0.97, 1.04); }
+}
+@media (prefers-reduced-motion: reduce) { .wm-dot.alive { animation: none; } }
+
+/* ---------- lite mode (low-end phones; set on <html> in main.jsx) ----------
+   Blur behind glass costs the most on cheap GPUs. Tim uses his small
+   sprites, the home scene skips its scroll frames, confetti bursts are smaller. */
+.lite .hero2-chip, .lite .btn-glass, .lite .icon-btn.glass, .lite .topbar.solid, .lite .grade-card,
+.lite .assign-top, .lite .sheet-backdrop { backdrop-filter: none; }
+.lite .topbar.solid, .lite .assign-top { background: rgba(244, 241, 233, 0.97); }

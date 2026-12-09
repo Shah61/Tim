@@ -1,0 +1,43 @@
+/* KBAT questions: a short story to read carefully, then the question. */
+.kb { margin-bottom: 18px; }
+.kb-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.kb-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 7px; border-radius: 999px; background: var(--lilac-soft); color: var(--lilac); font-family: var(--font-ui); font-size: 11.5px; font-weight: 800; letter-spacing: .06em; }
+.kb-tip { flex: 1; color: var(--ink-3); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+.kb-speak { width: 34px; height: 34px; }
+/* BM / EN: read the question in either language */
+.kb-lang { flex: none; display: inline-flex; padding: 3px; border-radius: 999px; background: var(--paper-2); }
+.kb-lang button { min-width: 38px; height: 30px; padding: 0 9px; border: 0; border-radius: 999px; background: none; color: var(--ink-3); font: 800 12px/1 var(--font-ui); letter-spacing: .04em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .2s, color .2s; }
+.kb-lang button.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow-1); }
+/* small phones: badge, switch and speaker on one row, the tip on its own line below */
+@container screen (max-width: 359px) {
+  .kb-head { flex-wrap: wrap; row-gap: 6px; }
+  .kb-badge { margin-right: auto; }
+  .kb-tip { order: 1; flex-basis: 100%; }
+}
+
+.kb-story { list-style: none; margin: 0; padding: 4px 0; border-radius: 18px; background: var(--card); box-shadow: var(--shadow-1); }
+.kb-story li + li { border-top: 1px dashed var(--line); }
+.kb-line { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px 14px; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kb-n { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 7px; display: grid; place-items: center; background: var(--paper-2); color: var(--ink-3); font-family: var(--font-ui); font-size: 11.5px; font-weight: 800; }
+.kb-t { flex: 1; font-family: var(--font-read); font-size: 16px; line-height: 1.45; }
+.kb-line.on .kb-t { text-decoration: underline; text-decoration-color: var(--kunyit); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.kb-line.on .kb-n { background: var(--kunyit); color: var(--ink); }
+
+.kb .q-fig { margin-top: 12px; }
+.kb-q { margin: 14px 0 0; padding: 12px 14px; border-radius: 16px; background: var(--paper-2); border-left: 4px solid var(--lilac); font-weight: 700; }
+.mode-tunas .kb-t { font-size: 18px; }
+.mode-tunas .kb-q { font-size: 20px; }
+.twin .kb-t, .w-quiz .kb-t { font-size: 14.5px; }
+
+/* the story inside the tutor's recap card */
+.kb-mini { margin: 6px 0 10px; box-shadow: none; background: var(--paper-2); }
+.kb-mini li { display: flex; align-items: flex-start; gap: 9px; padding: 8px 12px; }
+.kb-mini .kb-t { font-size: 14px; line-height: 1.4; }
+.kb-mini li.look { background: var(--kunyit-soft); }
+.kb-mini li.look .kb-n { background: var(--kunyit); color: var(--ink); }
+.kb-mini li.look .kb-t { font-weight: 700; }
+
+/* the way in, on the syllabus */
+.syl-kbat { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: var(--r-card); background: var(--card); box-shadow: var(--shadow-1); border: 1.5px solid var(--lilac-soft); }
+.syl-kbat-i { flex: none; width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: var(--lilac-soft); color: var(--lilac); }
+.syl-kbat-t { font-weight: 750; font-size: 15px; margin-bottom: 2px; }

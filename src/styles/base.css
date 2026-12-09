@@ -1,5 +1,5 @@
 /* ============================================================
-   FAHAM — design tokens, stage (desktop canvas) and phone frame
+   TIM. — design tokens, stage (desktop canvas) and phone frame
    ============================================================ */
 
 :root {
@@ -114,8 +114,9 @@ img, svg { display: block; }
    ============================================================ */
 .phone-wrap { position: relative; transform-origin: center center; }
 .phone {
+  --sw: 390px; --sh: 844px;
   position: relative;
-  width: 414px; height: 868px;
+  width: calc(var(--sw) + 24px); height: calc(var(--sh) + 24px);
   border-radius: 66px;
   padding: 12px;
   background: linear-gradient(145deg, #2a2f2d, #0c0f0e 45%, #1d2220);
@@ -134,15 +135,34 @@ img, svg { display: block; }
 
 .screen {
   position: relative;
-  width: 390px; height: 844px;
+  width: var(--sw, 390px); height: var(--sh, 844px);
   border-radius: 54px;
+  container: screen / size;
   overflow: hidden;
   background: var(--paper);
   isolation: isolate;
   transform: translateZ(0);
   contain: layout paint;
 }
-.device .screen { width: 100vw; height: 100dvh; border-radius: 0; }
+.device .screen { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; }
+/* keyboard open on a real phone: shrink to the visible area so inputs stay in view */
+.kb-open .device .screen { height: var(--vvh, 100dvh); }
+
+/* ---- other frames: Android punch-hole, classic home-button phone ---- */
+.phone.kind-punch { border-radius: 44px; padding: 10px; width: calc(var(--sw) + 20px); height: calc(var(--sh) + 20px); }
+.phone.kind-punch .screen { border-radius: 34px; }
+.punch { position: absolute; top: 12px; left: 50%; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: #000; box-shadow: 0 0 0 2px #1a1d1c; z-index: 200; pointer-events: none; }
+.homebar.thin { width: 108px; height: 4px; bottom: 6px; }
+.phone.kind-classic { border-radius: 54px; padding: 75px 14px; width: calc(var(--sw) + 28px); height: calc(var(--sh) + 150px); background: linear-gradient(145deg, #f1f0ec, #d9d7d1 55%, #ecebe6); box-shadow: 0 0 0 1.5px #c8c5bd inset, 0 0 0 4px #b9b6ae, var(--shadow-3), 0 60px 120px -40px rgba(14, 79, 61, 0.3); }
+.phone.kind-classic .screen { border-radius: 4px; }
+.phone.kind-classic .phone-btn { background: #bdbab2; }
+.phone-speaker { position: absolute; top: 36px; left: 50%; width: 62px; height: 6px; margin-left: -31px; border-radius: 4px; background: #9c9990; }
+.phone-home { position: absolute; bottom: 14px; left: 50%; width: 48px; height: 48px; margin-left: -24px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px #b5b2a9; background: linear-gradient(#ecebe6, #dedcd5); }
+.statusbar.sb-classic { height: 20px; padding: 0 8px; font-size: 12px; font-weight: 700; justify-content: flex-end; }
+.statusbar.sb-classic > span:first-child { position: absolute; left: 50%; transform: translateX(-50%); }
+.statusbar.sb-classic .sb-icons { transform: scale(.78); transform-origin: right center; }
+.statusbar.sb-punch { height: 30px; padding: 2px 18px 0 22px; font-size: 13px; }
+.statusbar.sb-punch .sb-icons { transform: scale(.85); transform-origin: right center; }
 .device { position: fixed; inset: 0; }
 
 .island {
@@ -170,6 +190,13 @@ img, svg { display: block; }
 .homebar.light { background: rgba(255, 255, 255, 0.85); }
 .device .island, .device .statusbar, .device .homebar { display: none; }
 .device { --safe-top: max(env(safe-area-inset-top), 14px); --safe-bottom: max(env(safe-area-inset-bottom), 12px); }
+/* the app on its own (the default route): full screen on a phone, a centred
+   phone-width column on a computer */
+.app-shell { display: flex; justify-content: center; background: #E9E5DA; }
+.app-shell .screen { width: 100%; max-width: 430px; }
+@media (min-width: 431px) {
+  .app-shell .screen { box-shadow: 0 0 0 1px rgba(19, 34, 28, 0.06), 0 30px 80px -30px rgba(10, 30, 24, 0.28); }
+}
 
 /* ============================================================
    Mode variables (age-adaptive)
@@ -194,6 +221,9 @@ img, svg { display: block; }
 .pad { padding-left: 20px; padding-right: 20px; }
 
 /* text helpers */
+/* headings break into even lines instead of leaving one word alone on the last line */
+h1, h2, h3, .h1, .h2, .sec-title { text-wrap: balance; }
+p, .small, .tiny { text-wrap: pretty; }
 .display { font-family: var(--font-display); letter-spacing: -0.025em; font-variation-settings: 'opsz' 48; }
 .h1 { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.04; letter-spacing: -0.035em; margin: 0; }
 .h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: -0.03em; margin: 0; }

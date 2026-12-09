@@ -114,7 +114,7 @@ function flowFraction(q, o) {
   if (o.mis === 'fracstop') {
     return {
       start: [
-        ai('Hmm, **6**! I think you’re halfway there. 🌱', 'Hmm, **6**! Kancil rasa kamu dah separuh jalan. 🌱'),
+        ai('Hmm, **6**! I think you’re halfway there. 🌱', 'Hmm, **6**! Tim rasa kamu dah separuh jalan. 🌱'),
         ai('Let’s find out together. Can you colour **⅔** of this bar?', 'Jom cari sama-sama. Boleh kamu warnakan **⅔** daripada bar ini?'),
         { type: 'shade', parts: 3, target: 2, next: { correct: 'conceptOK', wrong: 'conceptGap' }, diagnostic: true },
       ],
@@ -128,13 +128,13 @@ function flowFraction(q, o) {
         diag('slip', L('You understand fractions AND times tables', 'Kamu faham pecahan DAN sifir'),
           L('You just stopped one step early. That’s the easiest kind of mistake to fix!', 'Kamu cuma berhenti satu langkah terlalu awal. Ini jenis silap paling mudah dibaiki!')),
         visual('groups', { total: 18, groups: 3, take: 2, emoji: '🔵' }),
-        ai('Kancil’s trick: **Divide first, then multiply.** Divide by the bottom number. Multiply by the top number.', 'Helah Kancil: **Bahagi dulu, kemudian darab.** Bahagi dengan nombor bawah. Darab dengan nombor atas.'),
+        ai('Tim’s trick: **Divide first, then multiply.** Divide by the bottom number. Multiply by the top number.', 'Helah Tim: **Bahagi dulu, kemudian darab.** Bahagi dengan nombor bawah. Darab dengan nombor atas.'),
         choices([L('Got it! 👍', 'Faham! 👍'), 'twin']),
       ],
       multGap: [
         ai('Your fraction thinking is spot on! 👏 The tricky part is actually the multiplication.', 'Pemikiran pecahan kamu tepat! 👏 Bahagian yang sukar sebenarnya ialah darab.'),
         diag('root', L('Fractions ✓ · Times table of 6 needs practice', 'Pecahan ✓ · Sifir 6 perlu latihan'),
-          L('This is different from a fraction problem — and that’s why Kancil asked. I’ll add a 2-minute times-table warm-up to tomorrow’s session.', 'Ini berbeza daripada masalah pecahan — sebab itu Kancil bertanya. Saya akan tambah 2 minit latihan sifir dalam sesi esok.')),
+          L('This is different from a fraction problem — and that’s why Tim asked. I’ll add a 2-minute times-table warm-up to tomorrow’s session.', 'Ini berbeza daripada masalah pecahan — sebab itu Tim bertanya. Saya akan tambah 2 minit latihan sifir dalam sesi esok.')),
         visual('array', { rows: 2, cols: 6 }),
         ai('Count the dots: 2 rows of 6 makes **12**. So ⅔ of 18 is 12!', 'Kira titik: 2 baris 6 menjadi **12**. Jadi ⅔ daripada 18 ialah 12!'),
         choices([L('Got it! 👍', 'Faham! 👍'), 'twinMul']),
@@ -272,7 +272,7 @@ const lessons = {
       { kind: 'hook', title: L('Sharing kuih fairly', 'Berkongsi kuih dengan adil'), body: L('Mak bought 12 kuih lapis for 3 friends. To share fairly, every friend gets the same amount.', 'Mak beli 12 keping kuih lapis untuk 3 orang kawan. Untuk berkongsi secara adil, setiap kawan dapat sama banyak.'), visual: 'kuih' },
       { kind: 'idea', title: L('Bottom number = how many groups', 'Nombor bawah = berapa kumpulan'), body: L('⅓ of 12 → split 12 into **3 equal groups**. Each group has 4.', '⅓ daripada 12 → bahagi 12 kepada **3 kumpulan sama**. Setiap kumpulan ada 4.'), groups: { total: 12, groups: 3, take: 1, emoji: '🍰' } },
       { kind: 'idea', title: L('Top number = how many groups you take', 'Nombor atas = berapa kumpulan diambil'), body: L('⅔ of 12 → take **2** of those groups: 4 + 4 = 8.', '⅔ daripada 12 → ambil **2** kumpulan: 4 + 4 = 8.'), groups: { total: 12, groups: 3, take: 2, emoji: '🍰' } },
-      { kind: 'trap', title: L('Kancil’s trick', 'Helah Kancil'), body: L('**Divide first, then multiply.** Divide by the bottom, multiply by the top.', '**Bahagi dulu, kemudian darab.** Bahagi dengan bawah, darab dengan atas.'), visual: 'divmul' },
+      { kind: 'trap', title: L('Tim’s trick', 'Helah Tim'), body: L('**Divide first, then multiply.** Divide by the bottom, multiply by the top.', '**Bahagi dulu, kemudian darab.** Bahagi dengan bawah, darab dengan atas.'), visual: 'divmul' },
       { kind: 'check', title: L('Your turn', 'Giliran kamu'), q: { prompt: L('¾ of 8 = ?', '¾ daripada 8 = ?'), options: [{ text: '6', correct: true }, { text: '2' }, { text: '4' }] } },
     ],
   },
@@ -313,7 +313,6 @@ export default {
     skills: { 'p.mul': 62, 'p.div': 70, 'p.frac.concept': 66, 'p.frac.qty': 45, 'p.frac.eq': 58, 'p.dec': 51, 'p.money': 78, 'p.time': 0, 'p.add': 84, 'p.meas': 0, 'ps.plant': 72, 'pe.grammar': 68 },
     mis: { fracstop: 'active', multfact: 'checking', fracinv: 'fixed' },
     sessionDone: false, sessionsCompleted: 17, answered: 268, firstTry: 189,
-    calib: { sureRight: 52, sureWrong: 12, unsureRight: 17, unsureWrong: 19 },
     rhythm: [true, false, true, true, false, false, false],
     minutes: 156,
     mistakes: [{ qid: 'p4', mis: 'fracinv', skill: 'p.frac.qty', at: Date.now() - 86400000, status: 'new' }],

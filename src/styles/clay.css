@@ -1,0 +1,68 @@
+/* ============================================================
+   Clay — Tim.'s stop-motion world (rendered in art/, played here)
+   ============================================================ */
+
+/* full-body Tim: a size×size box he stands in; the render overflows it */
+.tim { position: relative; display: inline-block; flex: none; vertical-align: bottom; }
+.tim > img {
+  position: absolute; left: 50%; translate: -50% 0; max-width: none;
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
+
+/* head and shoulders on a tile */
+.tim-face { position: relative; display: inline-block; flex: none; overflow: hidden; vertical-align: middle; }
+.tim-face > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.tf-cream { background: linear-gradient(180deg, #FFF3DF 0%, #F6E2C3 100%); box-shadow: inset 0 0 0 1px rgba(110, 67, 33, .08); }
+.tf-jade { background: linear-gradient(180deg, #1D6B54 0%, #0E4F3D 100%); }
+.tf-lime { background: linear-gradient(180deg, #E3F99A 0%, #D2F46C 100%); }
+
+/* the kampung diorama */
+.clay-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; background: #9FCFE8; }
+.clay-scene > video, .clay-scene > img, .clay-scene > canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block;
+}
+.clay-scene > canvas { opacity: 0; transition: opacity .16s linear; }
+.clay-scene.scrubbing > canvas { opacity: 1; }
+
+/* the knowledge tree */
+.clay-tree { position: relative; display: flex; justify-content: center; align-items: flex-end; }
+.clay-tree > img { height: 100%; width: auto; max-width: 100%; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
+
+/* ---- home heroes on the diorama: ink type over a soft morning haze ---- */
+.hero2.clay, .kid-hero.clay { background: #A9D6EC; color: var(--ink); box-shadow: 0 26px 50px -24px rgba(40, 96, 140, .5), inset 0 0 0 1px rgba(255,255,255,.35); }
+.hero2.clay::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(95% 70% at 0% 0%, rgba(252, 248, 240, .6) 0%, rgba(252, 248, 240, .32) 45%, rgba(252, 248, 240, 0) 75%);
+}
+.hero2.clay .hero2-chip { background: rgba(255,255,255,.8); backdrop-filter: none; color: var(--ink); }
+.hero2.clay .hero2-chip.lime { background: var(--lime); }
+.hero2.clay .hero2-title > span { color: #0B6247; }
+.hero2.clay .hero2-why { color: var(--ink); background: rgba(255,255,255,.72); padding: 5px 11px 5px 8px; border-radius: 999px; margin-left: -2px; width: max-content; white-space: nowrap; }
+.hero2.clay .hero2-stats > div { background: rgba(255,255,255,.78); }
+.hero2.clay .hero2-stats > div > span { color: var(--ink-2); }
+.hero2.clay .hero2-cta { z-index: 2; width: 58%; }
+.hero2.clay .hero2-cta.row { width: 70%; }
+.hero2.clay .hero2-cta.row .btn.lime { padding: 0 14px; gap: 7px; font-size: 15px; min-width: 0; }
+.hero2.clay .again-btn { width: 56px; padding: 0; flex: none; }
+.hero2.clay .hero2-cta .btn > svg { flex: none; }
+.hero2.clay .hero2-stats > div { padding: 9px 8px 8px; }
+.hero2.clay .hero2-stats > div > span { white-space: nowrap; font-size: 11px; }
+.hero2.clay .hero2-cta.pulse-wrap::before, .hero2.clay .hero2-cta.pulse-wrap::after { display: none; }
+.hero2.clay .hero2-stats { margin-right: -6px; }
+.hero2.clay .hero2-cta .btn.lime { box-shadow: 0 12px 26px -12px rgba(19, 60, 40, .6); }
+.hero2.clay .btn-glass { background: rgba(255,255,255,.82); color: var(--ink); backdrop-filter: none; }
+.kid-hero.clay { justify-content: flex-start; }
+.kid-hero.clay .kid-bubble { box-shadow: 0 12px 28px -14px rgba(19, 34, 28, .45); }
+.kid-hero.clay .kid-bubble::after { left: 76%; }
+
+/* welcome: the same world, framed tall, with Tim nearer the middle */
+.welcome-art.clay { background: #A9D6EC; }
+.welcome-scene > video, .welcome-scene > img { object-position: 68% 100%; }
+
+/* small one-shot clay moments (the week's sprouts) */
+.clay-once { position: relative; display: inline-block; flex: none; }
+.clay-once > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.wd.on > span { box-shadow: 0 6px 14px -8px rgba(19,107,82,.6); overflow: visible; }
+.wd-sprout { margin-top: -10px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

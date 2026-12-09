@@ -5,8 +5,7 @@ import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
 import { Btn, CountUp, Rise } from '../../components/ui.jsx'
-import { Kancil } from '../../components/Kancil.jsx'
-import { fx, LiveKancil, Twinkles, BOUNCY } from '../../components/fx.jsx'
+import { TutorGreeting, BOUNCY } from '../../components/fx.jsx'
 import { tpFromMastery } from '../../data/curriculum.js'
 import { speak } from '../../lib/speech.js'
 import { cx } from '../../lib/util.js'
@@ -19,11 +18,9 @@ export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, f
   const lang = useLang()
   const { pack, progress, actions, mode, state } = useStore()
   const did = useRef(false)
-  const heroRef = useRef(null)
   const total = results.length
   const correct = results.filter((r) => r.correct).length
-  const guessedRight = results.filter((r) => r.correct && r.conf === 'guess').length
-  const sureWrong = results.filter((r) => !r.correct && r.conf === 'sure').length
+  const wrong = total - correct
   const kid = mode !== 'secondary'
   const sticker = useMemo(() => (kid ? STICKERS.find((s) => !progress.stickers.includes(s)) : null), []) // eslint-disable-line
 
@@ -31,15 +28,14 @@ export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, f
     if (did.current) return
     did.current = true
     actions.finishSession({ correct, total, fixed, minutes, sticker, session: pmode === 'session' })
-    setTimeout(() => fx.rain(130), 250)
-    setTimeout(() => fx.celebrate(heroRef.current?.querySelector('.live-kancil')), 700)
     if (kid && state.settings.readAloud) setTimeout(() => speak(t('Great work today! You earned a new sticker!', 'Hebat hari ini! Kamu dapat pelekat baharu!'), lang), 700)
   }, []) // eslint-disable-line
 
   const deltas = useMemo(() => {
     return Object.keys(progress.skills)
-      .filter((id) => (progress.skills[id] ?? 0) > (before[id] ?? 0) && pack.skills[id])
-      .map((id) => ({ id, from: before[id] ?? 0, to: progress.skills[id] }))
+      // a chapter never practised before starts from the same 50% Practice assumes
+      .filter((id) => (progress.skills[id] ?? 0) > (before[id] ?? 50) && pack.skills[id])
+      .map((id) => ({ id, from: before[id] ?? 50, to: progress.skills[id] }))
       .sort((a, b) => b.to - b.from - (a.to - a.from))
       .slice(0, 4)
   }, []) // eslint-disable-line
@@ -48,11 +44,14 @@ export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, f
   const uniqueFixed = [...new Set(fixedMis)]
   const recheck = lang === 'ms' ? 'Khamis' : 'Thursday'
 
-  const insight = sureWrong > 0
-    ? t(`You were *sure* on ${sureWrong} you got wrong — that’s a hidden misconception, not carelessness. Good thing we caught it today.`, `Kamu *yakin* pada ${sureWrong} soalan yang salah — itu salah faham tersembunyi, bukan cuai. Nasib baik kita kesan hari ini.`)
-    : guessedRight > 0
-      ? t(`You guessed ${guessedRight} correctly. I won’t count those as mastered yet — they’ll come back in a few days.`, `Kamu teka ${guessedRight} dengan betul. Saya belum kira itu sebagai dikuasai — ia akan muncul semula dalam beberapa hari.`)
-      : t('Your confidence matched your answers today — that’s what real understanding looks like.', 'Keyakinan kamu sepadan dengan jawapan hari ini — itulah rupa kefahaman sebenar.')
+  const hinted = results.filter((r) => r.hints > 0).length
+  const insight = wrong > 0
+    ? wrong === 1
+      ? t('One wrong answer. It shows me which idea to fix, so it’s in your *Buku Silap* now.', 'Satu jawapan salah. Ia menunjukkan idea yang perlu dibaiki, jadi ia kini dalam *Buku Silap* kamu.')
+      : t(`${wrong} wrong answers. Each one shows me which idea to fix, so they’re in your *Buku Silap* now.`, `${wrong} jawapan salah. Setiap satu menunjukkan idea yang perlu dibaiki, jadi semuanya kini dalam *Buku Silap* kamu.`)
+    : hinted > 0
+      ? t(`All correct, with hints on ${hinted}. Next time, try ${hinted === 1 ? 'that one' : 'those'} on your own first.`, `Semua betul, dengan petunjuk pada ${hinted} soalan. Lain kali, cuba sendiri dahulu.`)
+      : t('All correct, with no hints. That’s what real understanding looks like.', 'Semua betul, tanpa petunjuk. Itulah rupa kefahaman sebenar.')
 
   const done = () => {
     nav.pop()
@@ -61,11 +60,9 @@ export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, f
   return (
     <Screen tone="light" bg="var(--deep)">
       <div className="scroll summary">
-        <div className="sum-hero" ref={heroRef}>
-          <div className="sum-rays" />
-          <Twinkles n={10} seed={21} />
+        <div className="sum-hero">
           <motion.div initial={{ scale: 0.3, opacity: 0, y: 40 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 13, delay: 0.1 }}>
-            <LiveKancil size={kid ? 128 : 84} variant={kid ? 'full' : 'mark'} light mood="joy" cheer={1} lang={lang} />
+            <TutorGreeting size={kid ? 70 : 52} light mood="joy" lang={lang} />
           </motion.div>
           {sticker && (
             <motion.div className="sum-sticker" initial={{ scale: 0, rotate: -40, y: 30 }} animate={{ scale: 1, rotate: 10, y: 0 }} transition={{ delay: 0.9, type: 'spring', stiffness: 260, damping: 12 }}>
@@ -114,14 +111,14 @@ export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, f
           )}
 
           <Rise delay={0.55} className="sum-card">
-            <div className="sum-card-head"><Brain size={16} weight="bold" /> {t('Kancil noticed', 'Kancil perasan')}</div>
+            <div className="sum-card-head"><Brain size={16} weight="bold" /> {t('Tim noticed', 'Tim perasan')}</div>
             <div className="sum-insight">{insight.split('*').map((x, i) => (i % 2 ? <em key={i}>{x}</em> : x))}</div>
           </Rise>
 
           <Rise delay={0.62} className="sum2-next">
             <span className="e">📅</span>
             <div>
-              <b>{t(`Kancil will check again on ${recheck}`, `Kancil akan semak semula pada ${recheck}`)}</b>
+              <b>{t(`Tim will check again on ${recheck}`, `Tim akan semak semula pada ${recheck}`)}</b>
               <span>{t('So it sticks for good. Tomorrow’s practice is made from today.', 'Supaya ia kekal. Latihan esok dibina daripada hari ini.')}</span>
             </div>
           </Rise>

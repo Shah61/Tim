@@ -254,7 +254,6 @@ export default {
     skills: { 'f1.int': 78, 'f1.le': 64, 'f2.fact': 72, 'f4.quad.factor': 70, 'f4.quad.roots': 46, 'f4.quad.func': 58, 'f4.base': 82, 'f4.logic': 68, 'f4.sets': 75, 'f4.graph': 66, 'f5.var': 61, 'f5.mat': 55, 'fz.vec': 70, 'fz.motion': 58 },
     mis: { rootsign: 'active', expandsign: 'checking', factorpair: 'fixed' },
     sessionDone: false, sessionsCompleted: 41, answered: 860, firstTry: 602,
-    calib: { sureRight: 61, sureWrong: 11, unsureRight: 12, unsureWrong: 16 },
     rhythm: [true, true, true, true, false, false, false],
     minutes: 512, mistakes: [{ qid: 's4', mis: 'expandsign', skill: 'f4.quad.factor', at: Date.now() - 2 * 86400000, status: 'fixing' }],
     fixedToday: [], paths: [], stickers: [], lastSession: null, classMission: 171,

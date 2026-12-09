@@ -1,3 +1,4 @@
+
 import { motion } from 'motion/react'
 import { Bell, Play, CaretRight, Lightning, Target, Users, Clock, SpeakerHigh, NotePencil, ArrowsClockwise, Notebook, Check, ArrowCounterClockwise, Question } from '@phosphor-icons/react'
 import { Screen, useNav } from '../../lib/nav.jsx'
@@ -8,7 +9,8 @@ import { SubjBadge, TAGS } from '../../components/bits.jsx'
 import { SUBJECTS } from '../../data/curriculum.js'
 import { DAYS, DAYS_LONG, todayIdx, greetingKey, cx } from '../../lib/util.js'
 import { speak } from '../../lib/speech.js'
-import { Stagger, Pop, Blobs, Twinkles, LiveKancil, Nudge, BOUNCY } from '../../components/fx.jsx'
+import { Stagger, Pop, BOUNCY } from '../../components/fx.jsx'
+import { GlobeStudy } from '../../components/GlobeStudy.jsx'
 
 export function Home() {
   const { mode } = useStore()
@@ -82,24 +84,19 @@ function MainHome() {
           </Tap>
           <div className="grow">
             <div className="h2-hi">
-              {t(g[0], g[1])}, {p.name}!{' '}
-              <motion.span className="wave" animate={{ rotate: [0, 18, -8, 18, 0] }} transition={{ duration: 1.2, delay: 0.5, repeat: 1, repeatDelay: 2.5 }}>👋</motion.span>
+              {t('Hi', 'Hai')} {p.name}!
             </div>
-            <div className="h2-date">{DAYS_LONG[lang][ti]} · {p.className}</div>
+            <div className="h2-date">{t(g[0], g[1])} · {DAYS_LONG[lang][ti]}</div>
           </div>
           <IconBtn className="white round" onClick={() => nav.openSheet((c) => <Inbox close={c} />)} label="Notifications">
-            <motion.span style={{ display: 'inline-flex' }} animate={{ rotate: [0, 16, -14, 10, -6, 0] }} transition={{ duration: 0.8, delay: 1.2, repeat: Infinity, repeatDelay: 6 }}>
-              <Bell size={21} weight="fill" />
-            </motion.span>
+            <Bell size={21} weight="fill" />
             <span className="notif-dot" />
           </IconBtn>
         </motion.div>
 
         {/* ---------- The one big thing ---------- */}
         <div className="pad">
-          <motion.div className={cx('hero2', done && 'done')} initial={{ opacity: 0, y: 30, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 22, delay: 0.05 }}>
-            <Blobs colors={done ? ['#D2F46C', '#FFB938', '#1D8A69'] : ['#D2F46C', '#1D8A69', '#2F86E0']} />
-            <Twinkles n={9} seed={done ? 11 : 4} />
+          <motion.div className={cx('hero2', 'folio-card', done && 'done')} initial={{ opacity: 0, y: 30, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 22, delay: 0.05 }}>
             {!done ? (
               <>
                 <div className="hero2-body">
@@ -107,25 +104,20 @@ function MainHome() {
                     <Clock size={14} weight="bold" /> {pack.session.minutes} min · {items.length} {t('questions', 'soalan')}
                   </motion.span>
                   <h2 className="hero2-title">
-                    <Words text={t('Today’s practice', 'Latihan hari ini')} delay={0.25} />
-                    <br />
-                    <span><Words text={t('is ready!', 'sudah sedia!')} delay={0.45} /></span>
+                    {t('Today’s practice', 'Latihan hari ini')}
                   </h2>
                   <button className="hero2-why" onClick={() => nav.openSheet(() => <WhySheet />)}>
                     <Question size={14} weight="bold" /> {t('Why these questions?', 'Kenapa soalan ini?')}
                   </button>
                 </div>
-                <div className={cx('hero2-kancil', !kid && 'mark')}>
-                  <LiveKancil size={kid ? 120 : 88} variant={kid ? 'full' : 'mark'} light lang={lang} />
-                </div>
-                <motion.div className="hero2-cta pulse-wrap" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, ...BOUNCY }}>
-                  <Btn kind="lime" block className="shine big" onClick={start} icon={<Nudge><Play size={20} weight="fill" /></Nudge>}>
+                <motion.div className="hero2-cta" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, ...BOUNCY }}>
+                  <Btn kind="lime" block className="big" onClick={start} icon={<Play size={20} weight="fill" />}>
                     {t('Start', 'Mula')}
                   </Btn>
                 </motion.div>
               </>
             ) : (
-              <DoneHero kid={kid} />
+              <DoneHero />
             )}
           </motion.div>
         </div>
@@ -148,6 +140,8 @@ function MainHome() {
             </Pop>
           ))}
         </Stagger>
+
+        <div className="home-globe pad"><GlobeStudy compact /></div>
 
         {/* ---------- My week ---------- */}
         <div className="pad sec-title">{t('My week', 'Minggu saya')}</div>
@@ -181,10 +175,9 @@ function Words({ text, delay = 0 }) {
   ))
 }
 
-function DoneHero({ kid }) {
+function DoneHero() {
   const t = useT()
   const nav = useNav()
-  const lang = useLang()
   const { progress, actions, state } = useStore()
   const last = progress.lastSession
   return (
@@ -204,16 +197,14 @@ function DoneHero({ kid }) {
           </div>
         )}
       </div>
-      <div className={cx('hero2-kancil', !kid && 'mark')}>
-        <LiveKancil size={kid ? 120 : 88} variant={kid ? 'full' : 'mark'} light mood="joy" cheer={1} lang={lang} />
-      </div>
       <div className="hero2-cta row gap-8">
-        <Btn kind="lime" className="grow shine" icon={<Lightning size={18} weight="fill" />} onClick={() => nav.push('Practice', { mode: 'challenge' }, 'up')}>{t('Bonus round', 'Pusingan bonus')}</Btn>
-        <Btn kind="glass" onClick={() => actions.resetToday()} icon={<ArrowCounterClockwise size={18} weight="bold" />}>{t('Again', 'Lagi')}</Btn>
+        <Btn kind="lime" className="grow" icon={<Lightning size={18} weight="fill" />} onClick={() => nav.push('Practice', { mode: 'challenge' }, 'up')}>{t('Bonus round', 'Pusingan bonus')}</Btn>
+        <Btn kind="glass" className="again-btn" onClick={() => actions.resetToday()} icon={<ArrowCounterClockwise size={20} weight="bold" />}><span className="sr-only">{t('Again', 'Lagi')}</span></Btn>
       </div>
     </>
   )
 }
+
 
 function WeekCard() {
   const t = useT()
@@ -227,16 +218,14 @@ function WeekCard() {
     <div className="week2">
       <div className="week2-top">
         <b>{t(`${daysOn} of 4 days`, `${daysOn} daripada 4 hari`)}</b>
-        <span>{daysOn >= 4 ? t('Goal reached 🎉', 'Sasaran tercapai 🎉') : t('Rest days are OK 😌', 'Hari rehat pun okey 😌')}</span>
+        <span>{daysOn >= 4 ? t('Goal reached', 'Sasaran tercapai') : t('Rest days are OK', 'Hari rehat pun okey')}</span>
       </div>
       <div className="week2-days">
         {order.map((i, k) => {
           const on = progress.rhythm[i]
           return (
             <div key={i} className={cx('wd', on && 'on', i === ti && 'today')}>
-              <motion.span initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...BOUNCY, delay: 0.5 + k * 0.06 }}>
-                {on ? <Check size={16} weight="bold" /> : null}
-              </motion.span>
+              <span className="wd-pot">{on ? <Check size={19} weight="bold" /> : <i className="wd-seed" />}</span>
               <small>{i === ti ? t('Today', 'Kini') : DAYS[lang][i].slice(0, 3)}</small>
             </div>
           )
@@ -253,11 +242,14 @@ function MissionCard() {
     <div className="mission2">
       <span className="m2-ico"><Users size={22} weight="fill" /></span>
       <div className="grow">
-        <b>{t('Class mission', 'Misi kelas')}</b>
+        {/* the count sits beside the title, so the description gets the full width */}
+        <div className="m2-head">
+          <b>{t('Class mission', 'Misi kelas')}</b>
+          <span className="num m2-n">{progress.classMission}<small>/{pack.mission.goal}</small></span>
+        </div>
         <span>{t(pack.mission.label.en, pack.mission.label.ms)}</span>
         <Bar value={(progress.classMission / pack.mission.goal) * 100} className="thin" color="var(--jade-2)" delay={0.4} />
       </div>
-      <span className="num m2-n">{progress.classMission}<small>/{pack.mission.goal}</small></span>
     </div>
   )
 }
@@ -288,7 +280,7 @@ function WhySheet() {
   return (
     <div className="sheet-body">
       <div className="h3">{t('Why these questions?', 'Kenapa soalan ini?')}</div>
-      <p className="sheet-p">{t('Kancil picked them just for you last night.', 'Kancil pilih khas untuk kamu malam tadi.')}</p>
+      <p className="sheet-p">{t('Tim picked them just for you last night.', 'Tim pilih khas untuk kamu malam tadi.')}</p>
       <Stagger className="why-list">
         {pack.session.reasons.map((r, i) => (
           <Pop key={i} className="why-row">
@@ -307,7 +299,7 @@ function WhySheet() {
 function Inbox() {
   const t = useT()
   const items = [
-    { e: '🧠', title: t('Kancil noticed a pattern', 'Kancil perasan satu corak'), sub: t('You slip on signs when dividing. Today’s practice works on it.', 'Kamu tergelincir pada tanda semasa membahagi. Latihan hari ini fokus padanya.'), when: '7:02' },
+    { e: '🧠', title: t('Tim noticed a pattern', 'Tim perasan satu corak'), sub: t('You slip on signs when dividing. Today’s practice works on it.', 'Kamu tergelincir pada tanda semasa membahagi. Latihan hari ini fokus padanya.'), when: '7:02' },
     { e: '📝', title: t('New from your teacher', 'Baharu daripada guru'), sub: t('Homework: due Thursday', 'Kerja rumah: hantar Khamis'), when: t('Yesterday', 'Semalam') },
     { e: '🌱', title: t('You’ve grown!', 'Kamu dah berkembang!'), sub: t('5 weeks ago integers were your weakest skill. Not anymore.', '5 minggu lalu integer ialah kemahiran paling lemah. Bukan lagi.'), when: t('Mon', 'Isn') },
   ]
@@ -351,28 +343,25 @@ function KidHome() {
             <span className="tiny faint">{p.className}</span>
           </div>
           <motion.div className="kid-stars" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...BOUNCY, delay: 0.3 }}>
-            <motion.span animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.3, 1] }} transition={{ duration: 0.9, repeat: Infinity, repeatDelay: 3 }}>⭐</motion.span>
+            <span>⭐</span>
             <b className="num">{progress.classMission}</b>
           </motion.div>
         </motion.div>
-        <div className="kid-hero">
-          <Twinkles n={8} color="#FFB938" seed={7} />
-          <motion.div className="kid-bubble" initial={{ scale: 0.6, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ ...BOUNCY, delay: 0.25 }}>
+        <motion.div className="kid-hero folio-kid" initial={{ opacity: 0, y: 24, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 22 }}>
+          <motion.div className="kid-bubble" initial={{ scale: 0.6, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ ...BOUNCY, delay: 0.35 }}>
             {hello}
-            <button className="kid-speak" onClick={() => speak(hello, lang)}><SpeakerHigh size={20} weight="fill" /></button>
+            <button className="kid-speak" onClick={() => speak(hello, lang)} aria-label={t('Read it to me', 'Bacakan')}><SpeakerHigh size={20} weight="fill" /></button>
           </motion.div>
-          <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.1 }}>
-            <LiveKancil size={170} mood={done ? 'joy' : 'happy'} cheer={done ? 1 : 0} lang={lang} />
-          </motion.div>
-        </div>
-        <motion.div className="pad pulse-wrap jade" style={{ marginLeft: 20, marginRight: 20, padding: 0, borderRadius: 22 }} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...BOUNCY, delay: 0.45 }}>
-          <Btn kind="jade" block className="shine" onClick={() => nav.push('Practice', { mode: 'session' }, 'up')} icon={<Nudge><Play size={22} weight="fill" /></Nudge>} style={{ height: 70, fontSize: 21 }}>
+        </motion.div>
+        <motion.div className="pad" style={{ marginLeft: 20, marginRight: 20, padding: 0, borderRadius: 22 }} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...BOUNCY, delay: 0.45 }}>
+          <Btn kind="jade" block onClick={() => nav.push('Practice', { mode: 'session' }, 'up')} icon={<Play size={22} weight="fill" />} style={{ height: 70, fontSize: 21 }}>
             {done ? t('Play again!', 'Main lagi!') : t('Let’s learn!', 'Jom belajar!')}
           </Btn>
         </motion.div>
+        <div className="home-globe pad"><GlobeStudy compact /></div>
         <Stagger className="pad kid-subjects" delay={0.55}>
           {pack.subjects.map((s) => (
-            <Pop key={s.id} className="kid-subj" style={{ background: SUBJECTS[s.id].soft }} onClick={() => nav.push('Subject', { id: s.id })}>
+            <Pop as="button" type="button" key={s.id} className="kid-subj" style={{ background: SUBJECTS[s.id].soft }} onClick={() => nav.push('Subject', { id: s.id })}>
               <motion.span style={{ display: 'inline-flex' }} whileTap={{ rotate: [0, -12, 12, 0] }}><SubjBadge id={s.id} size={54} radius={18} /></motion.span>
               <b>{t(SUBJECTS[s.id].name.en, SUBJECTS[s.id].name.ms)}</b>
               <div className="kid-subj-stars">{'★'.repeat(Math.round(s.mastery / 25))}<span>{'★'.repeat(4 - Math.round(s.mastery / 25))}</span></div>

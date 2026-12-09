@@ -30,7 +30,7 @@ export function Topic({ subj, topicId }) {
     <Screen>
       <TopBar title={tr(x.name, undefined, lang)} scrollRef={ref} />
       <div className="scroll" ref={ref}>
-        <div className="pad" style={{ paddingTop: 66 }}>
+        <div className="pad" style={{ paddingTop: 'calc(var(--safe-top) + 58px)' }}>
           <div className="eyebrow" style={{ color: S.color }}>{tr(S.name, undefined, lang)} · {t('Chapter', 'Bab')} {x.ch}</div>
           <h1 className="h1" style={{ marginTop: 6 }}>{tr(x.name, undefined, lang)}</h1>
         </div>
@@ -68,7 +68,7 @@ export function Topic({ subj, topicId }) {
           )}
           <Tap className="ta-card ask" onClick={() => nav.push('TutorChat', { prompt: t(`Help me understand ${tr(x.name, undefined, 'en')}`, `Bantu saya faham ${tr(x.name, undefined, 'ms')}`) }, 'up')}>
             <span className="ta-ico"><ChatCircleDots size={22} weight="fill" /></span>
-            <b>{t('Ask Kancil', 'Tanya Kancil')}</b>
+            <b>{t('Ask Tim', 'Tanya Tim')}</b>
             <span>{t('Any doubt, any language', 'Apa-apa soalan, apa-apa bahasa')}</span>
           </Tap>
         </div>

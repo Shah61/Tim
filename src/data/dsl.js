@@ -26,7 +26,7 @@ export const rootmap = (chain, caption) => ({ type: 'rootmap', chain, caption: L
 export const node = (label, sub, state) => ({ label: L(label), sub: L(sub), state })
 
 /** Worked steps. pick = { at: index, options: [...], correct: idx } turns one step into a choice */
-export const steps = (title, list, pick) => ({ type: 'steps', title: L(title), steps: list.map((s) => (Array.isArray(s) ? { m: s[0], n: s[1] ? L(s[1]) : null } : { m: s })), pick })
+export const steps = (title, list, pick) => ({ type: 'steps', title: L(title), steps: list.map((s) => (Array.isArray(s) ? { m: s[0], n: s[1] ? L(s[1]) : null } : s && typeof s === 'object' && 'm' in s ? s : { m: s })), pick })
 
 export const visual = (kind, props = {}) => ({ type: 'visual', kind, ...props })
 export const compare = (left, right, verdict) => ({ type: 'compare', left, right, verdict: L(verdict) })

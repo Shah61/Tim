@@ -7,7 +7,7 @@ import { useT, useLang, tr } from '../../lib/i18n.js'
 import { Tap, Btn, Rise, CountUp, Avatar, Seg } from '../../components/ui.jsx'
 import { LineChart, rampColor, rampInk, RAMP } from '../../components/charts.jsx'
 import { SubjBadge } from '../../components/bits.jsx'
-import { BrandMark } from '../../components/Kancil.jsx'
+import { BrandMark } from '../../components/Brand.jsx'
 import { useDemoJumps } from '../../components/DemoPanels.jsx'
 import { SCHOOL } from '../../data/classroom.js'
 import { SUBJECTS } from '../../data/curriculum.js'
@@ -175,12 +175,12 @@ export function SchoolHome() {
           <div className="group-title">{t('See it from another side', 'Lihat dari sudut lain')}</div>
           <div className="list">
             <Tap className="list-row" onClick={() => jump.teacher()}><span className="list-ico"><ChalkboardTeacher size={19} weight="duotone" /></span><div className="grow"><div className="list-title">{t('Teacher view (Cikgu Farah)', 'Paparan guru (Cikgu Farah)')}</div></div><CaretRight size={16} weight="bold" className="faint" /></Tap>
-            <Tap className="list-row" onClick={() => jump.student('spm')}><span className="list-ico"><Student size={19} weight="duotone" /></span><div className="grow"><div className="list-title">{t('SPM student view (Kavitha)', 'Paparan murid SPM (Kavitha)')}</div></div><CaretRight size={16} weight="bold" className="faint" /></Tap>
-            <div className="list-row"><span className="list-ico"><ArrowsLeftRight size={19} weight="duotone" /></span><div className="grow"><div className="list-title">{t('Language', 'Bahasa')}</div></div><div style={{ width: 132 }}><Seg value={state.lang} onChange={actions.setLang} options={[{ value: 'en', label: 'EN' }, { value: 'ms', label: 'BM' }]} /></div></div>
+            <Tap className="list-row" onClick={() => jump.student('spm')}><span className="list-ico"><Student size={19} weight="duotone" /></span><div className="grow"><div className="list-title">{t('SPM student view (Meow)', 'Paparan murid SPM (Meow)')}</div></div><CaretRight size={16} weight="bold" className="faint" /></Tap>
+            <div className="list-row"><span className="list-ico"><ArrowsLeftRight size={19} weight="duotone" /></span><div className="grow"><div className="list-title">{t('Language', 'Bahasa')}</div></div><div className="list-seg"><Seg value={state.lang} onChange={actions.setLang} options={[{ value: 'en', label: 'EN' }, { value: 'ms', label: 'BM' }]} /></div></div>
           </div>
         </div>
 
-        <div className="me-foot"><BrandMark size={22} /><span>{t('faham. for schools · data stays in Malaysia · PDPA compliant', 'faham. untuk sekolah · data kekal di Malaysia · patuh PDPA')}</span></div>
+        <div className="me-foot"><BrandMark size={22} /><span>{t('tim. for schools · data stays in Malaysia · PDPA compliant', 'tim. untuk sekolah · data kekal di Malaysia · patuh PDPA')}</span></div>
         <div style={{ height: 60 }} />
       </div>
     </Screen>

@@ -5,7 +5,8 @@ import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
 import { IconBtn, Stream, Rich } from '../../components/ui.jsx'
-import { TutorAvatar, Kancil } from '../../components/Kancil.jsx'
+import { TutorAvatar } from '../../components/Brand.jsx'
+import { useTalkAfter, TutorGreeting } from '../../components/fx.jsx'
 import { MathText } from '../../components/MathText.jsx'
 import { Ring } from '../../components/charts.jsx'
 import { QuestionStem, Options } from '../../components/Question.jsx'
@@ -30,6 +31,7 @@ export function TutorChat({ photo, prompt }) {
   const msgs = state.chat[pid] || []
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
+  const talk = useTalkAfter(typing)
   const [chips, setChips] = useState([])
   const [pending, setPending] = useState(null)
   const [camera, setCamera] = useState(!!photo)
@@ -100,7 +102,7 @@ export function TutorChat({ photo, prompt }) {
   const menu = () => nav.openSheet((close) => (
     <div className="sheet-body">
       <div className="h3">{t('Chat options', 'Pilihan sembang')}</div>
-      <p className="sheet-p">{t('Kancil remembers this chat to personalise your sessions. Your teacher sees topics you asked about — never the chat itself.', 'Kancil mengingati sembang ini untuk memperibadikan sesi kamu. Guru melihat topik yang kamu tanya — bukan sembang itu sendiri.')}</p>
+      <p className="sheet-p">{t('Tim remembers this chat to personalise your sessions. Your teacher sees topics you asked about — never the chat itself.', 'Tim mengingati sembang ini untuk memperibadikan sesi kamu. Guru melihat topik yang kamu tanya — bukan sembang itu sendiri.')}</p>
       <button className="list-row danger" style={{ marginTop: 14, width: '100%', borderRadius: 16 }} onClick={() => { actions.clearChat(); setChips([]); close() }}>
         <span className="list-ico"><Trash size={18} weight="duotone" /></span><span className="list-title">{t('Clear chat', 'Padam sembang')}</span>
       </button>
@@ -115,9 +117,9 @@ export function TutorChat({ photo, prompt }) {
         <div className="chat-top">
           <IconBtn className="white" onClick={() => nav.pop()} label="Close"><CaretDown size={20} weight="bold" /></IconBtn>
           <div className="tf-title">
-            <TutorAvatar mode={mode} size={34} talking={typing} />
+            <TutorAvatar mode={mode} size={36} mood={typing ? 'think' : input ? 'listen' : 'happy'} talking={talk} />
             <div>
-              <b>Kancil</b>
+              <b>Tim</b>
               <span>{typing ? t('typing…', 'sedang menaip…') : t('BM · English · rojak OK', 'BM · English · rojak OK')}</span>
             </div>
           </div>
@@ -127,9 +129,9 @@ export function TutorChat({ photo, prompt }) {
         <div className="chat-scroll scroll" ref={scrollRef}>
           {msgs.length === 0 && !typing && (
             <motion.div className="chat-empty" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-              {kid ? <Kancil size={130} mood="happy" /> : <Kancil variant="mark" size={70} />}
+              <ChatGreeting kid={kid} lang={lang} />
               <h2>{t(`Hi ${state.profile.name}! What are you stuck on?`, `Hai ${state.profile.name}! Apa yang kamu tersekat?`)}</h2>
-              <p>{t('I won’t just hand you answers — I’ll help you actually get it. Type in any language, or snap a photo of your homework.', 'Saya tak akan beri jawapan begitu sahaja — saya bantu kamu betul-betul faham. Taip dalam apa-apa bahasa, atau tangkap gambar kerja rumah.')}</p>
+              <p>{t('I’ll help you work it out, not just give the answer. Type in BM or English, or snap your homework.', 'Saya bantu kamu faham, bukan beri jawapan sahaja. Taip dalam BM atau English, atau tangkap gambar kerja rumah.')}</p>
               <button className="snap-cta" onClick={() => setCamera(true)}><Camera size={20} weight="fill" /> {t('Snap a question', 'Tangkap gambar soalan')}</button>
               <div className="sugg">
                 {sugg.map((s, i) => (
@@ -152,7 +154,7 @@ export function TutorChat({ photo, prompt }) {
               }
               return (
                 <motion.div key={m.id} className={cx('tf-row ai', m.widget && 'wide')} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-                  <div className="tf-av">{showAv && <TutorAvatar mode={mode} size={30} />}</div>
+                  <div className="tf-av">{showAv && <TutorAvatar mode={mode} size={30} still />}</div>
                   <div className="tf-content">
                     {m.widget ? (
                       <Widget w={m.widget} pid={pid} onQuiz={onQuiz} onStart={() => nav.replace('Practice', { mode: 'session' }, 'up')} />
@@ -166,7 +168,7 @@ export function TutorChat({ photo, prompt }) {
             <AnimatePresence>
               {typing && (
                 <motion.div className="tf-row ai" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  <div className="tf-av"><TutorAvatar mode={mode} size={30} talking /></div>
+                  <div className="tf-av"><TutorAvatar mode={mode} size={30} mood="think" /></div>
                   <div className="bubble ai typing-bubble"><span className="typing"><i /><i /><i /></span></div>
                 </motion.div>
               )}
@@ -329,4 +331,8 @@ function QuizWidget({ qid, onQuiz }) {
       <Options q={q} compact selected={sel} result={res} disabled={!!sel} onSelect={(id, o) => { setSel(id); setRes(o.correct ? 'correct' : 'wrong'); setTimeout(() => onQuiz(qid, id, o), 600) }} />
     </div>
   )
+}
+
+function ChatGreeting({ kid, lang }) {
+  return <TutorGreeting size={kid ? 72 : 52} lang={lang} />
 }

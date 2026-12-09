@@ -2,15 +2,16 @@ import { motion, AnimatePresence } from 'motion/react'
 import { Student, ChalkboardTeacher, Buildings, UsersThree, ArrowCounterClockwise, Sparkle, CheckCircle, Circle, ArrowRight, Info } from '@phosphor-icons/react'
 import { useStore } from '../lib/store.jsx'
 import { useNav } from '../lib/nav.jsx'
-import { Logo } from './Kancil.jsx'
+import { Logo } from './Brand.jsx'
 import { NOTES, DEFAULT_NOTE } from '../data/notes.js'
 import { cx } from '../lib/util.js'
+import { FRAMES, useFrame, setFrame } from '../lib/frame.js'
 
 const PERSONA_LIST = [
-  { pack: 'tunas', name: 'Aisyah', label: 'Tahun 2', mode: 'Tunas · age 8', emoji: '🐢', bg: '#BFEBD6' },
-  { pack: 'primary', name: 'Hana', label: 'Tahun 4', mode: 'Jelajah · age 10', emoji: '🦋', bg: '#D9CCFF' },
-  { pack: 'lower', name: 'Aiman', label: 'Tingkatan 2', mode: 'Fokus · age 14', emoji: 'A', bg: '#D2F46C' },
-  { pack: 'spm', name: 'Kavitha', label: 'Tingkatan 5', mode: 'Fokus · SPM · age 17', emoji: 'K', bg: '#FFD38A' },
+  { pack: 'tunas', name: 'Aisyah', label: 'Tahun 2', mode: 'Tunas · age 8', emoji: 'A', bg: '#DBE3D7' },
+  { pack: 'primary', name: 'Hana', label: 'Tahun 4', mode: 'Jelajah · age 10', emoji: 'H', bg: '#DADDF1' },
+  { pack: 'lower', name: 'Aiman', label: 'Tingkatan 2', mode: 'Fokus · age 14', emoji: 'A', bg: '#E8DDC8' },
+  { pack: 'spm', name: 'Meow', label: 'Tingkatan 5', mode: 'Fokus · SPM · age 17', emoji: 'K', bg: '#F1CBB9' },
 ]
 
 export function useDemoJumps() {
@@ -39,9 +40,9 @@ export function useDemoJumps() {
     },
     school: () => { actions.setRole('school'); nav.reset('SchoolHome') },
     parent: () => { actions.setRole('parent'); nav.reset('ParentHome') },
-    replay: () => { actions.restartOnboarding(); nav.reset('Splash') },
+    replay: () => { actions.restartOnboarding(); nav.reset('Splash', { replayFilm: true }) },
     // leave the old screens first, then clear data once they've animated out (they read the profile while exiting)
-    reset: () => { nav.setTab('home'); nav.reset('Splash'); setTimeout(() => actions.resetAll(), 700) },
+    reset: () => { nav.setTab('home'); nav.reset('Splash', { replayFilm: true }); setTimeout(() => actions.resetAll(), 700) },
     studentScreen: (fn) => {
       ensureStudentRole()
       setTimeout(fn, 80)
@@ -53,17 +54,18 @@ export function DemoPanel({ compact }) {
   const { state, actions } = useStore()
   const nav = useNav()
   const jump = useDemoJumps()
+  const frame = useFrame()
   const tour = state.tour
   const role = state.role
   const pack = state.profile?.pack
 
   const tasks = [
     { k: 'onboarded', label: 'Go through first launch as a new student', go: jump.replay },
-    { k: 'tutor', label: 'Get a question wrong — let Kancil diagnose why', go: () => jump.studentScreen(() => nav.push('Practice', { mode: 'session' }, 'up')) },
+    { k: 'tutor', label: 'Get a question wrong — let Tim diagnose why', go: () => jump.studentScreen(() => nav.push('Practice', { mode: 'session' }, 'up')) },
     { k: 'paths2', label: 'Pick a different wrong answer → see a different diagnosis', go: () => jump.studentScreen(() => nav.push('Practice', { mode: 'single', qid: state.profile?.pack === 'primary' ? 'p3' : 'l3' }, 'up')) },
     { k: 'visit:Subject', label: 'Open the Understanding Map', go: () => jump.studentScreen(() => nav.push('Subject', { id: 'mt', view: 'map' })) },
     { k: 'visit:tab:progress', label: 'See “Then vs Now” proof of growth', go: () => jump.studentScreen(() => nav.setTab('progress')) },
-    { k: 'chat', label: 'Snap a question for Kancil', go: () => jump.studentScreen(() => nav.push('TutorChat', { photo: true }, 'up')) },
+    { k: 'chat', label: 'Snap a question for Tim', go: () => jump.studentScreen(() => nav.push('TutorChat', { photo: true }, 'up')) },
     { k: 'tunas', label: 'Become a 7–8-year-old (Tunas mode)', go: () => jump.student('tunas') },
     { k: 'visit:ClassDash', label: 'Class Learning Intelligence (teacher)', go: () => jump.teacher({ name: 'ClassDash', params: { id: '2amanah' } }) },
     { k: 'assigned', label: 'Assign a 15-min repair plan to a group', go: () => jump.teacher({ name: 'Insight', params: { id: 'negcoef' } }) },
@@ -77,9 +79,9 @@ export function DemoPanel({ compact }) {
     <div className={cx('demo-panel', compact && 'compact')}>
       {!compact && (
         <div className="dp-brand">
-          <Logo size={26} />
-          <div className="dp-tag">Product demo · v0.1</div>
-          <p className="dp-lede">AI-powered personalised learning & academic intelligence for Malaysian schools.</p>
+          <Logo size={43} mark={false} />
+          <div className="dp-tag">School preview</div>
+          <p className="dp-lede">Personalised learning for Malaysian schools.</p>
         </div>
       )}
 
@@ -120,6 +122,19 @@ export function DemoPanel({ compact }) {
         <div className="dp-lang">
           {[['en', 'English'], ['ms', 'Bahasa Melayu']].map(([k, l]) => (
             <button key={k} className={cx(state.lang === k && 'on')} onClick={() => actions.setLang(k)}>{l}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="dp-section">
+        <div className="dp-label">Phone size</div>
+        <div className="dp-frames">
+          {FRAMES.map((f) => (
+            <button key={f.id} className={cx(frame.id === f.id && 'on')} onClick={() => setFrame(f.id)} title={f.sub}>
+              <i style={{ width: f.w / 26, height: f.h / 26 }} />
+              <b>{f.label}</b>
+              <span>{f.w}</span>
+            </button>
           ))}
         </div>
       </div>

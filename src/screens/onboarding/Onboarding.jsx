@@ -1,18 +1,22 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { ArrowLeft, Student, ChalkboardTeacher, UsersThree, Buildings, QrCode, Key, IdentificationCard, Check, SpeakerHigh, ArrowUp, ArrowDown, Sparkle, CheckCircle } from '@phosphor-icons/react'
+import { ArrowRight, ArrowLeft, Student, ChalkboardTeacher, UsersThree, Buildings, QrCode, Key, IdentificationCard, Check, SpeakerHigh, ArrowUp, ArrowDown, Sparkle, CheckCircle } from '@phosphor-icons/react'
 import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT, useLang } from '../../lib/i18n.js'
 import { Btn, IconBtn, Seg, Tap, Rise, Avatar } from '../../components/ui.jsx'
-import { Kancil, BrandMark, Logo } from '../../components/Kancil.jsx'
-import { fx, LiveKancil, Twinkles, Stagger, Pop, BOUNCY } from '../../components/fx.jsx'
+import { TutorMark, Logo } from '../../components/Brand.jsx'
+import { Stagger, Pop, BOUNCY } from '../../components/fx.jsx'
+import { LaunchFilm } from '../../components/LaunchFilm.jsx'
+import { CurriculumPlate } from '../../components/CurriculumPlate.jsx'
+import { GlobeStudy } from '../../components/GlobeStudy.jsx'
 import { MathText } from '../../components/MathText.jsx'
 import { Picture } from '../../components/Visuals.jsx'
 import { PACKS, PERSONAS, packFor } from '../../data/packs.js'
 import { yearLabel } from '../../data/curriculum.js'
 import { speak } from '../../lib/speech.js'
 import { cx } from '../../lib/util.js'
+import { useScreenH } from '../../lib/frame.js'
 
 /* ---------------- shared layout ---------------- */
 function OnbLayout({ step, total = 4, title, sub, children, cta, onBack, tone = 'dark', bg }) {
@@ -47,112 +51,32 @@ function OnbLayout({ step, total = 4, title, sub, children, cta, onBack, tone = 
 }
 
 /* ---------------- Splash ---------------- */
-const GLYPHS = [
-  { c: '+', x: 14, y: 22, r: -20 }, { c: '÷', x: 78, y: 18, r: 25 }, { c: '×', x: 86, y: 52, r: -15 },
-  { c: 'π', x: 10, y: 60, r: 18 }, { c: '√', x: 70, y: 78, r: -10 }, { c: 'A', x: 24, y: 82, r: 12 },
-  { c: '=', x: 50, y: 12, r: 0 }, { c: '%', x: 90, y: 34, r: 20 }, { c: '?', x: 6, y: 40, r: -12 },
-]
-
-function AnimatedMark({ size = 96 }) {
-  const svgT = { transformBox: 'view-box' }
-  return (
-    <svg viewBox="0 0 64 64" width={size} height={size} style={{ overflow: 'visible' }}>
-      <motion.rect width="64" height="64" rx="19" fill="#D2F46C" initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 13 }} style={{ ...svgT, transformOrigin: '32px 32px' }} />
-      <motion.g initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 9, delay: 0.42 }} style={{ ...svgT, transformOrigin: '26px 29px' }}>
-        <ellipse cx="22.5" cy="20" rx="4.6" ry="10" transform="rotate(-28 22.5 20)" fill="#0E4F3D" />
-      </motion.g>
-      <motion.g initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 9, delay: 0.52 }} style={{ ...svgT, transformOrigin: '38px 29px' }}>
-        <ellipse cx="41.5" cy="20" rx="4.6" ry="10" transform="rotate(28 41.5 20)" fill="#0E4F3D" />
-      </motion.g>
-      <motion.circle cx="32" cy="38" r="14" fill="#0E4F3D" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 12, delay: 0.22 }} style={{ ...svgT, transformOrigin: '32px 38px' }} />
-      <motion.g initial={{ scaleY: 0 }} animate={{ scaleY: [0, 1, 1, 0.1, 1] }} transition={{ duration: 1.6, times: [0, 0.2, 0.75, 0.85, 1], delay: 0.7 }} style={{ ...svgT, transformOrigin: '32px 36px' }}>
-        <circle cx="26.5" cy="36" r="2.6" fill="#D2F46C" />
-        <circle cx="37.5" cy="36" r="2.6" fill="#D2F46C" />
-      </motion.g>
-      <motion.ellipse cx="32" cy="43" rx="2.4" ry="1.7" fill="#D2F46C" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} />
-    </svg>
-  )
+export function Splash({ replayFilm = false }) {
+  return <LaunchFilm replay={replayFilm}><Welcome /></LaunchFilm>
 }
-
-export function Splash() {
-  const nav = useNav()
-  useEffect(() => {
-    const t = setTimeout(() => nav.replace('Welcome', {}, 'fade'), 2700)
-    return () => clearTimeout(t)
-  }, []) // eslint-disable-line
-  return (
-    <Screen tone="light" bg="var(--jade-deep)">
-      <div className="splash grain">
-        {[0, 1, 2].map((i) => (
-          <motion.span key={i} className="splash-ring" initial={{ scale: 0.3, opacity: 0.7 }} animate={{ scale: 3.4, opacity: 0 }} transition={{ duration: 2.4, delay: 0.25 + i * 0.4, ease: 'easeOut' }} />
-        ))}
-        {GLYPHS.map((g, i) => (
-          <motion.span key={i} className="splash-glyph" style={{ left: g.x + '%', top: g.y + '%' }} initial={{ opacity: 0, y: 30, scale: 0.4 }} animate={{ opacity: [0, 0.55, 0.55, 0], y: -36, scale: 1, rotate: g.r }} transition={{ duration: 2.6, delay: 0.15 + i * 0.07, ease: 'easeOut' }}>
-            {g.c}
-          </motion.span>
-        ))}
-        <motion.div initial={{ y: 10 }} animate={{ y: [10, 0, -4, 0] }} transition={{ duration: 1.6, delay: 0.2 }}>
-          <AnimatedMark size={100} />
-        </motion.div>
-        <div className="splash-word">
-          {'faham'.split('').map((ch, i) => (
-            <motion.b key={i} initial={{ y: 44, opacity: 0, rotate: 14 }} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 17, delay: 0.6 + i * 0.065 }}>{ch}</motion.b>
-          ))}
-          <motion.span initial={{ y: -70, opacity: 0 }} animate={{ y: [-70, 0, -16, 0], opacity: 1 }} transition={{ delay: 1.05, duration: 0.75, times: [0, 0.5, 0.75, 1] }}>.</motion.span>
-        </div>
-        <motion.div className="splash-tag" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.3 }}>
-          Bukan sekadar jawapan. Kefahaman.
-        </motion.div>
-        <motion.div className="splash-bar" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.5, duration: 2, ease: 'easeInOut' }} />
-      </div>
-    </Screen>
-  )
-}
-
-/* ---------------- Welcome ---------------- */
-const FLOATERS = [
-  { x: 18, y: 120, r: -8, el: <span className="fl-card"><span className="tp">TP4</span> <b>↑</b></span>, d: 0.2 },
-  { x: 228, y: 96, r: 6, el: <span className="fl-card math"><MathText>{'x = {5 − y}/{2}'}</MathText></span>, d: 0.35 },
-  { x: 254, y: 214, r: -5, el: <span className="fl-card">bo · la 🔊</span>, d: 0.5 },
-  { x: 12, y: 318, r: 7, el: <span className="fl-card"><MathText>{'{2}/{3}'}</MathText> × 18</span>, d: 0.65 },
-]
 
 export function Welcome() {
   const nav = useNav()
   const { state, actions } = useStore()
   const t = useT()
   return (
-    <Screen tone="dark">
-      <div className="welcome">
-        <div className="welcome-art">
-          <div className="welcome-blob" />
-          <div className="welcome-ring" />
-          <Twinkles n={8} color="#0E4F3D" seed={5} />
-          {FLOATERS.map((f, i) => (
-            <motion.div key={i} className="floater" style={{ left: f.x, top: f.y, rotate: f.r }} initial={{ opacity: 0, y: 20, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: f.d, type: 'spring', stiffness: 200, damping: 18 }}>
-              <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 3.5 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}>{f.el}</motion.div>
-            </motion.div>
-          ))}
-          <motion.div className="welcome-kancil" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1, type: 'spring', stiffness: 160, damping: 16 }}>
-            <LiveKancil size={190} lang={state.lang} />
-          </motion.div>
+    <Screen tone="light">
+      <main className="folio-welcome">
+        <header className="folio-mast">
+          <Logo size={35} mark={false} color="#fff9ea" />
+          <div className="folio-language" aria-label={t('Language', 'Bahasa')}>
+            {[['ms', 'BM', 'Bahasa Melayu'], ['en', 'EN', 'English']].map(([key, short, name]) => (
+              <button key={key} aria-label={name} aria-pressed={state.lang === key} onClick={() => actions.setLang(key)}>{short}</button>
+            ))}
+          </div>
+        </header>
+        <GlobeStudy />
+        <div className="folio-intro">
+          <h1>{t('Not just answers.', 'Bukan sekadar jawapan.')}<br/><em>{t('Understanding.', 'Kefahaman.')}</em></h1>
+          <p>{t('A personal tutor that finds where you got stuck and helps you work through it.', 'Tutor peribadi yang mengenal pasti kesukaran kamu dan membimbing kamu langkah demi langkah.')}</p>
+          <Btn kind="ink" block onClick={() => nav.push('RolePick')} iconRight={<ArrowRight size={19} />}>{t('Get started', 'Mula')}</Btn>
         </div>
-        <div className="welcome-bottom">
-          <Rise delay={0.2}><Logo size={22} /></Rise>
-          <Rise delay={0.28}>
-            <h1 className="welcome-h">{t('Not just answers.', 'Bukan sekadar jawapan.')}<br /><span>{t('Understanding.', 'Kefahaman.')}</span></h1>
-          </Rise>
-          <Rise delay={0.36}>
-            <p className="welcome-p">{t('A personal tutor that finds out why you got it wrong — then helps you fix it for good.', 'Tutor peribadi yang mencari punca kamu silap — kemudian membantu kamu membaikinya untuk selamanya.')}</p>
-          </Rise>
-          <Rise delay={0.44}>
-            <Seg value={state.lang} onChange={actions.setLang} options={[{ value: 'ms', label: 'Bahasa Melayu' }, { value: 'en', label: 'English' }]} />
-          </Rise>
-          <Rise delay={0.5}>
-            <Btn kind="ink" block onClick={() => nav.push('RolePick')} style={{ marginTop: 14 }}>{t('Get started', 'Mula')}</Btn>
-          </Rise>
-        </div>
-      </div>
+      </main>
     </Screen>
   )
 }
@@ -163,7 +87,7 @@ export function RolePick() {
   const t = useT()
   const { actions } = useStore()
   const roles = [
-    { k: 'student', icon: <Student size={26} weight="duotone" />, title: t('Student', 'Murid'), sub: t('Learn with Kancil, your personal tutor', 'Belajar bersama Kancil, tutor peribadi kamu'), bg: 'var(--lime)' },
+    { k: 'student', icon: <Student size={26} weight="duotone" />, title: t('Student', 'Murid'), sub: t('Learn with Tim, your personal tutor', 'Belajar bersama Tim, tutor peribadi kamu'), bg: 'var(--lime)' },
     { k: 'teacher', icon: <ChalkboardTeacher size={26} weight="duotone" />, title: t('Teacher', 'Guru'), sub: t('See what your class really understands', 'Lihat apa yang kelas anda benar-benar faham'), bg: '#C9E4FF' },
     { k: 'parent', icon: <UsersThree size={26} weight="duotone" />, title: t('Parent', 'Ibu bapa'), sub: t('Weekly updates on your child’s growth', 'Laporan mingguan perkembangan anak'), bg: '#FFD9C9' },
     { k: 'school', icon: <Buildings size={26} weight="duotone" />, title: t('School leader', 'Pentadbir sekolah'), sub: t('School-wide academic intelligence', 'Kecerdasan akademik seluruh sekolah'), bg: '#E3DAFF' },
@@ -178,7 +102,7 @@ export function RolePick() {
     }} />, { dismissable: false })
   }
   return (
-    <OnbLayout title={t('Who’s using Faham?', 'Siapa yang menggunakan Faham?')} sub={t('Each role sees a different app, built for what they need.', 'Setiap peranan melihat aplikasi berbeza, dibina untuk keperluan masing-masing.')}>
+    <OnbLayout title={t('Who are you?', 'Siapa kamu?')} sub={t('Tim. looks different for each person, built for what they need.', 'Tim. berbeza untuk setiap orang, ikut keperluan masing-masing.')}>
       <div className="col gap-10">
         {roles.map((r, i) => (
           <Rise key={r.k} delay={0.08 + i * 0.05}>
@@ -229,12 +153,12 @@ export function SignIn() {
       <div className="col gap-10">
         <Tap className="signin-opt primary" onClick={() => go('delima')}>
           <span className="signin-ico"><IdentificationCard size={24} weight="duotone" /></span>
-          <span className="grow"><b>{t('Continue with DELIMa', 'Teruskan dengan DELIMa')}</b><span>{t('Your MOE student ID (m-xxxx@moe-dl.edu.my)', 'ID murid KPM kamu (m-xxxx@moe-dl.edu.my)')}</span></span>
+          <span className="grow"><b>{t('Continue with DELIMa', 'Teruskan dengan DELIMa')}</b><span>{t('Your MOE student ID', 'ID murid KPM kamu')} <span style={{ whiteSpace: 'nowrap' }}>(m-xxxx@moe-dl.edu.my)</span></span></span>
           {busy === 'delima' && <span className="spinner sm" />}
         </Tap>
         <Tap className="signin-opt" onClick={() => go('code')}>
           <span className="signin-ico"><Key size={24} weight="duotone" /></span>
-          <span className="grow"><b>{t('I have a class code', 'Saya ada kod kelas')}</b><span>{t('From your teacher, e.g. 2AMN-7K3', 'Daripada guru, cth. 2AMN-7K3')}</span></span>
+          <span className="grow"><b>{t('I have a class code', 'Saya ada kod kelas')}</b><span>{t('From your teacher, e.g.', 'Daripada guru, cth.')} <span style={{ whiteSpace: 'nowrap' }}>2AMN-7K3</span></span></span>
           {busy === 'code' && <span className="spinner sm" />}
         </Tap>
         <Tap className="signin-opt" onClick={() => go('qr')}>
@@ -266,11 +190,11 @@ export function LevelPick({ via }) {
     setTimeout(() => nav.push('ClassFound', { draft: { level, year, via, stream: level === 'secondary' && year >= 4 ? 'stem' : undefined } }), 260)
   }
   const groups = [
-    { level: 'primary', name: t('Primary school', 'Sekolah Rendah'), sub: 'KSSR', years: [1, 2, 3, 4, 5, 6], word: t('Year', 'Tahun'), art: <Kancil size={40} mood="joy" /> },
-    { level: 'secondary', name: t('Secondary school', 'Sekolah Menengah'), sub: 'KSSM · SPM', years: [1, 2, 3, 4, 5], word: t('Form', 'Tingkatan'), art: <Kancil variant="mark" size={34} /> },
+    { level: 'primary', name: t('Primary school', 'Sekolah Rendah'), sub: 'KSSR', years: [1, 2, 3, 4, 5, 6], word: t('Year', 'Tahun'), art: <TutorMark size={40} mood="joy" /> },
+    { level: 'secondary', name: t('Secondary school', 'Sekolah Menengah'), sub: 'KSSM · SPM', years: [1, 2, 3, 4, 5], word: t('Form', 'Tingkatan'), art: <TutorMark variant="mark" size={34} /> },
   ]
   return (
-    <OnbLayout step={2} title={t('What year are you in?', 'Kamu tahun berapa?')} sub={t('Tap your year. Faham changes to suit your age.', 'Tekan tahun kamu. Faham menyesuaikan dengan umur kamu.')}>
+    <OnbLayout step={2} title={t('What year are you in?', 'Kamu tahun berapa?')} sub={t('Tap your year. Tim. changes to suit your age.', 'Tekan tahun kamu. Tim. akan ikut umur kamu.')}>
       {groups.map((g, gi) => (
         <div key={g.level} className="yp-group">
           <motion.div className="yp-head" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + gi * 0.2 }}>
@@ -302,7 +226,7 @@ export function YearPick({ draft }) {
   const age = (y) => (draft.level === 'primary' ? y + 6 : y + 12)
   const mode = draft.level === 'primary' ? (year <= 3 ? 'tunas' : 'primary') : 'secondary'
   const MODES = {
-    tunas: { name: 'Tunas', desc: t('Big buttons, pictures, read-aloud, and Kancil by your side.', 'Butang besar, gambar, bacaan suara dan Kancil di sisi.'), color: '#BFEBD6' },
+    tunas: { name: 'Tunas', desc: t('Big buttons, pictures, read-aloud, and Tim by your side.', 'Butang besar, gambar, bacaan suara dan Tim di sisi.'), color: '#BFEBD6' },
     primary: { name: 'Jelajah', desc: t('Friendly and visual, with stickers to collect and fun challenges.', 'Mesra dan visual, dengan pelekat untuk dikumpul dan cabaran menyeronokkan.'), color: '#E3DAFF' },
     secondary: { name: 'Fokus', desc: t('Clean and calm. Exam-ready insights, no childish stuff.', 'Kemas dan tenang. Analisis sedia peperiksaan, tanpa unsur keanak-anakan.'), color: '#D2F46C' },
   }
@@ -324,9 +248,9 @@ export function YearPick({ draft }) {
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={mode} className="mode-preview" style={{ background: MODES[mode].color }} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
-          <div className="mode-preview-art">{mode === 'secondary' ? <Kancil variant="mark" size={44} /> : <Kancil size={56} mood={mode === 'tunas' ? 'joy' : 'happy'} />}</div>
+          <div className="mode-preview-art">{mode === 'secondary' ? <TutorMark variant="mark" size={44} /> : <TutorMark size={56} mood={mode === 'tunas' ? 'joy' : 'happy'} />}</div>
           <div>
-            <div className="eyebrow" style={{ color: 'var(--ink-2)' }}>{t('Your experience', 'Pengalaman kamu')} · Mod {MODES[mode].name}</div>
+            <div className="eyebrow" style={{ color: 'var(--ink-2)' }}>{t('Your experience', 'Pengalaman kamu')} · {t(`${MODES[mode].name} mode`, `Mod ${MODES[mode].name}`)}</div>
             <div className="small" style={{ marginTop: 4, fontWeight: 600 }}>{MODES[mode].desc}</div>
           </div>
         </motion.div>
@@ -343,7 +267,7 @@ export function YearPick({ draft }) {
 
 /* ---------------- Class found + name/avatar ---------------- */
 const CODES = { tunas: '2MLR-4Q1', primary: '4CMP-2R8', lower: '2AMN-7K3', spm: '5SN1-9T4' }
-const KID_AVATARS = ['🐢', '🦋', '🐯', '🦉', '🐘', '🐱', '🐼', '🦊']
+const KID_AVATARS = ['✦', '◒', '✿', '★', '◈', '☀', '☾', '♥']
 const TEEN_COLORS = ['#D2F46C', '#FFD38A', '#B9E3FF', '#D9CCFF', '#FFC6B8', '#BFEBD6']
 
 export function ClassFound({ draft }) {
@@ -358,8 +282,7 @@ export function ClassFound({ draft }) {
   const [av, setAv] = useState(draft.level === 'primary' ? persona.avatar : TEEN_COLORS[0])
   useEffect(() => {
     const tm = setTimeout(() => setFound(true), 900)
-    const tc = setTimeout(() => fx.confetti({ from: document.querySelector('.class-card:not(.shimmer)'), count: 36, power: 9 }), 1050)
-    return () => { clearTimeout(tm); clearTimeout(tc) }
+    return () => clearTimeout(tm)
   }, [])
   const className = draft.level === 'primary' ? `${draft.year} ${persona.className.split(' ')[1]}` : `${draft.year} ${persona.className.split(' ').slice(1).join(' ')}`
   const kid = draft.level === 'primary'
@@ -367,7 +290,7 @@ export function ClassFound({ draft }) {
     <OnbLayout
       step={3}
       title={t('Found your class!', 'Kelas kamu dijumpai!')}
-      sub={t('Your teacher will see your progress — never your private chats with Kancil.', 'Guru akan nampak kemajuan kamu — bukan perbualan peribadi dengan Kancil.')}
+      sub={t('Your teacher will see your progress — never your private chats with Tim.', 'Guru akan nampak kemajuan kamu — bukan perbualan peribadi dengan Tim.')}
       cta={<Btn kind="ink" block disabled={!found || !name.trim()} onClick={() => nav.push('WarmupIntro', { draft: { ...draft, name: name.trim(), className, avatar: kid ? av : null, avatarBg: kid ? persona.avatarBg : av, prefs: draft.level === 'primary' && draft.year <= 3 ? ['audio', 'picture'] : ['hint', 'steps'], dlp: state.lang === 'en' } })}>{t('That’s me', 'Itu saya')}</Btn>}
     >
       <div className="code-box">
@@ -388,7 +311,7 @@ export function ClassFound({ draft }) {
           <div className="class-card shimmer" style={{ height: 96 }} />
         )}
       </AnimatePresence>
-      <div className="eyebrow" style={{ margin: '22px 0 8px' }}>{t('What should Kancil call you?', 'Kancil patut panggil kamu apa?')}</div>
+      <div className="eyebrow" style={{ margin: '22px 0 8px' }}>{t('What should Tim call you?', 'Tim patut panggil kamu apa?')}</div>
       <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={18} />
       <div className="eyebrow" style={{ margin: '18px 0 10px' }}>{t('Pick your look', 'Pilih rupa kamu')}</div>
       <div className="avatar-pick">
@@ -423,7 +346,7 @@ export function Prefs({ draft }) {
     <OnbLayout
       step={5}
       title={t('When you’re stuck…', 'Bila kamu tersekat…')}
-      sub={t('Pick what helps you most. Kancil will learn the rest as you go.', 'Pilih yang paling membantu. Kancil akan belajar selebihnya.')}
+      sub={t('Pick what helps you most. Tim will learn the rest as you go.', 'Pilih yang paling membantu. Tim akan belajar selebihnya.')}
       cta={<Btn kind="ink" block onClick={() => nav.push('WarmupIntro', { draft: { ...draft, prefs, dlp } })}>{t('Continue', 'Teruskan')}</Btn>}
     >
       <div className="pref-grid">
@@ -454,6 +377,7 @@ export function WarmupIntro({ draft }) {
   const tunas = draft.level === 'primary' && draft.year <= 3
   const kid = draft.level === 'primary'
   const n = tunas ? 3 : 5
+  const short = useScreenH() < 700
   useEffect(() => {
     if (tunas) speak(t(`Hi ${draft.name}! Let's play ${n} quick questions!`, `Hai ${draft.name}! Jom main ${n} soalan pantas!`), lang)
   }, []) // eslint-disable-line
@@ -462,21 +386,21 @@ export function WarmupIntro({ draft }) {
       step={4}
       title={t(`Nice to meet you, ${draft.name}!`, `Selamat berkenalan, ${draft.name}!`)}
       cta={
-        <div className="col gap-8">
-          <Btn kind="ink" block onClick={() => nav.push('Warmup', { draft })}>{t('Let’s go', 'Jom mula')}</Btn>
-          <Btn kind="ghost" block onClick={() => nav.push('MapReveal', { draft, results: [] })}>{t('Skip for now', 'Langkau dahulu')}</Btn>
+        <div className="col gap-4">
+          <Btn kind="ink" block className="big" onClick={() => nav.push('Warmup', { draft })}>{t('Let’s go', 'Jom mula')}</Btn>
+          <button className="fb-skip" onClick={() => nav.push('MapReveal', { draft, results: [] })}>{t('Skip for now', 'Langkau dahulu')}</button>
         </div>
       }
     >
       <div className="warm-intro">
         <div className="warm-bubble">
-          <p>{t(`I’m Kancil 👋 Before we start, ${n} quick questions so I know where you are.`, `Saya Kancil 👋 Sebelum mula, ${n} soalan pantas supaya saya tahu tahap kamu.`)}</p>
-          <p className="faint">{t('No marks. No pressure. Wrong answers actually help me more.', 'Tiada markah. Tiada tekanan. Jawapan salah sebenarnya lebih membantu saya.')}</p>
+          <p>{t(`I’m Tim 👋 Before we start, ${n} quick questions so I know where you are.`, `Saya Tim 👋 Sebelum mula, ${n} soalan pantas supaya saya tahu tahap kamu.`)}</p>
+          {!short && <p className="faint">{t('No marks. No pressure. Wrong answers actually help me more.', 'Tiada markah. Tiada tekanan. Jawapan salah sebenarnya lebih membantu saya.')}</p>}
         </div>
         <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16, delay: 0.15 }}>
-          {kid ? <Kancil size={180} mood="happy" talking /> : <div className="mark-hero"><Kancil variant="mark" size={120} talking /></div>}
+          {kid ? <TutorMark size={short ? 60 : 80} mood="happy" gesture="wave" talking /> : <TutorMark variant="mark" className="mark-hero" size={short ? 60 : 80} gesture="wave" talking />}
         </motion.div>
-        <div className="warm-facts">
+        <div className="warm-facts" style={short ? { display: 'none' } : undefined}>
           <span><Sparkle size={14} weight="fill" /> {t('Adapts after every answer', 'Menyesuaikan selepas setiap jawapan')}</span>
           <span><Sparkle size={14} weight="fill" /> {t(`About ${tunas ? 1 : 2} minutes`, `Kira-kira ${tunas ? 1 : 2} minit`)}</span>
         </div>
@@ -511,7 +435,6 @@ export function Warmup({ draft }) {
     const correct = !!o.correct
     const next = [...results, { id: cur, skill: q.skill, correct, level: q.level }]
     setAdapt(correct ? 'up' : 'down')
-    if (correct) fx.confetti({ from: document.querySelectorAll('.warm-opt')[i], count: 34, power: 9 })
     setTimeout(() => {
       if (next.length >= total) {
         nav.replace('MapReveal', { draft, results: next }, 'fade')
@@ -591,23 +514,11 @@ export function MapReveal({ draft, results = [] }) {
   const packId = packFor(draft.level, draft.year)
   const pack = PACKS[packId]
   const seed = useMemo(() => pack.seed(), [pack])
-  const [phase, setPhase] = useState(0)
-  useEffect(() => {
-    const a = setTimeout(() => setPhase(1), 1900)
-    return () => clearTimeout(a)
-  }, [])
-  const nodes = pack.map.nodes
-  const W = 350
-  const H = pack.map.height
-  const sx = (x) => (x / 380) * W
-  const scaleY = 300 / H
   const strong = Object.entries(seed.skills).filter(([k, v]) => pack.skills[k] && v >= 70).sort((a, b) => b[1] - a[1]).slice(0, 2)
   const rootSkill = pack.skills[pack.map.root]
   const currentSkill = pack.skills[pack.map.current]
-  const wrongs = results.filter((r) => !r.correct)
 
   const finish = () => {
-    fx.celebrate()
     actions.completeOnboarding(draft)
     nav.setTab('home')
     nav.reset('StudentTabs', {}, 'fade')
@@ -615,56 +526,27 @@ export function MapReveal({ draft, results = [] }) {
   }
 
   return (
-    <Screen tone="light" bg="var(--jade-deep)">
-      <div className="reveal grain">
-        <motion.div className="reveal-head" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <span className="chip sm glass"><Sparkle size={12} weight="fill" /> {t('Built just now', 'Baru dibina')}</span>
-          <h1 className="h1" style={{ color: '#fff', marginTop: 12 }}>{t('Your Understanding Map', 'Peta Kefahaman kamu')}</h1>
-          <p className="reveal-sub">{t('Every dot is a skill. Lines show what each skill is built on.', 'Setiap titik ialah satu kemahiran. Garis menunjukkan asas setiap kemahiran.')}</p>
-        </motion.div>
-        <div className="reveal-map">
-          <svg viewBox={`0 0 ${W} 300`} width="100%">
-            {pack.map.edges.map(([a, b], i) => {
-              const A = nodes.find((n) => n.id === a)
-              const B = nodes.find((n) => n.id === b)
-              if (!A || !B) return null
-              return <motion.line key={i} x1={sx(A.x)} y1={A.y * scaleY} x2={sx(B.x)} y2={B.y * scaleY} stroke="rgba(255,255,255,.18)" strokeWidth="1.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.3 + i * 0.05, duration: 0.6 }} />
-            })}
-            {nodes.map((n, i) => {
-              const v = seed.skills[n.id] ?? 0
-              const isRoot = n.id === pack.map.root
-              const isCur = n.id === pack.map.current
-              const fill = v === 0 ? 'rgba(255,255,255,.12)' : isRoot ? 'var(--coral)' : v >= 70 ? 'var(--lime)' : v >= 50 ? '#9ED58B' : '#FFB938'
-              return (
-                <motion.g key={n.id} initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.4 + i * 0.08, type: 'spring', stiffness: 300, damping: 18 }} style={{ transformOrigin: `${sx(n.x)}px ${n.y * scaleY}px` }}>
-                  {(isRoot || isCur) && <circle cx={sx(n.x)} cy={n.y * scaleY} r="15" fill="none" stroke={isRoot ? 'var(--coral)' : 'var(--lime)'} strokeWidth="1.5" opacity=".6"><animate attributeName="r" values="11;18;11" dur="2s" repeatCount="indefinite" /><animate attributeName="opacity" values=".7;0;.7" dur="2s" repeatCount="indefinite" /></circle>}
-                  <circle cx={sx(n.x)} cy={n.y * scaleY} r={isCur || isRoot ? 9 : 7} fill={fill} />
-                </motion.g>
-              )
-            })}
-          </svg>
+    <Screen tone="light" className="map-notebook">
+      <main className="map-scroll">
+        <header className="map-cover">
+          <div className="map-imprint"><span>{yearLabel(draft.level, draft.year, lang)}</span><span>{t('Mathematics', 'Matematik')}</span></div>
+          <h1>{t('Your Understanding Map', 'Peta Kefahaman kamu')}</h1>
+          <p>{t('Follow the ink from an earlier skill to your class topic.', 'Ikuti jejak dakwat daripada kemahiran asas ke topik kelas kamu.')}</p>
+        </header>
+        <div className="map-page">
+          <CurriculumPlate pack={pack} />
+          <section className="map-report">
+            <h2>{t('Your starting point', 'Titik mula kamu')}</h2>
+            <dl>
+              {strong.length > 0 && <div><dt>{t('Strong skills', 'Kemahiran kukuh')}</dt><dd>{strong.map(([k]) => tr2(pack.skills[k].name, lang)).join(' · ')}</dd></div>}
+              <div><dt>{t('Practise first', 'Latih dahulu')}</dt><dd>{tr2(rootSkill.name, lang)}<small>{tr2(rootSkill.where, lang)}</small></dd></div>
+              <div><dt>{t('Then in class', 'Kemudian di kelas')}</dt><dd>{tr2(currentSkill.name, lang)}</dd></div>
+            </dl>
+            {results.length > 0 && <p>{t(`${results.length} warm-up questions completed`, `${results.length} soalan pemanasan selesai`)}</p>}
+          </section>
         </div>
-        <AnimatePresence>
-          {phase >= 1 && (
-            <motion.div className="reveal-cards" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 24 }}>
-              <div className="reveal-card">
-                <span className="rc-dot" style={{ background: 'var(--lime)' }} />
-                <div><b>{t('Strong', 'Kukuh')}</b><span>{strong.map(([k]) => tr2(pack.skills[k].name, lang)).join(' · ')}</span></div>
-              </div>
-              <div className="reveal-card">
-                <span className="rc-dot" style={{ background: 'var(--coral)' }} />
-                <div><b>{t('Hidden root gap', 'Jurang tersembunyi')}</b><span>{tr2(rootSkill.name, lang)} · {tr2(rootSkill.where, lang)}</span></div>
-              </div>
-              <div className="reveal-card">
-                <span className="rc-dot" style={{ background: '#fff' }} />
-                <div><b>{t('Kancil will start with', 'Kancil akan mula dengan')}</b><span>{t(`Fixing the root gap, then your class topic: ${tr2(currentSkill.name, lang)}`, `Membaiki jurang itu, kemudian topik kelas: ${tr2(currentSkill.name, lang)}`)}</span></div>
-              </div>
-              {wrongs.length > 0 && <div className="tiny" style={{ color: 'rgba(255,255,255,.55)', marginTop: 2 }}>{t(`Based on your ${results.length} warm-up answers + what students like you usually find tricky.`, `Berdasarkan ${results.length} jawapan kamu + apa yang biasanya sukar bagi murid seperti kamu.`)}</div>}
-              <Btn kind="lime" block onClick={finish} style={{ marginTop: 10 }}>{t('Enter Faham', 'Masuk Faham')}</Btn>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      </main>
+      <footer className="map-footer"><Btn kind="ink" block onClick={finish} iconRight={<ArrowRight size={18}/>}>{t('Start learning', 'Mula belajar')}</Btn></footer>
     </Screen>
   )
 }

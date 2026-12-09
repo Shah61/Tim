@@ -1,11 +1,12 @@
+import { useState } from 'react'
 import { motion } from 'motion/react'
-import { ArrowRight, ShieldCheck, ArrowsClockwise, Warning, ChatCircleText, CaretRight } from '@phosphor-icons/react'
+import { Target, Wrench, Compass, ArrowRight, ShieldCheck, ArrowsClockwise, Warning, ChatCircleText, CaretRight } from '@phosphor-icons/react'
 import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT, useLang, tr } from '../../lib/i18n.js'
 import { Tap, Rise, CountUp } from '../../components/ui.jsx'
 import { LineChart } from '../../components/charts.jsx'
-import { Stagger, Pop, Blobs, Twinkles, BOUNCY } from '../../components/fx.jsx'
+import { Stagger, Pop, BOUNCY } from '../../components/fx.jsx'
 import { cx } from '../../lib/util.js'
 
 export function Progress() {
@@ -14,29 +15,22 @@ export function Progress() {
   const lang = useLang()
   const { pack, progress, mode, state } = useStore()
   const tunas = mode === 'tunas'
-  const c = progress.calib
-  const totalC = Math.max(1, c.sureRight + c.sureWrong + c.unsureRight + c.unsureWrong)
-  const pct = (v) => Math.round((v / totalC) * 100)
-  const sureHit = Math.round((c.sureRight / Math.max(1, c.sureRight + c.sureWrong)) * 100)
   const misList = Object.entries(progress.mis).map(([k, st]) => ({ k, st, m: pack.mis[k] })).filter((x) => x.m)
   const order = { active: 0, checking: 1, fixed: 2 }
   misList.sort((a, b) => order[a.st] - order[b.st])
   const fixedCount = misList.filter((x) => x.st === 'fixed').length + progress.fixedToday.length
   const weeks = pack.trend.map((_, i) => (lang === 'ms' ? 'M' : 'W') + (i + 1))
-  const now = pack.trend[pack.trend.length - 1]
-  const growth = now - pack.trend[0]
+  const [selectedWeek, setSelectedWeek] = useState(null)
+  const week = Math.min(selectedWeek ?? weeks.length - 1, weeks.length - 1)
+  const score = pack.trend[week]
+  const growth = score - pack.trend[0]
+  const weekLabel = t(`Week ${week + 1}`, `Minggu ${week + 1}`)
 
   const STATUS = {
     fixed: { icon: <ShieldCheck size={20} weight="fill" />, label: t('Fixed for good', 'Dibaiki sepenuhnya') },
-    checking: { icon: <ArrowsClockwise size={19} weight="bold" />, label: t('Kancil will check again soon', 'Kancil akan semak semula') },
+    checking: { icon: <ArrowsClockwise size={19} weight="bold" />, label: t('Tim will check again soon', 'Tim akan semak semula') },
     active: { icon: <Warning size={19} weight="fill" />, label: t('Still working on it', 'Masih dibaiki') },
   }
-  const sure = [
-    { k: 'good', v: pct(c.sureRight), c: 'var(--good)', l: t('Knew it', 'Tahu') },
-    { k: 'lucky', v: pct(c.unsureRight), c: 'var(--kunyit)', l: t('Lucky guess', 'Teka betul') },
-    { k: 'hidden', v: pct(c.sureWrong), c: 'var(--coral)', l: t('Sure but wrong', 'Yakin tapi salah') },
-    { k: 'aware', v: pct(c.unsureWrong), c: 'var(--sky)', l: t('Knew it was hard', 'Tahu ia sukar') },
-  ]
 
   return (
     <Screen>
@@ -47,26 +41,27 @@ export function Progress() {
 
         {/* ---- the headline ---- */}
         <div className="pad">
-          <motion.div className="grow2-hero" initial={{ opacity: 0, y: 24, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 22 }}>
-            <Blobs colors={['#D2F46C', '#2F86E0', '#1D8A69']} />
-            <Twinkles n={6} seed={9} />
-            <div className="grow2-lbl">{t('How much you understand', 'Tahap kefahaman kamu')}</div>
-            <div className="grow2-big num">
-              <span><CountUp to={now} duration={1.4} />%</span>
-              <motion.span className="grow2-up" initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ ...BOUNCY, delay: 1 }}>▲ {growth}</motion.span>
+          <section className="growth-plate">
+            <div className="growth-reading">
+              <div><span>{t('Understanding', 'Kefahaman')}</span><strong>{score}<small>%</small></strong></div>
+              <div className="growth-delta">{growth > 0 ? '+' : ''}{growth} {t('pts since week 1', 'mata sejak minggu 1')}</div>
             </div>
-            <div className="grow2-lbl" style={{ marginTop: 6 }}>{t(`Up ${growth} points in 8 weeks. Keep going!`, `Naik ${growth} mata dalam 8 minggu. Teruskan!`)}</div>
-            <div style={{ marginTop: 8 }}>
-              <LineChart data={pack.trend} labels={weeks} height={130} format={(v) => v + '%'} color="var(--lime)" dark />
+            <div className="growth-chart">
+              <LineChart data={pack.trend} labels={weeks} height={126} format={v => v + '%'} selectedIndex={week} />
             </div>
-          </motion.div>
+            <div className="growth-timeline">
+              <label htmlFor="growth-week">{t('Learning history', 'Sejarah pembelajaran')}</label><output htmlFor="growth-week">{weekLabel}</output>
+              <input id="growth-week" type="range" min={0} max={weeks.length - 1} value={week}
+                aria-valuetext={`${weekLabel}, ${score}%`} onChange={e => setSelectedWeek(Number(e.target.value))} />
+            </div>
+          </section>
         </div>
 
         {/* ---- three numbers ---- */}
         <Stagger className="pad grow2-stats" delay={0.2} gap={0.08}>
-          <Pop className="g2-stat"><span className="e">🎯</span><b className="num"><CountUp to={progress.sessionsCompleted} delay={0.3} /></b><span>{t('sessions done', 'sesi selesai')}</span></Pop>
-          <Pop className="g2-stat"><span className="e">🛠️</span><b className="num"><CountUp to={fixedCount} delay={0.4} /></b><span>{t('mistakes fixed', 'silap dibaiki')}</span></Pop>
-          <Pop className="g2-stat"><span className="e">💪</span><b className="num"><CountUp to={progress.independence} delay={0.5} />%</b><span>{t('done on your own', 'buat sendiri')}</span></Pop>
+          <Pop className="g2-stat"><Target size={20} /><b className="num"><CountUp to={progress.sessionsCompleted} delay={0.3} /></b><span>{t('sessions done', 'sesi selesai')}</span></Pop>
+          <Pop className="g2-stat"><Wrench size={20} /><b className="num"><CountUp to={fixedCount} delay={0.4} /></b><span>{t('mistakes fixed', 'silap dibaiki')}</span></Pop>
+          <Pop className="g2-stat"><Compass size={20} /><b className="num"><CountUp to={progress.independence} delay={0.5} />%</b><span>{t('done on your own', 'buat sendiri')}</span></Pop>
         </Stagger>
 
         {/* ---- then vs now ---- */}
@@ -78,13 +73,13 @@ export function Progress() {
               <div className="tnv-body">
                 <div className="tnv-then">
                   <span className="tnv-lbl">{t('Then', 'Dulu')}</span>
-                  <span className="tnv-stat num strike">{x.thenMath}</span>
+                  <span className={cx('tnv-stat num strike', String(x.thenMath).length > 6 && 'long')}>{x.thenMath}</span>
                   <span className="tnv-txt">{tr(x.then, undefined, lang)}</span>
                 </div>
                 <motion.span className="tnv-arrow" initial={{ x: -10, opacity: 0 }} whileInView={{ x: 0, opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.3, ...BOUNCY }}><ArrowRight size={16} weight="bold" /></motion.span>
                 <div className="tnv-now">
                   <span className="tnv-lbl">{t('Now', 'Kini')}</span>
-                  <span className="tnv-stat num">{typeof x.nowStat === 'object' ? t(x.nowStat.en, x.nowStat.ms) : x.nowStat}</span>
+                  {(() => { const v = typeof x.nowStat === 'object' ? t(x.nowStat.en, x.nowStat.ms) : x.nowStat; return <span className={cx('tnv-stat num', String(v).length > 6 && 'long')}>{v}</span> })()}
                   <span className="tnv-txt">{tr(x.now, undefined, lang)}</span>
                 </div>
               </div>
@@ -110,29 +105,6 @@ export function Progress() {
                     </div>
                   </motion.div>
                 ))}
-              </Rise>
-            </div>
-          </>
-        )}
-
-        {/* ---- confidence, in plain words ---- */}
-        {!tunas && (
-          <>
-            <div className="pad sec-title">{t('Do you know what you know?', 'Kamu tahu apa yang kamu tahu?')}</div>
-            <div className="pad">
-              <Rise className="sure-card">
-                <div className="sure-big">{t('When you tap “Sure”, you’re right ', 'Bila kamu tekan “Pasti”, kamu betul ')}<em>{sureHit}%</em>{t(' of the time.', ' daripada masa.')}</div>
-                <div className="sure-bar">
-                  {sure.filter((x) => x.v > 0).map((x, i) => (
-                    <motion.i key={x.k} style={{ background: x.c }} initial={{ flexGrow: 0.001 }} whileInView={{ flexGrow: x.v }} viewport={{ once: true }} transition={{ duration: 0.9, delay: 0.1 + i * 0.1, ease: [0.22, 1, 0.36, 1] }} />
-                  ))}
-                </div>
-                <div className="sure-key">
-                  {sure.map((x) => <span key={x.k}><i style={{ background: x.c }} />{x.l} {x.v}%</span>)}
-                </div>
-                <div className="sure-tip">
-                  {t('“Sure but wrong” is the most important one to fix. Yours went down this month. 👏', '“Yakin tapi salah” paling penting dibaiki. Milik kamu turun bulan ini. 👏')}
-                </div>
               </Rise>
             </div>
           </>
