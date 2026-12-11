@@ -1,18 +1,22 @@
-/* SPM-paper style chemistry diagrams, drawn as SVG so they stay sharp and bilingual.
-   A question opts in with `figure: { kind, ... }`; labels may be plain strings or L(en, ms). */
+import { useId } from 'react'
+import { motion } from 'motion/react'
+import { GeometryDiagram } from './GeometryDiagram.jsx'
+/* SPM-paper style chemistry & maths diagrams, drawn as SVG so they stay sharp and bilingual.
+   A question opts in with `figure: { kind, ... }`; labels may be plain strings or L(en, ms).
+   Pass `animate` (used inside Walkthrough.jsx) to progressively draw curves, scale arrows and trig sides. */
 
 const INK = '#13221C'
 const SOFT = '#47564F'
 const GLASS = '#F3F8FA'
 const CAPTION = { en: 'Diagram 1', ms: 'Rajah 1' }
 
-export function ChemFigure({ fig, tc }) {
+export function ChemFigure({ fig, tc, animate = false }) {
   const Fig = FIGS[fig.kind]
   if (!Fig) return null
   return (
-    <figure className={'chemfig chemfig-' + fig.kind}>
-      <Fig fig={fig} tc={tc} />
-      <figcaption>{tc(fig.caption || CAPTION)}</figcaption>
+    <figure className={'chemfig chemfig-' + fig.kind + (animate ? ' is-anim' : '')}>
+      <Fig fig={fig} tc={tc} animate={animate} />
+      {!animate && <figcaption>{tc(fig.caption || CAPTION)}</figcaption>}
     </figure>
   )
 }
@@ -359,7 +363,8 @@ function Struct({ fig, tc }) {
   const H = cy + (hasBot ? 52 : 24) + (hasLbl ? 22 : 0)
   const widths = mols.map((m) => {
     const leftPad = m.polymer ? 38 : m.chain[0]?.l ? 46 : 20
-    const rightPad = m.polymer ? 44 : m.chain[m.chain.length - 1]?.r ? 50 : 20
+    const rEnd = m.chain[m.chain.length - 1]?.r
+    const rightPad = m.polymer ? 44 : rEnd ? Math.max(50, 36 + String(rEnd).length * 9) : 20
     return leftPad + (m.chain.length - 1) * DX + rightPad
   })
   const GAP = 26
@@ -829,7 +834,7 @@ function RateGraph({ fig, tc }) {
       <path d={`M${x0 - 4.5} ${y0 - 1} L${x0} ${y0 - 10} L${x0 + 4.5} ${y0 - 1} Z`} fill={INK} />
       <line x1={x0} y1={y1} x2={x1 + 10} y2={y1} stroke={INK} strokeWidth="1.7" />
       <path d={`M${x1 + 3} ${y1 - 4.5} L${x1 + 12} ${y1} L${x1 + 3} ${y1 + 4.5} Z`} fill={INK} />
-      {!ymin && <text x={x0 - 6} y={y1 + 14} textAnchor="end" fontSize="10.5" fontWeight="700" fill={SOFT} fontFamily="var(--font-ui)">0</text>}
+      {(!ymin || fig.reading) && <text x={x0 - 6} y={y1 + 14} textAnchor="end" fontSize="10.5" fontWeight="700" fill={SOFT} fontFamily="var(--font-ui)">0</text>}
       {(fig.x.ticks || []).map((t) => (
         <g key={'x' + t}>
           <line x1={sx(t)} x2={sx(t)} y1={y1} y2={y1 + 4} stroke={INK} strokeWidth="1" />
@@ -863,12 +868,19 @@ function RateGraph({ fig, tc }) {
         const [lx, ly] = c.at ? pt(c.at) : [P[P.length - 1][0] - 4, P[P.length - 1][1] - 8]
         return (
           <g key={'c' + i}>
-            <path d={d} fill="none" stroke={c.color || CURVE_INK[i % 4]} strokeWidth="2.2" strokeDasharray={c.dash ? '6 4' : undefined} strokeLinecap="round" />
+            <path d={d} className={fig.trace ? 'wt-curve' : undefined} pathLength={fig.trace ? 1 : undefined} fill="none" stroke={c.color || CURVE_INK[i % 4]} strokeWidth="2.2" strokeDasharray={c.dash ? '6 4' : undefined} strokeLinecap="round" />
             {c.label && <Lines x={lx} y={ly} lines={c.label} tc={tc} anchor={c.at ? 'middle' : 'end'} size={11} weight={800} fill={c.color || CURVE_INK[i % 4]} />}
           </g>
         )
       })}
 
+      {fig.trace && fig.reading && (
+        <g stroke="#087252" strokeWidth="2.5" fill="none">
+          <path className="wt-up" pathLength="1" d={`M${sx(fig.reading[0])} ${y1} V${sy(fig.reading[1])}`} />
+          <path className="wt-across" pathLength="1" d={`M${sx(fig.reading[0])} ${sy(fig.reading[1])} H${x0}`} />
+          <circle className="wt-point" cx={sx(fig.reading[0])} cy={sy(fig.reading[1])} r="7" fill="var(--lime)" />
+        </g>
+      )}
       {tan && (
         <g>
           {tan.tri && (
@@ -1621,4 +1633,891 @@ function Furnace({ fig, tc }) {
   )
 }
 
-const FIGS = { ptable: PTable, heat: Heat, titration: Titration, brownring: BrownRing, tubes: Tubes, beakers: Beakers, table: Table, shells: Shells, metal: Metal, struct: Struct, flowmap: FlowMap, dehydrate: Dehydrate, energylevel: EnergyLevel, calorimeter: Calorimeter, combust: Combust, empirical: Empirical, rategraph: RateGraph, rateapp: RateApp, energyprofile: EnergyProfile, particles: Particles, states: States, atommodel: AtomModel, meltapp: MeltApp, nuclide: Nuclide, voltcell: VoltCell, electrolysis: Electrolysis, utube: UTube, rustdrop: RustDrop, furnace: Furnace }
+/* ---------- 30. Hazard symbols (red diamond pictograms on chemical labels) ----------
+   items: [{ sym: 'flame' | 'skull' | 'corrosive' | 'exclaim' | 'explode' | 'oxidiser' | 'gas' | 'env' | 'health', label }] */
+function HazardIcon({ sym, cx, cy }) {
+  const flame = (x, y, s = 1) => `M${x} ${y - 20 * s} C${x + 16 * s} ${y - 4 * s} ${x + 14 * s} ${y + 14 * s} ${x} ${y + 16 * s} C${x - 14 * s} ${y + 14 * s} ${x - 14 * s} ${y} ${x - 4 * s} ${y - 6 * s} C${x - 4 * s} ${y + 2 * s} ${x} ${y + 4 * s} ${x + 2 * s} ${y + 2 * s} C${x + 4 * s} ${y - 6 * s} ${x} ${y - 12 * s} ${x} ${y - 20 * s} Z`
+  if (sym === 'flame') return (
+    <g fill={INK}><path d={flame(cx, cy - 2)} /><rect x={cx - 16} y={cy + 18} width="32" height="4" /></g>
+  )
+  if (sym === 'oxidiser') return (
+    <g><path d={flame(cx, cy - 8, 0.8)} fill={INK} /><circle cx={cx} cy={cy + 10} r="9" fill="none" stroke={INK} strokeWidth="4" /><rect x={cx - 16} y={cy + 22} width="32" height="3" fill={INK} /></g>
+  )
+  if (sym === 'skull') return (
+    <g>
+      <path d={`M${cx - 18} ${cy + 6} L${cx + 18} ${cy + 20} M${cx + 18} ${cy + 6} L${cx - 18} ${cy + 20}`} stroke={INK} strokeWidth="4" strokeLinecap="round" />
+      <circle cx={cx} cy={cy - 8} r="12" fill={INK} />
+      <rect x={cx - 7} y={cy - 2} width="14" height="9" rx="2" fill={INK} />
+      <circle cx={cx - 5} cy={cy - 9} r="3.2" fill="#fff" /><circle cx={cx + 5} cy={cy - 9} r="3.2" fill="#fff" />
+    </g>
+  )
+  if (sym === 'corrosive') return (
+    <g fill={INK}>
+      <rect x={cx - 20} y={cy - 24} width="8" height="18" rx="2" transform={`rotate(-35 ${cx - 16} ${cy - 15})`} />
+      <rect x={cx + 6} y={cy - 24} width="8" height="18" rx="2" transform={`rotate(-35 ${cx + 10} ${cy - 15})`} />
+      {[[-11, -4], [-11, 3], [15, -4], [15, 3]].map(([dx, dy], i) => <circle key={i} cx={cx + dx} cy={cy + dy} r="1.9" />)}
+      <path d={`M${cx - 22} ${cy + 18} V${cy + 9} L${cx - 18} ${cy + 12} L${cx - 14} ${cy + 8} L${cx - 10} ${cy + 12} L${cx - 6} ${cy + 9} V${cy + 18} Z`} />
+      <path d={`M${cx + 4} ${cy + 18} V${cy + 11} Q${cx + 6} ${cy + 7} ${cx + 10} ${cy + 10} L${cx + 14} ${cy + 8} L${cx + 18} ${cy + 11} Q${cx + 24} ${cy + 12} ${cx + 22} ${cy + 18} Z`} />
+      <rect x={cx - 24} y={cy + 19} width="48" height="3" />
+    </g>
+  )
+  if (sym === 'exclaim') return (
+    <text x={cx} y={cy + 15} textAnchor="middle" fontSize="44" fontWeight="900" fill={INK} fontFamily="var(--font-ui)">!</text>
+  )
+  if (sym === 'explode') {
+    const pts = Array.from({ length: 20 }, (_, i) => {
+      const a = (i / 20) * Math.PI * 2, r = i % 2 ? 7 : 16
+      return `${cx + Math.cos(a) * r},${cy + 4 + Math.sin(a) * r}`
+    }).join(' ')
+    return (
+      <g fill={INK}>
+        <polygon points={pts} />
+        {[[-20, -14], [18, -16], [-22, 16], [20, 14], [0, -22]].map(([dx, dy], i) => <rect key={i} x={cx + dx - 2.5} y={cy + dy - 2.5} width="5" height="5" transform={`rotate(${i * 30} ${cx + dx} ${cy + dy})`} />)}
+      </g>
+    )
+  }
+  if (sym === 'gas') return (
+    <g fill={INK}>
+      <rect x={cx - 20} y={cy - 6} width="34" height="14" rx="7" />
+      <rect x={cx + 13} y={cy - 3} width="6" height="8" />
+      <rect x={cx + 19} y={cy - 5} width="3" height="12" />
+    </g>
+  )
+  if (sym === 'env') return (
+    <g fill={INK}>
+      <path d={`M${cx - 12} ${cy - 24} L${cx - 22} ${cy - 2} H${cx - 2} Z`} />
+      <rect x={cx - 14} y={cy - 2} width="4" height="10" />
+      <ellipse cx={cx + 6} cy={cy + 12} rx="12" ry="6" />
+      <path d={`M${cx + 16} ${cy + 12} L${cx + 24} ${cy + 6} V${cy + 18} Z`} />
+      <circle cx={cx + 1} cy={cy + 10} r="1.8" fill="#fff" />
+      <rect x={cx - 24} y={cy + 20} width="48" height="2.5" />
+    </g>
+  )
+  if (sym === 'health') return (
+    <g fill={INK}>
+      <circle cx={cx} cy={cy - 15} r="7" />
+      <path d={`M${cx - 16} ${cy + 22} V${cy + 2} Q${cx - 16} ${cy - 6} ${cx - 6} ${cy - 6} H${cx + 6} Q${cx + 16} ${cy - 6} ${cx + 16} ${cy + 2} V${cy + 22} Z`} />
+      <polygon fill="#fff" points={Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 3 : 8; return `${cx + Math.cos(a) * r},${cy + 8 + Math.sin(a) * r}` }).join(' ')} />
+    </g>
+  )
+  return null
+}
+function Hazard({ fig, tc }) {
+  const step = 112
+  const W = fig.items.length * step
+  return (
+    <Svg w={W} h={152}>
+      {fig.items.map((it, i) => {
+        const cx = i * step + step / 2, cy = 56
+        return (
+          <g key={i}>
+            <path d={`M${cx} ${cy - 46} L${cx + 46} ${cy} L${cx} ${cy + 46} L${cx - 46} ${cy} Z`} fill="#fff" stroke="#D92B2B" strokeWidth="5" strokeLinejoin="round" />
+            <HazardIcon sym={it.sym} cx={cx} cy={cy} />
+            <Lines x={cx} y={126} lines={it.label} tc={tc} anchor="middle" weight={750} fill={INK} />
+          </g>
+        )
+      })}
+    </Svg>
+  )
+}
+
+/* ---------- 31. Dissolving salt in water at different temperatures (beaker, rod, thermometer) ----------
+   items: [{ temp: '10.0 °C', left: 0–4 (undissolved lumps), label }] */
+function Dissolve({ fig, tc }) {
+  const step = 128
+  const W = fig.items.length * step
+  return (
+    <Svg w={W} h={216}>
+      {fig.items.map((it, i) => {
+        const x = i * step + 22
+        const lumps = [[24, 158], [44, 160], [62, 157], [34, 152], [54, 151]].slice(0, Math.min(it.left || 0, 5))
+        return (
+          <g key={i}>
+            <line x1={x + 66} y1="22" x2={x + 66} y2="150" stroke={INK} strokeWidth="3" />
+            <circle cx={x + 66} cy="152" r="4" fill="#D94141" stroke={INK} strokeWidth="1" />
+            <line x1={x + 22} y1="30" x2={x + 36} y2="158" stroke="#9FB4BD" strokeWidth="4" strokeLinecap="round" />
+            <path d={`M${x} 56 V158 Q${x} 168 ${x + 10} 168 H${x + 78} Q${x + 88} 168 ${x + 88} 158 V56`} fill="none" stroke={INK} strokeWidth="1.6" />
+            <path d={`M${x + 1} 90 V158 Q${x + 1} 167 ${x + 10} 167 H${x + 78} Q${x + 87} 167 ${x + 87} 158 V90 Z`} fill={it.liquid || '#DCEBF5'} opacity="0.85" />
+            {lumps.map(([dx, y], k) => <rect key={k} x={x + dx - 6} y={y - 6} width="12" height="9" rx="2" fill="#FFFFFF" stroke={SOFT} strokeWidth="1" />)}
+            <rect x={x + 44} y="4" width="44" height="18" rx="4" fill={INK} />
+            <text x={x + 66} y="17" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#D2F46C" fontFamily="var(--font-ui)">{it.temp}</text>
+            <Lines x={x + 44} y={188} lines={it.label} tc={tc} anchor="middle" weight={750} fill={INK} />
+          </g>
+        )
+      })}
+    </Svg>
+  )
+}
+
+/* ---------- 32. Atoms in a pure metal and in an alloy ----------
+   items: [{ type: 'pure' | 'alloy', foreign: 'big' | 'small', force: bool, slid: bool, label }] */
+function Alloy({ fig, tc }) {
+  const BW = 156, BH = 116, GAP = 28
+  const W = fig.items.length * BW + (fig.items.length - 1) * GAP + 8
+  const FOREIGN = [[1, 1], [4, 1], [2, 3], [5, 3]]
+  return (
+    <Svg w={W} h={BH + 44}>
+      {fig.items.map((it, b) => {
+        const ox = 4 + b * (BW + GAP)
+        const atoms = []
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+          const isF = it.type === 'alloy' && FOREIGN.some(([fc, fr]) => fc === c && fr === r)
+          const shift = it.slid && r === 0 ? 11 : 0
+          atoms.push({ x: ox + 28 + c * 21 + shift, y: 34 + r * 21, f: isF })
+        }
+        return (
+          <g key={b}>
+            <rect x={ox} y="4" width={BW} height={BH} rx="6" fill="#FBFCFA" stroke={INK} strokeWidth="1.5" />
+            {atoms.map((a, k) => (
+              <circle key={k} cx={a.x} cy={a.y} r={a.f ? (it.foreign === 'small' ? 5.5 : 13) : 10} fill={a.f ? '#5E6B78' : '#E8C57A'} stroke={INK} strokeWidth="1" />
+            ))}
+            {it.force && (
+              <g>
+                <line x1={ox + 6} y1="34" x2={ox + 15} y2="34" stroke="#D92B2B" strokeWidth="2.4" />
+                <path d={`M${ox + 13} 30 L${ox + 18} 34 L${ox + 13} 38 Z`} fill="#D92B2B" />
+              </g>
+            )}
+            <Lines x={ox + BW / 2} y={BH + 22} lines={it.label} tc={tc} anchor="middle" weight={750} fill={INK} />
+          </g>
+        )
+      })}
+    </Svg>
+  )
+}
+
+/* ---------- 33. Hardness test: weight dropped on a steel ball taped to a block ----------
+   block: label for the block, e.g. L('Bronze block', 'Blok gangsa') */
+function Dent({ fig, tc }) {
+  return (
+    <Svg w={330} h={214}>
+      <rect x="30" y="196" width="120" height="8" fill="#C3C9C4" stroke={INK} strokeWidth="1.3" />
+      <rect x="44" y="18" width="7" height="178" fill="#AEB6BB" stroke={INK} strokeWidth="1.2" />
+      <rect x="44" y="24" width="70" height="6" fill="#AEB6BB" stroke={INK} strokeWidth="1.2" />
+      <line x1="104" y1="30" x2="104" y2="62" stroke={INK} strokeWidth="1.2" />
+      <rect x="88" y="62" width="32" height="26" rx="3" fill="#5E6B78" stroke={INK} strokeWidth="1.3" />
+      <text x="104" y="79" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff" fontFamily="var(--font-ui)">1 kg</text>
+      <rect x="128" y="40" width="10" height="150" fill="#F4E3B5" stroke={INK} strokeWidth="1" />
+      {Array.from({ length: 15 }, (_, i) => <line key={i} x1="128" x2={i % 5 ? 132 : 135} y1={46 + i * 10} y2={46 + i * 10} stroke={INK} strokeWidth="0.8" />)}
+      <rect x="72" y="176" width="64" height="20" fill="#D9A25A" stroke={INK} strokeWidth="1.3" />
+      <circle cx="104" cy="170" r="6" fill="#B8C2C8" stroke={INK} strokeWidth="1.1" />
+      <rect x="94" y="166" width="20" height="4" fill="#F2EBC8" opacity="0.85" />
+      <Leader x1={122} y1={74} x2={170} y2={74} />
+      <Lines x={174} y={78} lines={{ en: 'Weight', ms: 'Pemberat' }} tc={tc} />
+      <Leader x1={140} y1={110} x2={170} y2={110} />
+      <Lines x={174} y={114} lines={{ en: 'Metre rule', ms: 'Pembaris meter' }} tc={tc} />
+      <Leader x1={110} y1={166} x2={170} y2={150} />
+      <Lines x={174} y={154} lines={{ en: 'Steel ball bearing', ms: 'Bebola keluli' }} tc={tc} />
+      <Leader x1={136} y1={188} x2={170} y2={188} />
+      <Lines x={174} y={192} lines={fig.block || { en: 'Block', ms: 'Blok' }} tc={tc} />
+    </Svg>
+  )
+}
+
+/* ---------- 34. Composite materials ----------
+   type: 'optical' (cut-away fibre), tags: [core, cladding, jacket] replace the names (e.g. ['P', 'Q', 'R'])
+   type: 'concrete' (steel bars in concrete) */
+function Composite({ fig, tc }) {
+  if (fig.type === 'concrete') return (
+    <Svg w={320} h={150}>
+      <path d="M40 40 L80 14 H290 L250 40 Z" fill="#D5D8D3" stroke={INK} strokeWidth="1.4" />
+      <path d="M250 40 L290 14 V100 L250 126 Z" fill="#BFC3BD" stroke={INK} strokeWidth="1.4" />
+      <rect x="40" y="40" width="210" height="86" fill="#CDD1CB" stroke={INK} strokeWidth="1.4" />
+      {[[62, 66], [62, 102], [228, 66], [228, 102]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="6" fill="#6F4B2E" stroke={INK} strokeWidth="1" />)}
+      {Array.from({ length: 14 }, (_, i) => <circle key={'g' + i} cx={70 + (i * 37) % 160} cy={52 + (i * 23) % 66} r="1.8" fill="#8D938A" />)}
+      <Leader x1={68} y1={66} x2={100} y2={140} />
+      <Lines x={104} y={144} lines={fig.tags ? fig.tags[0] : { en: 'Steel bars', ms: 'Tetulang keluli' }} tc={tc} />
+      <Leader x1={240} y1={120} x2={270} y2={140} />
+      <Lines x={274} y={144} lines={fig.tags ? fig.tags[1] : { en: 'Concrete', ms: 'Konkrit' }} tc={tc} />
+    </Svg>
+  )
+  const t = fig.tags || [{ en: 'Core', ms: 'Teras' }, { en: 'Cladding', ms: 'Lapisan salutan' }, { en: 'Protective jacket', ms: 'Jaket pelindung' }]
+  return (
+    <Svg w={340} h={150}>
+      <rect x="30" y="40" width="130" height="60" rx="8" fill="#2E3A44" stroke={INK} strokeWidth="1.4" />
+      <rect x="120" y="52" width="110" height="36" rx="6" fill="#9CC7E0" stroke={INK} strokeWidth="1.4" />
+      <rect x="190" y="62" width="110" height="16" rx="4" fill="#EAF6FF" stroke={INK} strokeWidth="1.4" />
+      <path d="M200 70 L230 64 L260 76 L290 66" fill="none" stroke="#F2B200" strokeWidth="1.6" />
+      <Leader x1={280} y1={70} x2={300} y2={118} />
+      <Lines x={300} y={132} lines={t[0]} tc={tc} anchor="middle" weight={750} fill={INK} />
+      <Leader x1={205} y1={86} x2={200} y2={118} />
+      <Lines x={200} y={132} lines={t[1]} tc={tc} anchor="middle" weight={750} fill={INK} />
+      <Leader x1={80} y1={98} x2={80} y2={118} />
+      <Lines x={80} y={132} lines={t[2]} tc={tc} anchor="middle" weight={750} fill={INK} />
+      <Lines x={230} y={30} lines={{ en: 'Light', ms: 'Cahaya' }} tc={tc} size={10} />
+    </Svg>
+  )
+}
+
+/* ---------- 35. Polymer chains, latex particles and graphene ----------
+   items: [{ type: 'linear' | 'thermoset' | 'elastomer' | 'vulcan' | 'monomer' | 'latex' | 'coag' | 'graphene', label }] */
+const wave = (x0, x1, y, amp = 5, seg = 12, ph = 0) => {
+  let d = `M${x0} ${y}`
+  for (let x = x0, k = 0; x < x1; x += seg, k++) d += ` Q${x + seg / 2} ${y + ((k + ph) % 2 ? amp : -amp)} ${Math.min(x + seg, x1)} ${y}`
+  return d
+}
+function Chains({ fig, tc }) {
+  const BW = 146, BH = 112, GAP = 24
+  const W = fig.items.length * BW + (fig.items.length - 1) * GAP + 8
+  return (
+    <Svg w={W} h={BH + 44}>
+      {fig.items.map((it, b) => {
+        const ox = 4 + b * (BW + GAP)
+        const ys = [24, 48, 72, 96]
+        const links = it.type === 'thermoset' ? [[30, 0], [70, 0], [110, 0], [50, 1], [90, 1], [124, 1], [36, 2], [80, 2], [116, 2]]
+          : it.type === 'elastomer' ? [[60, 0], [96, 2]]
+          : it.type === 'vulcan' ? [[44, 0], [104, 1], [66, 2]] : []
+        return (
+          <g key={b}>
+            <rect x={ox} y="4" width={BW} height={BH} rx="6" fill="#FBFCFA" stroke={INK} strokeWidth="1.5" />
+            {['linear', 'thermoset', 'elastomer', 'vulcan'].includes(it.type) && (
+              <g>
+                {ys.map((y, k) => <path key={k} d={wave(ox + 12, ox + BW - 12, y, it.type === 'elastomer' || it.type === 'vulcan' ? 7 : 4, 12, k)} fill="none" stroke="#2364AA" strokeWidth="2" />)}
+                {links.map(([dx, r], k) => (
+                  <g key={'x' + k}>
+                    <line x1={ox + dx} y1={ys[r] + 3} x2={ox + dx} y2={ys[r + 1] - 3} stroke={it.type === 'vulcan' ? '#C98A00' : '#D92B2B'} strokeWidth="2.2" />
+                    {it.type === 'vulcan' && <text x={ox + dx + 4} y={(ys[r] + ys[r + 1]) / 2 + 4} fontSize="10" fontWeight="800" fill="#8A5F00" fontFamily="var(--font-ui)">S</text>}
+                  </g>
+                ))}
+              </g>
+            )}
+            {it.type === 'monomer' && [[24, 26], [70, 22], [112, 34], [40, 62], [92, 58], [28, 94], [70, 92], [116, 88]].map(([x, y], k) => (
+              <g key={k}>
+                <line x1={ox + x} y1={y} x2={ox + x + 14} y2={y} stroke={INK} strokeWidth="1.4" />
+                <line x1={ox + x} y1={y + 3} x2={ox + x + 14} y2={y + 3} stroke={INK} strokeWidth="1.4" />
+                <circle cx={ox + x} cy={y + 1.5} r="5" fill="#7BC47F" stroke={INK} strokeWidth="1" />
+                <circle cx={ox + x + 14} cy={y + 1.5} r="5" fill="#7BC47F" stroke={INK} strokeWidth="1" />
+              </g>
+            ))}
+            {(it.type === 'latex' || it.type === 'coag') && (
+              <g>
+                <rect x={ox + 1} y="5" width={BW - 2} height={BH - 2} rx="5" fill="#F4F1E6" />
+                {(it.type === 'latex' ? [[36, 34], [104, 30], [70, 66], [32, 92], [112, 90]] : [[60, 50], [82, 56], [68, 72], [90, 76], [52, 72]]).map(([x, y], k) => (
+                  <g key={k}>
+                    <circle cx={ox + x} cy={y} r="13" fill="#FFFFFF" stroke={INK} strokeWidth="1.2" />
+                    {it.type === 'latex' && [0, 1, 2, 3, 4, 5].map((m) => {
+                      const a = (m / 6) * Math.PI * 2
+                      return <text key={m} x={ox + x + Math.cos(a) * 18} y={y + Math.sin(a) * 18 + 3.5} textAnchor="middle" fontSize="10" fontWeight="900" fill="#D92B2B" fontFamily="var(--font-ui)">−</text>
+                    })}
+                  </g>
+                ))}
+                {it.type === 'coag' && [[22, 22], [124, 24], [20, 100], [126, 100], [112, 52]].map(([x, y], k) => (
+                  <text key={'h' + k} x={ox + x} y={y} textAnchor="middle" fontSize="10" fontWeight="800" fill="#2364AA" fontFamily="var(--font-ui)">H⁺</text>
+                ))}
+              </g>
+            )}
+            {it.type === 'graphene' && (() => {
+              const hexes = []
+              const R = 11, hw = R * Math.sqrt(3)
+              for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+                const cx = ox + 22 + c * hw + (r % 2 ? hw / 2 : 0), cy = 22 + r * R * 1.5
+                if (cx + hw / 2 < ox + BW - 6) hexes.push(Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 6 + (k * Math.PI) / 3; return `${cx + Math.cos(a) * R},${cy + Math.sin(a) * R}` }).join(' '))
+              }
+              return hexes.map((p, k) => <polygon key={k} points={p} fill="none" stroke={INK} strokeWidth="1.3" />)
+            })()}
+            <Lines x={ox + BW / 2} y={BH + 22} lines={it.label} tc={tc} anchor="middle" weight={750} fill={INK} />
+          </g>
+        )
+      })}
+    </Svg>
+  )
+}
+
+/* ---------- 36. Soap / detergent anion and its cleansing action ----------
+   view: 'ion' (anion with two parts; tags: [tail, head] replace the names) | 'grease' (tails in grease on cloth) | 'emulsion' (grease droplets with heads outwards) */
+function Soap({ fig, tc }) {
+  const head = (x, y, k) => (
+    <g key={k}>
+      <circle cx={x} cy={y} r="5" fill="#F2B200" stroke={INK} strokeWidth="1" />
+      <text x={x} y={y + 3.4} textAnchor="middle" fontSize="8.5" fontWeight="900" fill={INK} fontFamily="var(--font-ui)">−</text>
+    </g>
+  )
+  const anion = (x, y, ang, k) => {
+    const c = Math.cos(ang), s = Math.sin(ang)
+    const pts = [0, 1, 2, 3, 4].map((i) => [x + c * i * 5 - s * (i % 2 ? 3 : -3), y + s * i * 5 + c * (i % 2 ? 3 : -3)])
+    return (
+      <g key={k}>
+        <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={INK} strokeWidth="1.5" />
+        {head(x + c * 25, y + s * 25, 'h')}
+      </g>
+    )
+  }
+  if (fig.view === 'ion') {
+    const t = fig.tags || [{ en: 'Hydrophobic part', ms: 'Bahagian hidrofobik' }, { en: 'Hydrophilic part', ms: 'Bahagian hidrofilik' }]
+    const pts = Array.from({ length: 13 }, (_, i) => `${40 + i * 16},${60 + (i % 2 ? 10 : -10)}`).join(' ')
+    return (
+      <Svg w={340} h={130}>
+        <polyline points={pts} fill="none" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+        <circle cx={250} cy={60} r="16" fill="#F2B200" stroke={INK} strokeWidth="1.5" />
+        <text x={250} y={66} textAnchor="middle" fontSize="18" fontWeight="900" fill={INK} fontFamily="var(--font-ui)">−</text>
+        <path d="M40 88 V96 H232 V88" fill="none" stroke={SOFT} strokeWidth="1.2" />
+        <Lines x={136} y={114} lines={t[0]} tc={tc} anchor="middle" weight={750} fill={INK} />
+        <path d="M234 88 V96 H266 V88" fill="none" stroke={SOFT} strokeWidth="1.2" />
+        <Lines x={250} y={124} lines={t[1]} tc={tc} anchor="middle" weight={750} fill={INK} />
+      </Svg>
+    )
+  }
+  if (fig.view === 'grease') return (
+    <Svg w={320} h={170}>
+      <rect x="10" y="4" width="300" height="122" rx="4" fill="#E6F1F8" />
+      <rect x="10" y="126" width="300" height="20" fill="#C9B79C" stroke={INK} strokeWidth="1.3" />
+      <path d="M100 126 Q100 76 160 72 Q220 76 220 126 Z" fill="#8C6A3E" stroke={INK} strokeWidth="1.3" />
+      {[Math.PI * 1.05, Math.PI * 1.25, Math.PI * 1.5, Math.PI * 1.75, Math.PI * 1.95].map((a, k) => anion(160 + Math.cos(a) * 30, 116 + Math.sin(a) * 26, a, k))}
+      {[[40, 40], [276, 60], [60, 92]].map(([x, y], k) => <text key={k} x={x} y={y} fontSize="10" fontWeight="800" fill="#2364AA" fontFamily="var(--font-ui)">Na⁺</text>)}
+      <Lines x={160} y={162} lines={{ en: 'Cloth', ms: 'Kain' }} tc={tc} anchor="middle" size={10} />
+      <Leader x1={190} y1={110} x2={240} y2={110} />
+      <Lines x={244} y={114} lines={fig.greaseLabel || { en: 'Grease', ms: 'Gris' }} tc={tc} />
+    </Svg>
+  )
+  return (
+    <Svg w={320} h={150}>
+      <rect x="10" y="4" width="300" height="120" rx="4" fill="#E6F1F8" />
+      {[[100, 64], [220, 64]].map(([cx, cy], d) => (
+        <g key={d}>
+          <circle cx={cx} cy={cy} r="20" fill="#8C6A3E" stroke={INK} strokeWidth="1.3" />
+          {Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * Math.PI * 2; return anion(cx + Math.cos(a) * 10, cy + Math.sin(a) * 10, a, k) })}
+        </g>
+      ))}
+      <path d="M140 64 H180 M146 59 L140 64 L146 69 M174 59 L180 64 L174 69" stroke="#D92B2B" strokeWidth="1.6" fill="none" />
+      <Lines x={160} y={142} lines={fig.label || { en: 'Grease droplets in water', ms: 'Titisan gris dalam air' }} tc={tc} anchor="middle" weight={750} fill={INK} />
+    </Svg>
+  )
+}
+
+/* ---------- Maths: Cartesian plane ----------
+   Axes through the origin (negative ranges allowed), SPM-paper style.
+   x / y: { min, max, ticks?: [..], label?: 'x' }
+   curves: [{ quad: [a, b, c] (y = ax² + bx + c) | pts: [[x, y], …] (straight segments), label?, at?: [x, y], color?, dash? }]
+   marks: [{ x, y, label?, dx?, dy?, open? }] · vline: { x, label? } (axis of symmetry) · hline: { y, label? } */
+function Cartesian({ fig, tc, animate }) {
+  const W = fig.w || 300, H = fig.h || 236
+  const L0 = 26, R0 = W - 20, T0 = 16, B0 = H - 24
+  const { x, y } = fig
+  const sx = (v) => L0 + ((v - x.min) / (x.max - x.min)) * (R0 - L0)
+  const sy = (v) => B0 - ((v - y.min) / (y.max - y.min)) * (B0 - T0)
+  const ox = sx(Math.min(Math.max(0, x.min), x.max))
+  const oy = sy(Math.min(Math.max(0, y.min), y.max))
+  const font = { fontFamily: 'var(--font-ui)', fontWeight: 650, fill: SOFT }
+  const path = (c) => {
+    if (c.pts) return 'M' + c.pts.map(([a, b]) => `${f1(sx(a))} ${f1(sy(b))}`).join(' L')
+    const [a, b, k] = c.quad
+    let d = '', pen = false
+    for (let i = 0; i <= 160; i++) {
+      const vx = x.min + ((x.max - x.min) * i) / 160
+      const vy = a * vx * vx + b * vx + k
+      const inside = vy >= y.min - 1e-9 && vy <= y.max + 1e-9
+      if (inside) { d += `${pen ? ' L' : ' M'}${f1(sx(vx))} ${f1(sy(vy))}`; pen = true } else pen = false
+    }
+    return d.trim()
+  }
+  return (
+    <Svg w={W} h={H}>
+      {/* axes with arrows */}
+      <line x1={L0 - 6} y1={oy} x2={R0 + 8} y2={oy} stroke={INK} strokeWidth="1.5" />
+      <path d={`M${R0 + 3} ${oy - 4} L${R0 + 11} ${oy} L${R0 + 3} ${oy + 4} Z`} fill={INK} />
+      <line x1={ox} y1={B0 + 6} x2={ox} y2={T0 - 8} stroke={INK} strokeWidth="1.5" />
+      <path d={`M${ox - 4} ${T0 - 3} L${ox} ${T0 - 11} L${ox + 4} ${T0 - 3} Z`} fill={INK} />
+      <text x={R0 + 6} y={oy + 16} fontSize="12" fontStyle="italic" fontFamily="Georgia, serif" fill={INK}>{x.label || 'x'}</text>
+      <text x={ox + 7} y={T0 - 2} fontSize="12" fontStyle="italic" fontFamily="Georgia, serif" fill={INK}>{y.label || 'y'}</text>
+      {x.min < 0 && y.min < 0 && <text x={ox - 5} y={oy + 13} textAnchor="end" fontSize="10.5" {...font}>O</text>}
+      {(x.ticks || []).filter((t) => t !== 0).map((t) => (
+        <g key={'x' + t}>
+          <line x1={sx(t)} x2={sx(t)} y1={oy - 3} y2={oy + 3} stroke={INK} strokeWidth="1" />
+          <text x={sx(t)} y={oy + 14} textAnchor="middle" fontSize="10.5" {...font}>{String(t).replace('-', '−')}</text>
+        </g>
+      ))}
+      {(y.ticks || []).filter((t) => t !== 0).map((t) => (
+        <g key={'y' + t}>
+          <line x1={ox - 3} x2={ox + 3} y1={sy(t)} y2={sy(t)} stroke={INK} strokeWidth="1" />
+          <text x={ox - 6} y={sy(t) + 3.5} textAnchor="end" fontSize="10.5" {...font}>{String(t).replace('-', '−')}</text>
+        </g>
+      ))}
+      {fig.vline && (
+        <g>
+          <line x1={sx(fig.vline.x)} x2={sx(fig.vline.x)} y1={T0} y2={B0} stroke="#C73A2B" strokeWidth="1.3" strokeDasharray="5 4" />
+          {fig.vline.label && <Lines x={sx(fig.vline.x) + 5} y={T0 + 10} lines={fig.vline.label} tc={tc} size={10.5} weight={750} fill="#C73A2B" />}
+        </g>
+      )}
+      {fig.hline && (
+        <g>
+          <line x1={L0} x2={R0} y1={sy(fig.hline.y)} y2={sy(fig.hline.y)} stroke={SOFT} strokeWidth="1.2" strokeDasharray="4 3" />
+          {fig.hline.label && <Lines x={R0} y={sy(fig.hline.y) - 5} lines={fig.hline.label} tc={tc} anchor="end" size={10.5} />}
+        </g>
+      )}
+      {(fig.shade || []).map((p, i) => {
+        const d = 'M' + p.pts.map(([a, b]) => `${f1(sx(a))} ${f1(sy(b))}`).join(' L') + ' Z'
+        return animate ? (
+          <motion.path key={'s' + i} d={d} fill={p.color || '#6FAEE3'} stroke="none" initial={{ fillOpacity: 0 }} animate={{ fillOpacity: p.opacity ?? 0.32 }} transition={{ duration: 0.6, delay: 0.8 + i * 0.2 }} />
+        ) : (
+          <path key={'s' + i} d={d} fill={p.color || '#6FAEE3'} fillOpacity={p.opacity ?? 0.32} stroke="none" />
+        )
+      })}
+      {(fig.curves || []).map((c, i) => {
+        const col = c.color || CURVE_INK[(i + 1) % 4]
+        const d = path(c)
+        return (
+          <g key={'c' + i}>
+            {animate ? (
+              <motion.path d={d} fill="none" stroke={col} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={c.dash ? '6 4' : undefined} initial={{ pathLength: 0, opacity: 0.4 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ duration: 0.95, ease: 'easeInOut', delay: 0.15 + i * 0.35 }} />
+            ) : (
+              <path d={d} fill="none" stroke={col} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={c.dash ? '6 4' : undefined} />
+            )}
+            {c.label && c.at && (
+              animate ? (
+                <motion.g initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.9 + i * 0.3 }}>
+                  <Lines x={sx(c.at[0])} y={sy(c.at[1])} lines={c.label} tc={tc} anchor="middle" size={11} weight={800} fill={col} />
+                </motion.g>
+              ) : (
+                <Lines x={sx(c.at[0])} y={sy(c.at[1])} lines={c.label} tc={tc} anchor="middle" size={11} weight={800} fill={col} />
+              )
+            )}
+          </g>
+        )
+      })}
+      {(fig.notes || []).map((n, i) => (
+        <Lines key={'n' + i} x={sx(n.at[0])} y={sy(n.at[1]) + 4} lines={n.text} tc={tc} anchor="middle" size={12.5} weight={800} fill={INK} />
+      ))}
+      {(fig.marks || []).map((m, i) => (
+        animate ? (
+          <motion.g key={'m' + i} initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 360, damping: 18, delay: 0.95 + i * 0.18 }} style={{ transformOrigin: `${sx(m.x)}px ${sy(m.y)}px` }}>
+            <circle cx={sx(m.x)} cy={sy(m.y)} r="4" fill={m.open ? '#fff' : '#14966A'} stroke={INK} strokeWidth="1.5" />
+            {m.label && <Lines x={sx(m.x) + (m.dx ?? 7)} y={sy(m.y) + (m.dy ?? -7)} lines={m.label} tc={tc} anchor={m.anchor || 'start'} size={11} weight={800} fill={INK} />}
+          </motion.g>
+        ) : (
+          <g key={'m' + i}>
+            <circle cx={sx(m.x)} cy={sy(m.y)} r="3.3" fill={m.open ? '#fff' : INK} stroke={INK} strokeWidth="1.4" />
+            {m.label && <Lines x={sx(m.x) + (m.dx ?? 7)} y={sy(m.y) + (m.dy ?? -7)} lines={m.label} tc={tc} anchor={m.anchor || 'start'} size={11} weight={800} fill={INK} />}
+          </g>
+        )
+      ))}
+    </Svg>
+  )
+}
+
+/* ---------- Maths: shapes with labelled sides ----------
+   shape: 'rect' (w, h labels; inside?) | 'tri' (right-angled: base, height, hyp labels)
+        | 'frame' (rectangle inside a border of even width: w, h for the inside, border label, outerLabel?) */
+function Dims({ fig, tc }) {
+  const lab = (x, y, l, anchor = 'middle', fill = INK) => l ? <Lines x={x} y={y} lines={l} tc={tc} anchor={anchor} size={12} weight={750} fill={fill} /> : null
+  if (fig.shape === 'tri') {
+    return (
+      <Svg w={260} h={170}>
+        <path d="M60 140 L200 140 L60 30 Z" fill="#EAF4EF" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M60 128 H72 V140" fill="none" stroke={INK} strokeWidth="1.2" />
+        {lab(130, 160, fig.base)}
+        {lab(52, 90, fig.height, 'end')}
+        {lab(140, 80, fig.hyp, 'start')}
+      </Svg>
+    )
+  }
+  if (fig.shape === 'frame') {
+    return (
+      <Svg w={280} h={180}>
+        <rect x="40" y="20" width="200" height="132" fill="#F4E9D8" stroke={INK} strokeWidth="1.6" />
+        <rect x="70" y="46" width="140" height="80" fill="#DDF0E4" stroke={INK} strokeWidth="1.6" />
+        {lab(140, 90, fig.inside)}
+        {lab(140, 141, fig.w)}
+        {lab(204, 90, fig.h, 'end')}
+        <line x1="210" y1="41" x2="240" y2="41" stroke="#C73A2B" strokeWidth="1.2" />
+        {lab(225, 36, fig.border, 'middle', '#C73A2B')}
+        {fig.outerLabel && lab(140, 172, fig.outerLabel)}
+      </Svg>
+    )
+  }
+  return (
+    <Svg w={260} h={160}>
+      <rect x="50" y="22" width="160" height="96" rx="2" fill="#EAF4EF" stroke={INK} strokeWidth="1.8" />
+      {lab(130, 75, fig.inside, 'middle', SOFT)}
+      {lab(130, 138, fig.w)}
+      {lab(44, 74, fig.h, 'end')}
+    </Svg>
+  )
+}
+
+/* ---------- Logic: Venn diagram for "All A are B" arguments ----------
+   mode: 'subset' (inner set inside outer set) | 'overlap' | 'disjoint'
+   outer / inner (subset) or left / right (overlap, disjoint): set labels
+   point?: { at: 'inner' | 'outer' | 'left' | 'right' | 'both' | 'none', label } */
+function Venn({ fig, tc }) {
+  const W = 300, H = 180
+  const set = (cx, cy, r, fill, label, lx, ly) => (
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill={fill} stroke={INK} strokeWidth="1.6" fillOpacity=".75" />
+      <Lines x={lx} y={ly} lines={label} tc={tc} anchor="middle" size={11} weight={750} fill={INK} />
+    </g>
+  )
+  const C = {
+    subset: { inner: [170, 112], outer: [100, 104], both: [170, 112], none: [266, 150] },
+    overlap: { left: [100, 92], right: [200, 92], both: [150, 92], none: [266, 150] },
+    disjoint: { left: [92, 92], right: [208, 92], none: [150, 156] },
+  }[fig.mode || 'subset']
+  const pt = fig.point && C[fig.point.at]
+  return (
+    <Svg w={W} h={H}>
+      <rect x="6" y="6" width={W - 12} height={H - 12} rx="6" fill="#FBFAF4" stroke={SOFT} strokeWidth="1.2" />
+      <text x="16" y="24" fontSize="13" fontFamily="Georgia, serif" fill={SOFT}>ξ</text>
+      {fig.mode === 'overlap' ? (
+        <g>
+          {set(122, 92, 62, '#DDF0E4', fig.left, 94, 44)}
+          {set(178, 92, 62, '#DCE8F7', fig.right, 206, 44)}
+        </g>
+      ) : fig.mode === 'disjoint' ? (
+        <g>
+          {set(92, 92, 52, '#DDF0E4', fig.left, 92, 52)}
+          {set(208, 92, 52, '#DCE8F7', fig.right, 208, 52)}
+        </g>
+      ) : (
+        <g>
+          {set(150, 90, 80, '#DCE8F7', fig.outer, 150, 44)}
+          {set(170, 104, 46, '#DDF0E4', fig.inner, 170, 98)}
+        </g>
+      )}
+      {pt && (
+        <g>
+          <circle cx={pt[0]} cy={pt[1] + 6} r="3.6" fill="#C73A2B" />
+          {fig.point.label && <Lines x={pt[0]} y={pt[1] + 22} lines={fig.point.label} tc={tc} anchor="middle" size={11} weight={800} fill="#C73A2B" />}
+        </g>
+      )}
+    </Svg>
+  )
+}
+
+/* ---------- Maths: Venn diagram of sets, with shaded regions and elements ----------
+   layout: 'two' | 'three' | 'subset' (second set inside the first) | 'apart'
+   names: set labels, e.g. ['P', 'Q', 'R'] (default A, B, C)
+   shade: region codes — letters of the sets the region is IN, 'o' for outside all of them:
+          two / apart: 'a' 'b' 'ab' 'o' · three: 'a' 'b' 'c' 'ab' 'ac' 'bc' 'abc' 'o' · subset: 'a' 'ab' 'o'
+   items: { a: ['1', '3'], ab: ['5'], … } — elements written in each region */
+const VENN = {
+  two: { h: 184, c: [[116, 94, 64], [184, 94, 64]], at: { a: [84, 94], b: [216, 94], ab: [150, 94], o: [34, 166] }, lab: [[62, 38], [238, 38]] },
+  apart: { h: 184, c: [[92, 94, 52], [208, 94, 52]], at: { a: [92, 94], b: [208, 94], o: [150, 166] }, lab: [[46, 46], [254, 46]] },
+  subset: { h: 196, c: [[150, 100, 82], [176, 112, 40]], at: { a: [106, 92], ab: [176, 112], o: [34, 178] }, lab: [[84, 30], [176, 64]] },
+  three: { h: 218, c: [[120, 84, 56], [180, 84, 56], [150, 136, 56]], at: { a: [94, 70], b: [206, 70], c: [150, 172], ab: [150, 60], ac: [116, 126], bc: [184, 126], abc: [150, 104], o: [30, 202] }, lab: [[66, 34], [234, 34], [218, 186]] },
+}
+function SetVenn({ fig, tc }) {
+  const uid = 'v' + useId().replace(/[^a-zA-Z0-9]/g, '')
+  const G = VENN[fig.layout || 'two']
+  const W = 300, H = G.h
+  const names = fig.names || ['A', 'B', 'C']
+  const idx = (code) => (code === 'o' ? [] : code.split('').map((ch) => 'abc'.indexOf(ch)))
+  return (
+    <Svg w={W} h={H}>
+      <defs>
+        {G.c.map(([cx, cy, r], i) => <clipPath key={i} id={`${uid}c${i}`}><circle cx={cx} cy={cy} r={r} /></clipPath>)}
+        {(fig.shade || []).map((code) => (
+          <mask key={code} id={`${uid}m${code}`}>
+            <rect x="0" y="0" width={W} height={H} fill="white" />
+            {G.c.map(([cx, cy, r], i) => (idx(code).includes(i) || (fig.layout === 'subset' && code === 'a' && i === 0) ? null : <circle key={i} cx={cx} cy={cy} r={r} fill="black" />))}
+          </mask>
+        ))}
+      </defs>
+      <rect x="6" y="6" width={W - 12} height={H - 12} rx="6" fill="#FBFAF4" stroke={SOFT} strokeWidth="1.2" />
+      {(fig.shade || []).map((code) => {
+        let el = <rect x="6" y="6" width={W - 12} height={H - 12} fill="#8FC3EE" />
+        const inside = fig.layout === 'subset' && code === 'ab' ? [1] : idx(code)
+        for (const i of inside) el = <g clipPath={`url(#${uid}c${i})`}>{el}</g>
+        return <g key={code} mask={`url(#${uid}m${code})`} opacity=".75">{el}</g>
+      })}
+      <text x="16" y="25" fontSize="14" fontFamily="Georgia, serif" fill={SOFT}>ξ</text>
+      {G.c.map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={cy} r={r} fill="none" stroke={INK} strokeWidth="1.6" />)}
+      {G.c.map((_, i) => <Lines key={'l' + i} x={G.lab[i][0]} y={G.lab[i][1]} lines={names[i]} tc={tc} anchor="middle" size={13} weight={800} fill={INK} />)}
+      {Object.entries(fig.items || {}).map(([code, list]) => {
+        const [ax, ay] = G.at[code]
+        const per = code.length > 1 || code === 'o' ? 2 : 3
+        const rows = Math.ceil(list.length / per)
+        return list.map((v, k) => {
+          const r = Math.floor(k / per), inRow = Math.min(per, list.length - r * per), col = k % per
+          return <text key={code + k} x={ax + (col - (inRow - 1) / 2) * 19} y={ay + (r - (rows - 1) / 2) * 16 + 4} textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="var(--font-ui)" fill={INK}>{tc(v)}</text>
+        })
+      })}
+    </Svg>
+  )
+}
+
+/* ---------- Maths: network (graph theory) ----------
+   nodes: [{ id, x, y, label? }] in a 300 × h box
+   edges: [{ a, b, w?, dir?: true (arrow a → b), bend?: px sideways for multiple edges }]; a === b draws a loop
+   (loop?: 'up' | 'down' | 'left' | 'right'). */
+function Network({ fig, tc }) {
+  const W = 300, H = fig.h || 190
+  const N = Object.fromEntries(fig.nodes.map((n) => [n.id, n]))
+  const LOOP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
+  return (
+    <Svg w={W} h={H}>
+      {fig.edges.map((e, i) => {
+        const A = N[e.a], B = N[e.b]
+        const col = e.color || INK
+        if (e.a === e.b) {
+          const [dx, dy] = LOOP[e.loop || 'up']
+          const cx = A.x + dx * 20, cy = A.y + dy * 20
+          return (
+            <g key={i}>
+              <circle cx={cx} cy={cy} r="12" fill="none" stroke={col} strokeWidth="1.8" />
+              {e.w != null && <EdgeLabel x={A.x + dx * 40} y={A.y + dy * 40 + 4} text={e.w} tc={tc} />}
+            </g>
+          )
+        }
+        const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2
+        const len = Math.hypot(B.x - A.x, B.y - A.y) || 1
+        const nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len
+        const bend = e.bend || 0
+        const C = [mx + nx * bend * 2, my + ny * bend * 2]
+        const mid = [0.25 * A.x + 0.5 * C[0] + 0.25 * B.x, 0.25 * A.y + 0.5 * C[1] + 0.25 * B.y]
+        let arrow = null
+        if (e.dir) {
+          const tx = B.x - C[0], ty = B.y - C[1], tl = Math.hypot(tx, ty) || 1
+          const ux = tx / tl, uy = ty / tl
+          const px = B.x - ux * 13, py = B.y - uy * 13
+          arrow = <path d={`M${f1(px)} ${f1(py)} L${f1(px - ux * 9 - uy * 4.5)} ${f1(py - uy * 9 + ux * 4.5)} L${f1(px - ux * 9 + uy * 4.5)} ${f1(py - uy * 9 - ux * 4.5)} Z`} fill={col} />
+        }
+        return (
+          <g key={i}>
+            <path d={`M${A.x} ${A.y} Q${f1(C[0])} ${f1(C[1])} ${B.x} ${B.y}`} fill="none" stroke={col} strokeWidth="1.8" />
+            {arrow}
+            {e.w != null && <EdgeLabel x={mid[0]} y={mid[1] + 4} text={e.w} tc={tc} />}
+          </g>
+        )
+      })}
+      {fig.nodes.map((n) => (
+        <g key={n.id}>
+          <circle cx={n.x} cy={n.y} r="11" fill="#fff" stroke={INK} strokeWidth="1.6" />
+          <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="11.5" fontWeight="800" fontFamily="var(--font-ui)" fill={INK}>{tc(n.label ?? n.id)}</text>
+        </g>
+      ))}
+    </Svg>
+  )
+}
+function EdgeLabel({ x, y, text, tc }) {
+  const s = String(tc(text))
+  const w = s.length * 6.6 + 8
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - 12} width={w} height="15" rx="4" fill="#fff" stroke="#E6E1D3" />
+      <text x={x} y={y} textAnchor="middle" fontSize="11" fontWeight="750" fontFamily="var(--font-ui)" fill="#2364AA">{s}</text>
+    </g>
+  )
+}
+
+/* ---------- Maths F3 Ch 4: Scale Drawings (pair | grid | map) ---------- */
+function ScaleDraw({ fig, tc, animate }) {
+  const mode = fig.mode || 'pair'
+  if (mode === 'grid') {
+    const cols = fig.cols || 8, rows = fig.rows || 5, S = 26
+    const x0 = 26, y0 = 20, W = x0 * 2 + cols * S, H = y0 + rows * S + 34
+    const poly = (pts) => 'M' + pts.map(([a, b]) => `${x0 + a * S} ${y0 + b * S}`).join(' L') + ' Z'
+    const d = poly(fig.pts || [[1, 1], [5, 1], [5, 4], [1, 4]])
+    const d2 = fig.pts2 ? poly(fig.pts2) : null
+    return (
+      <Svg w={Math.max(W, 240)} h={H}>
+        {Array.from({ length: cols + 1 }, (_, i) => (
+          <line key={'v' + i} x1={x0 + i * S} y1={y0} x2={x0 + i * S} y2={y0 + rows * S} stroke="#CBD6D0" strokeWidth="1" />
+        ))}
+        {Array.from({ length: rows + 1 }, (_, i) => (
+          <line key={'h' + i} x1={x0} y1={y0 + i * S} x2={x0 + cols * S} y2={y0 + i * S} stroke="#CBD6D0" strokeWidth="1" />
+        ))}
+        {animate ? (
+          <>
+            <motion.path d={d} fill="#D2F46C" stroke="#14966A" strokeWidth="2.4" strokeLinejoin="round" initial={{ pathLength: 0, fillOpacity: 0 }} animate={{ pathLength: 1, fillOpacity: 0.32 }} transition={{ duration: 0.9, ease: 'easeInOut' }} />
+            {d2 && <motion.path d={d2} fill="#6FAEE3" stroke="#2364AA" strokeWidth="2.2" strokeLinejoin="round" initial={{ pathLength: 0, fillOpacity: 0 }} animate={{ pathLength: 1, fillOpacity: 0.28 }} transition={{ duration: 0.9, delay: 0.5, ease: 'easeInOut' }} />}
+          </>
+        ) : (
+          <>
+            <path d={d} fill="#DDF0E4" fillOpacity="0.65" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+            {d2 && <path d={d2} fill="#DCEEF7" fillOpacity="0.6" stroke="#2364AA" strokeWidth="2" strokeLinejoin="round" />}
+          </>
+        )}
+        {fig.gridLabel && (
+          <g>
+            <line x1={x0} y1={y0 + rows * S + 14} x2={x0 + S} y2={y0 + rows * S + 14} stroke={INK} strokeWidth="1.6" />
+            <line x1={x0} y1={y0 + rows * S + 10} x2={x0} y2={y0 + rows * S + 18} stroke={INK} strokeWidth="1.2" />
+            <line x1={x0 + S} y1={y0 + rows * S + 10} x2={x0 + S} y2={y0 + rows * S + 18} stroke={INK} strokeWidth="1.2" />
+            <Lines x={x0 + S + 8} y={y0 + rows * S + 18} lines={fig.gridLabel} tc={tc} size={11} weight={700} fill={INK} />
+          </g>
+        )}
+        {fig.label && <Lines x={x0 + (cols * S) / 2} y={y0 - 6} lines={fig.label} tc={tc} anchor="middle" size={11} weight={750} fill={INK} />}
+        {fig.note && <Lines x={x0 + cols * S} y={y0 + rows * S + 18} lines={fig.note} tc={tc} anchor="end" size={10.5} weight={700} fill={SOFT} />}
+      </Svg>
+    )
+  }
+
+  if (mode === 'map') {
+    const W = 330, H = 166
+    const pts = fig.pts || []
+    const byName = Object.fromEntries(pts.map((p) => [p.id || p.name, p]))
+    return (
+      <Svg w={W} h={H}>
+        <rect x="8" y="8" width={W - 16} height={H - 36} rx="12" fill="#F5F8F3" stroke="#D5E0D9" strokeWidth="1.2" />
+        {(fig.segs || []).map((s, i) => {
+          const a = byName[s.from], b = byName[s.to]
+          if (!a || !b) return null
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
+          return (
+            <g key={i}>
+              {animate ? (
+                <motion.line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#14966A" strokeWidth="2.6" strokeDasharray={s.dash ? '5 4' : undefined} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.75, delay: 0.15 + i * 0.3 }} />
+              ) : (
+                <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#2364AA" strokeWidth="2.2" strokeDasharray={s.dash ? '5 4' : undefined} />
+              )}
+              {s.label && <Lines x={mx + (s.dx || 0)} y={my + (s.dy ?? -8)} lines={s.label} tc={tc} anchor="middle" size={11} weight={800} fill={INK} />}
+            </g>
+          )
+        })}
+        {pts.map((p, i) => (
+          <g key={i}>
+            <circle cx={p.x} cy={p.y} r="4.5" fill={INK} />
+            <circle cx={p.x} cy={p.y} r="2" fill="#D2F46C" />
+            <Lines x={p.x + (p.dx || 0)} y={p.y + (p.dy ?? 17)} lines={p.name} tc={tc} anchor="middle" size={11.5} weight={800} fill={INK} />
+          </g>
+        ))}
+        {fig.scaleBar && (
+          <g>
+            <rect x="18" y={H - 20} width="120" height="16" rx="6" fill="#E9F3D2" stroke="#14966A" strokeWidth="1" />
+            <Lines x={78} y={H - 8} lines={fig.scaleBar} tc={tc} anchor="middle" size={10.5} weight={800} fill={INK} />
+          </g>
+        )}
+      </Svg>
+    )
+  }
+
+  const obj = fig.obj || {}
+  const draw = fig.draw || {}
+  const bigObj = obj.size !== 'small'
+  const bigDraw = draw.size === 'big'
+  const ow = bigObj ? 102 : 58, oh = bigObj ? 70 : 40
+  const dw = bigDraw ? 102 : 58, dh = bigDraw ? 70 : 40
+  const ox = 28 + (102 - ow) / 2, oy = 42 + (70 - oh) / 2
+  const dx = 212 + (102 - dw) / 2, dy = 42 + (70 - dh) / 2
+  const shapeEl = (sh, x, y, w, h, fill, stroke) => {
+    if (sh === 'tri') {
+      return (
+        <>
+          <polygon points={`${x},${y + h} ${x + w},${y + h} ${x},${y}`} fill={fill} stroke={stroke} strokeWidth="1.8" strokeLinejoin="round" />
+          <path d={`M${x} ${y + h - 9} H${x + 9} V${y + h}`} fill="none" stroke={stroke} strokeWidth="1.1" />
+        </>
+      )
+    }
+    return <rect x={x} y={y} width={w} height={h} rx="2" fill={fill} stroke={stroke} strokeWidth="1.8" />
+  }
+  return (
+    <Svg w={344} h={158}>
+      <Lines x={ox + ow / 2} y={20} lines={obj.title || { en: 'Object', ms: 'Objek' }} tc={tc} anchor="middle" size={11.5} weight={800} fill={INK} />
+      {shapeEl(obj.shape, ox, oy, ow, oh, '#EAF4EF', INK)}
+      {obj.w && <Lines x={ox + ow / 2} y={oy + oh + 16} lines={obj.w} tc={tc} anchor="middle" size={11.5} weight={750} fill={INK} />}
+      {obj.h && <Lines x={ox - 6} y={oy + oh / 2 + 4} lines={obj.h} tc={tc} anchor="end" size={11.5} weight={750} fill={INK} />}
+      {obj.hyp && <Lines x={ox + ow / 2 + 8} y={oy + oh / 2 - 4} lines={obj.hyp} tc={tc} anchor="start" size={11} weight={750} fill={INK} />}
+
+      {animate ? (
+        <motion.g initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.55, delay: 0.25 }}>
+          <line x1="142" y1="77" x2="196" y2="77" stroke="#14966A" strokeWidth="2.2" />
+          <path d="M192 71 L202 77 L192 83 Z" fill="#14966A" />
+          {fig.scale && (
+            <>
+              <rect x="143" y="48" width="58" height="20" rx="7" fill="#D2F46C" stroke="#14966A" strokeWidth="1.1" />
+              <Lines x={172} y={62} lines={fig.scale} tc={tc} anchor="middle" size={10.5} weight={850} fill={INK} />
+            </>
+          )}
+        </motion.g>
+      ) : (
+        <g>
+          <line x1="142" y1="77" x2="196" y2="77" stroke={SOFT} strokeWidth="1.8" />
+          <path d="M192 72 L201 77 L192 82 Z" fill={SOFT} />
+          {fig.scale && <Lines x={172} y={67} lines={fig.scale} tc={tc} anchor="middle" size={10.5} weight={800} fill="#14966A" />}
+        </g>
+      )}
+
+      {animate ? (
+        <motion.g initial={{ opacity: 0, scale: 0.72 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.5 }} style={{ transformOrigin: `${dx + dw / 2}px ${dy + dh / 2}px` }}>
+          <Lines x={dx + dw / 2} y={20} lines={draw.title || { en: 'Scale drawing', ms: 'Lukisan berskala' }} tc={tc} anchor="middle" size={11.5} weight={800} fill="#14966A" />
+          {shapeEl(draw.shape || obj.shape, dx, dy, dw, dh, '#E9F3D2', '#14966A')}
+          {draw.w && <Lines x={dx + dw / 2} y={dy + dh + 16} lines={draw.w} tc={tc} anchor="middle" size={11.5} weight={800} fill="#14966A" />}
+          {draw.h && <Lines x={dx - 6} y={dy + dh / 2 + 4} lines={draw.h} tc={tc} anchor="end" size={11.5} weight={800} fill="#14966A" />}
+          {draw.hyp && <Lines x={dx + dw / 2 + 8} y={dy + dh / 2 - 4} lines={draw.hyp} tc={tc} anchor="start" size={11} weight={800} fill="#14966A" />}
+        </motion.g>
+      ) : (
+        <g>
+          <Lines x={dx + dw / 2} y={20} lines={draw.title || { en: 'Scale drawing', ms: 'Lukisan berskala' }} tc={tc} anchor="middle" size={11.5} weight={800} fill={INK} />
+          {shapeEl(draw.shape || obj.shape, dx, dy, dw, dh, '#E6EFF8', '#2364AA')}
+          {draw.w && <Lines x={dx + dw / 2} y={dy + dh + 16} lines={draw.w} tc={tc} anchor="middle" size={11.5} weight={750} fill={INK} />}
+          {draw.h && <Lines x={dx - 6} y={dy + dh / 2 + 4} lines={draw.h} tc={tc} anchor="end" size={11.5} weight={750} fill={INK} />}
+          {draw.hyp && <Lines x={dx + dw / 2 + 8} y={dy + dh / 2 - 4} lines={draw.hyp} tc={tc} anchor="start" size={11} weight={750} fill={INK} />}
+        </g>
+      )}
+    </Svg>
+  )
+}
+
+/* ---------- Maths F3 Ch 5: Right-angled Triangle for Trigonometry ---------- */
+function Trig({ fig, tc, animate }) {
+  const W = 310, H = fig.ratio && animate ? 210 : 186
+  const A = [72, 34], B = [72, 148], C = [244, 148]
+  const v = fig.v || ['P', 'Q', 'R']
+  const atTop = fig.at === 'top'
+  const hi = new Set(fig.highlight || (animate ? ['opp', 'adj', 'hyp'] : []))
+  const oppCol = animate && hi.has('opp') ? '#14966A' : INK
+  const adjCol = animate && hi.has('adj') ? '#2364AA' : INK
+  const hypCol = animate && hi.has('hyp') ? '#D94B38' : INK
+  const vCol = atTop ? adjCol : oppCol
+  const bCol = atTop ? oppCol : adjCol
+  const D = fig.split ? [154, 148] : null
+
+  return (
+    <Svg w={W} h={H}>
+      <polygon points={`${A[0]},${A[1]} ${B[0]},${B[1]} ${C[0]},${C[1]}`} fill="#F2F7F4" stroke="none" />
+      <path d={`M${B[0]} ${B[1] - 13} H${B[0] + 13} V${B[1]}`} fill="none" stroke={INK} strokeWidth="1.4" />
+
+      {fig.angle && !atTop && (
+        <g>
+          <path d={`M${C[0] - 32} ${C[1]} A32 32 0 0 1 ${C[0] - 26.5} ${C[1] - 17.5}`} fill="none" stroke="#C73A2B" strokeWidth="1.8" />
+          <Lines x={C[0] - 42} y={C[1] - 7} lines={fig.angle} tc={tc} anchor="end" size={12.5} weight={800} fill="#C73A2B" />
+        </g>
+      )}
+      {fig.angle && atTop && (
+        <g>
+          <path d={`M${A[0]} ${A[1] + 28} A28 28 0 0 0 ${A[0] + 23.2} ${A[1] + 15.5}`} fill="none" stroke="#C73A2B" strokeWidth="1.8" />
+          <Lines x={A[0] + 16} y={A[1] + 38} lines={fig.angle} tc={tc} anchor="start" size={12.5} weight={800} fill="#C73A2B" />
+        </g>
+      )}
+
+      {D && (
+        <g>
+          <line x1={A[0]} y1={A[1]} x2={D[0]} y2={D[1]} stroke={SOFT} strokeWidth="1.5" strokeDasharray={fig.split.dash ? '4 3' : undefined} />
+          <circle cx={D[0]} cy={D[1]} r="2.8" fill={INK} />
+          <Lines x={D[0]} y={D[1] + 15} lines={fig.split.label || 'S'} tc={tc} anchor="middle" size={11.5} weight={800} fill={INK} />
+          {fig.split.inner && <Lines x={(A[0] + D[0]) / 2 + 12} y={(A[1] + D[1]) / 2 + 4} lines={fig.split.inner} tc={tc} anchor="start" size={11} weight={750} fill={SOFT} />}
+        </g>
+      )}
+
+      {animate ? (
+        <>
+          <motion.line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} stroke={vCol} strokeWidth={vCol !== INK ? 3.2 : 1.8} strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.55, delay: 0.1 }} />
+          <motion.line x1={B[0]} y1={B[1]} x2={C[0]} y2={C[1]} stroke={bCol} strokeWidth={bCol !== INK ? 3.2 : 1.8} strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.55, delay: 0.35 }} />
+          <motion.line x1={A[0]} y1={A[1]} x2={C[0]} y2={C[1]} stroke={hypCol} strokeWidth={hypCol !== INK ? 3.2 : 1.8} strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.65, delay: 0.6 }} />
+        </>
+      ) : (
+        <>
+          <line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
+          <line x1={B[0]} y1={B[1]} x2={C[0]} y2={C[1]} stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
+          <line x1={A[0]} y1={A[1]} x2={C[0]} y2={C[1]} stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
+        </>
+      )}
+
+      <Lines x={A[0] - 8} y={A[1] - 4} lines={v[0]} tc={tc} anchor="end" size={12.5} weight={800} fill={INK} />
+      <Lines x={B[0] - 10} y={B[1] + 14} lines={v[1]} tc={tc} anchor="end" size={12.5} weight={800} fill={INK} />
+      <Lines x={C[0] + 8} y={C[1] + 14} lines={v[2]} tc={tc} anchor="start" size={12.5} weight={800} fill={INK} />
+
+      {fig.opp && <Lines x={atTop ? (B[0] + C[0]) / 2 : B[0] - 10} y={atTop ? B[1] + 20 : (A[1] + B[1]) / 2 + 4} lines={fig.opp} tc={tc} anchor={atTop ? 'middle' : 'end'} size={12} weight={800} fill={oppCol} />}
+      {fig.adj && !D && <Lines x={atTop ? B[0] - 10 : (B[0] + C[0]) / 2} y={atTop ? (A[1] + B[1]) / 2 + 4 : B[1] + 20} lines={fig.adj} tc={tc} anchor={atTop ? 'end' : 'middle'} size={12} weight={800} fill={adjCol} />}
+      {D && fig.split.left && <Lines x={(B[0] + D[0]) / 2} y={B[1] + 28} lines={fig.split.left} tc={tc} anchor="middle" size={11} weight={750} fill={bCol} />}
+      {D && fig.split.right && <Lines x={(D[0] + C[0]) / 2} y={B[1] + 28} lines={fig.split.right} tc={tc} anchor="middle" size={11} weight={750} fill={bCol} />}
+      {fig.hyp && <Lines x={(A[0] + C[0]) / 2 + 12} y={(A[1] + C[1]) / 2 - 8} lines={fig.hyp} tc={tc} anchor="start" size={12} weight={800} fill={hypCol} />}
+
+      {animate && fig.ratio && (
+        <motion.g initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.95 }}>
+          <rect x="44" y="176" width="222" height="26" rx="10" fill="#13221C" />
+          <Lines x={155} y={193} lines={fig.ratio} tc={tc} anchor="middle" size={11.5} weight={800} fill="#D2F46C" />
+        </motion.g>
+      )}
+    </Svg>
+  )
+}
+
+const FIGS = { scaledraw: ScaleDraw, trig: Trig, geometry: GeometryDiagram, cartesian: Cartesian, dims: Dims, venn: Venn, sets: SetVenn, network: Network, hazard: Hazard, dissolve: Dissolve, alloy: Alloy, dent: Dent, composite: Composite, chains: Chains, soap: Soap, ptable: PTable, heat: Heat, titration: Titration, brownring: BrownRing, tubes: Tubes, beakers: Beakers, table: Table, shells: Shells, metal: Metal, struct: Struct, flowmap: FlowMap, dehydrate: Dehydrate, energylevel: EnergyLevel, calorimeter: Calorimeter, combust: Combust, empirical: Empirical, rategraph: RateGraph, rateapp: RateApp, energyprofile: EnergyProfile, particles: Particles, states: States, atommodel: AtomModel, meltapp: MeltApp, nuclide: Nuclide, voltcell: VoltCell, electrolysis: Electrolysis, utube: UTube, rustdrop: RustDrop, furnace: Furnace }

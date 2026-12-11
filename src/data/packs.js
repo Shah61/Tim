@@ -20,14 +20,14 @@ export const PERSONAS = {
     teacher: 'Cikgu Farah', avatar: null, avatarBg: '#e4ddcd', prefs: ['hint', 'steps'], dlp: true, religion: 'pi',
   },
   spm: {
-    pack: 'spm', name: 'Aiman', level: 'secondary', year: 5, className: '5 Sains 1', school: 'SMK Taman Seri Murni',
-    teacher: 'Cikgu Farah', avatar: null, avatarBg: '#D2F46C', prefs: ['steps', 'examples'], dlp: true, religion: 'pi', stream: 'stem',
+    pack: 'spm', name: 'Meow', level: 'secondary', year: 5, className: '5 Sains 1', school: 'SMK Taman Seri Murni',
+    teacher: 'Pn. Lee', avatar: null, avatarBg: '#efcbb9', prefs: ['steps', 'examples'], dlp: true, religion: 'pm', stream: 'stem',
   },
 }
 
 export function packFor(level, year) {
   if (level === 'primary') return year <= 3 ? 'tunas' : 'primary'
-  return year <= 3 ? 'spm' : 'spm'
+  return year <= 3 ? 'lower' : 'spm'
 }
 
 /** Which language should a question be shown in? */

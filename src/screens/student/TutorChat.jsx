@@ -14,10 +14,10 @@ import { TAGS } from '../../components/bits.jsx'
 import { reply, suggestions } from '../../data/chat.js'
 import { cx } from '../../lib/util.js'
 
-const SNAP = { lower: '3(x − 2) = 12', spm: 'Mg + 2HCl → MgCl₂ + H₂', primary: '{3}/{4} × 20', tunas: '4 + 2 = ?' }
+const SNAP = { lower: '3(x − 2) = 12', spm: 'x² − 4x − 12 = 0', primary: '{3}/{4} × 20', tunas: '4 + 2 = ?' }
 const SNAP_META = {
   lower: { en: 'Maths · Form 1 · Linear equations', ms: 'Matematik · T1 · Persamaan linear' },
-  spm: { en: 'Kimia KSSM · Form 4 Ch 3 · Mole Concept', ms: 'Kimia KSSM · T4 Bab 3 · Konsep Mol' },
+  spm: { en: 'Maths · Form 4 · Quadratic equations', ms: 'Matematik · T4 · Persamaan kuadratik' },
   primary: { en: 'Maths · Year 4 · Fractions', ms: 'Matematik · Tahun 4 · Pecahan' },
   tunas: { en: 'Maths · Year 2 · Adding', ms: 'Matematik · Tahun 2 · Tambah' },
 }
@@ -45,7 +45,7 @@ export function TutorChat({ photo, prompt }) {
   useEffect(() => {
     if (!prompt || photo) return
     const tm = setTimeout(() => send(prompt), 350)
-    return () => clearTimeout(tm) // StrictMode mounts twice in dev — don't send the prompt twice
+    return () => clearTimeout(tm)
   }, []) // eslint-disable-line
 
   const runReply = (raw) => {
@@ -136,8 +136,8 @@ export function TutorChat({ photo, prompt }) {
               <p>{t('I’ll help you work it out, not just give the answer. Type in BM or English, or snap your homework.', 'Saya bantu kamu faham, bukan beri jawapan sahaja. Taip dalam BM atau English, atau tangkap gambar kerja rumah.')}</p>
               <button className="snap-cta" onClick={() => setCamera(true)}><Camera size={20} weight="fill" /> {t('Snap a question', 'Tangkap gambar soalan')}</button>
               <div className="sugg">
-                {sugg.slice(0, 3).map((s, i) => (
-                  <motion.button key={i} className="sugg-chip" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.05 }} whileTap={{ scale: 0.96 }} onClick={() => send(s)}>{s}</motion.button>
+                {sugg.map((s, i) => (
+                  <motion.button key={i} className="sugg-chip" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.06 }} whileTap={{ scale: 0.96 }} onClick={() => send(s)}>{s}</motion.button>
                 ))}
               </div>
             </motion.div>
@@ -226,11 +226,11 @@ function CameraView({ pid, onClose, onSnap }) {
       <div className="camera-view">
         <motion.div className="paper" initial={{ rotate: -4, scale: 1.08 }} animate={{ rotate: -2, scale: 1 }} transition={{ duration: 1.2 }}>
           <div className="paper-lines" />
-          <div className="paper-q" style={pid === 'spm' ? { fontSize: 18 } : undefined}>
+          <div className="paper-q">
             <span className="paper-n">4.</span>
             <span className="hand"><MathText>{SNAP[pid] || SNAP.lower}</MathText></span>
           </div>
-          <div className="paper-sub hand">{pid === 'tunas' ? '🍎🍎🍎🍎 + 🍎🍎' : pid === 'spm' ? t('4.8 g Mg · Find V(H₂).', '4.8 g Mg · Hitung V(H₂).') : t('Solve.', 'Selesaikan.')}</div>
+          <div className="paper-sub hand">{pid === 'tunas' ? '🍎🍎🍎🍎 + 🍎🍎' : t('Solve.', 'Selesaikan.')}</div>
           <div className="paper-other">5. ______________</div>
         </motion.div>
         <motion.div className={cx('scan-frame', locked && 'locked')} animate={locked ? { scale: 1 } : { scale: [1.08, 1.02, 1.08] }} transition={locked ? { type: 'spring' } : { repeat: Infinity, duration: 1.6 }}>

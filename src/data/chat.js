@@ -18,11 +18,11 @@ const PHOTO = {
     ],
   },
   spm: {
-    read: 'Mg + 2HCl → MgCl₂ + H₂  (4.8 g Mg, RAM Mg = 24)',
+    read: 'x² − 4x − 12 = 0',
     first: [
-      { label: ['Find moles of Mg: n = m / MM', 'Cari mol Mg: n = jisim / JM'], next: 'photo_km_mol' },
-      { label: ['Multiply 4.8 g by 24 dm³', 'Darab 4.8 g dengan 24 dm³'], next: 'photo_km_slip' },
-      { label: ['No idea 😅', 'Tak tahu 😅'], next: 'photo_km_hint' },
+      { label: ['Factorise it', 'Faktorkan'], next: 'photo_q_factor' },
+      { label: ['Use the formula', 'Guna rumus'], next: 'photo_q_formula' },
+      { label: ['No idea 😅', 'Tak tahu 😅'], next: 'photo_q_hint' },
     ],
   },
   primary: {
@@ -54,10 +54,9 @@ export function suggestions(packId, lang) {
       t('What should I study today?', 'Apa patut saya belajar hari ini?'),
     ],
     spm: [
-      t('Quiz me on KSSM Kimia', 'Uji saya soalan Kimia KSSM'),
-      t('How do I tell Voltaic Cell vs Electrolytic Cell apart?', 'Macam mana nak bezakan Sel Kimia dan Sel Elektrolisis?'),
-      t('Why is exothermic ΔH negative when temperature goes up?', 'Kenapa eksotermik tanda ΔH negatif walaupun suhu naik?'),
-      t('How ready am I for SPM Kimia?', 'Sejauh mana saya bersedia untuk SPM Kimia?'),
+      t('How ready am I for SPM Maths?', 'Sejauh mana saya bersedia untuk SPM Matematik?'),
+      t('Why is minus times minus plus?', 'Kenapa negatif darab negatif jadi positif?'),
+      t('I’m stressed about SPM', 'Saya stres pasal SPM'),
     ],
   }
   return base[packId] || base.lower
@@ -78,6 +77,7 @@ export function reply(input, ctx) {
   if (raw.startsWith('__') && raw !== '__photo__') {
     const key = raw.slice(2)
     if (key === 'quiz') return quizReply(pack, t)
+    if (key === 'quiz_km') return quizReply(pack, t, 'km')
     const r = continuation(key, t, packId, name)
     if (r) return r
   }
@@ -126,18 +126,6 @@ export function reply(input, ctx) {
     }
   }
 
-  /* ---------- plan ---------- */
-  if (has(s, /(what|apa).*(study|learn|belajar|buat)|today|hari ini|plan|rancang/)) {
-    return {
-      replies: [
-        { text: t(`Here’s what I’d do today, ${name}:`, `Ini cadangan saya untuk hari ini, ${name}:`) },
-        { widget: { type: 'plan' } },
-        { text: t('It’s built from your mistakes this week, what’s fading from memory, and your teacher’s current topic.', 'Ia dibina daripada kesilapan kamu minggu ini, perkara yang semakin dilupakan, dan topik semasa guru kamu.') },
-      ],
-      chips: [{ label: t('Start it ▶', 'Mula ▶'), action: 'session' }, { label: t('Something shorter', 'Sesuatu yang lebih pendek'), send: '__short' }],
-    }
-  }
-
   /* ---------- Kimia: redox / voltaic vs electrolytic ---------- */
   if (has(s, /(redox|redoks|voltaic|elektrolisis|electrolysis|sel kimia|anod|katod|anode|cathode|e°|elektrod)/)) {
     return {
@@ -155,20 +143,34 @@ export function reply(input, ctx) {
       replies: [
         { text: t('Think of your bank account vs the shopkeeper! In an **exothermic** reaction, the chemicals **spend (release) heat** into the water — so the water thermometer goes **UP**, while the chemicals’ stored energy goes **DOWN** (`ΔH < 0`, negative).', 'Bayangkan akaun bank bahan kimia! Dalam tindak balas **eksotermik**, bahan kimia **membebaskan haba** ke dalam air — maka bacaan termometer air **NAIK**, tetapi kandungan tenaga bahan kimia **BERKURANG** (`ΔH < 0`, negatif).') },
       ],
-      chips: [{ label: t('Quiz me on Kimia', 'Uji saya soalan Kimia'), send: '__quiz' }],
+      chips: [{ label: t('Quiz me on Chemistry', 'Uji saya soalan Kimia'), send: '__quiz_km' }],
     }
   }
 
   /* ---------- Kimia: mole / acid / salt / organic / polymer / periodic / bond / rate ---------- */
-  if (has(s, /(mol|mole|stoikio|stoichio|asid|acid|alkali|garam|salt|ikatan|bond|karbon|alkana|alkena|alkohol|ester|polimer|polymer|kadar|collision|perlanggaran|jadual berkala|periodic|isotop|aloi|alloy|sabun|detergen)/)) {
+  if (has(s, /(kimia|chemistry|\bmol\b|\bmole\b|stoikio|stoichio|asid|acid|alkali|garam|\bsalt\b|ikatan|\bbond\b|karbon|alkana|alkena|alkohol|ester|polimer|polymer|kadar|collision|perlanggaran|jadual berkala|periodic|isotop|aloi|alloy|sabun|detergen)/)) {
+    if (has(s, /(quiz|uji|test me|soalan|question|latih)/)) return quizReply(pack, t, 'km')
     return {
       replies: [
-        { text: t(`Love this KSSM Kimia topic! Before I give you a full explanation, want a **30-second core rule** or an **exam-style practice question** to see where you stand?`, `Topik Kimia KSSM yang penting! Sebelum saya terangkan panjang lebar, kamu nak **ringkasan konsep utama 30 saat** atau **soalan gaya SPM** dulu?`) },
+        { text: t('Love this KSSM Chemistry topic! Before I give you a full explanation, want a **30-second core rule** or an **exam-style practice question** to see where you stand?', 'Topik Kimia KSSM yang sangat penting! Sebelum saya terangkan panjang lebar, kamu nak **peraturan teras 30 saat** atau **satu soalan gaya SPM** dahulu?') },
       ],
       chips: [
-        { label: t('Quiz me on this', 'Uji saya dulu'), send: '__quiz' },
-        { label: t('Give me the core idea', 'Beri konsep utama'), send: '__idea' },
+        { label: t('30-second core rule', 'Peraturan teras 30 saat'), send: '__km_idea' },
+        { label: t('3-step calculation recipe', 'Resipi 3 langkah pengiraan'), send: '__km_steps' },
+        { label: t('Quiz me on Chemistry', 'Uji saya soalan Kimia'), send: '__quiz_km' },
       ],
+    }
+  }
+
+  /* ---------- plan ---------- */
+  if (has(s, /(what|apa).*(study|learn|belajar|buat)|today|hari ini|plan|rancang/)) {
+    return {
+      replies: [
+        { text: t(`Here’s what I’d do today, ${name}:`, `Ini cadangan saya untuk hari ini, ${name}:`) },
+        { widget: { type: 'plan' } },
+        { text: t('It’s built from your mistakes this week, what’s fading from memory, and your teacher’s current topic.', 'Ia dibina daripada kesilapan kamu minggu ini, perkara yang semakin dilupakan, dan topik semasa guru kamu.') },
+      ],
+      chips: [{ label: t('Start it ▶', 'Mula ▶'), action: 'session' }, { label: t('Something shorter', 'Sesuatu yang lebih pendek'), send: '__short' }],
     }
   }
 
@@ -179,10 +181,10 @@ export function reply(input, ctx) {
       replies: [
         { widget: { type: 'exam' } },
         { text: ex?.spm
-          ? t('Honest take on **SPM Kimia (4541)**: **B+ now, A is very realistic**. Your fastest marks come from fixing mole ratios (F4 Ch 3) and cell polarity / ΔH signs (F5 Ch 1 & Ch 3).', 'Pandangan jujur untuk **SPM Kimia (4541)**: **B+ sekarang, gred A sangat realistik**. Markah paling cepat datang daripada memantapkan nisbah mol (T4 Bab 3) serta sel elektrokimia & tanda ΔH (T5 Bab 1 & 3).')
-          : t('You’re on track. Fixing Form 4 Mole Concept lifts 5 chapters at once.', 'Kamu di landasan yang betul. Memantapkan Konsep Mol T4 membantu 5 bab sekaligus.') },
+          ? t('Honest take: **B+ now, A− is realistic**. The fastest marks are in Quadratics (roots) and Matrices — both are about small, repeatable slips, not big gaps.', 'Pandangan jujur: **B+ sekarang, A− realistik**. Markah paling cepat ada dalam Kuadratik (punca) dan Matriks — kedua-duanya tentang silap kecil yang berulang, bukan jurang besar.')
+          : t('You’re on track. Two Form 1 gaps are holding back your Form 2 marks — fixing them lifts 3 chapters at once.', 'Kamu di landasan yang betul. Dua jurang Tingkatan 1 menahan markah Tingkatan 2 kamu — membaikinya meningkatkan 3 bab sekaligus.') },
       ],
-      chips: [{ label: t('Make me a 2-week Kimia plan', 'Buatkan pelan Kimia 2 minggu'), send: '__twoweek' }, { label: t('Start today’s session', 'Mula sesi hari ini'), action: 'session' }],
+      chips: [{ label: t('Make me a 2-week plan', 'Buatkan pelan 2 minggu'), send: '__twoweek' }, { label: t('Start today’s session', 'Mula sesi hari ini'), action: 'session' }],
     }
   }
 
@@ -239,11 +241,11 @@ export function reply(input, ctx) {
   }
 }
 
-function quizReply(pack, t) {
-  const pool = Object.values(pack.questions).filter((q) => (q.subj === 'km' || q.subj === 'mt') && !q.visualOptions && !q.shapeOptions && !q.word && !q.fig)
+function quizReply(pack, t, subj = 'mt') {
+  const pool = Object.values(pack.questions).filter((q) => q.subj === subj && !q.visualOptions && !q.shapeOptions && !q.word && !q.fig && !q.figure)
   const q = pool[Math.floor(Math.random() * pool.length)] || Object.values(pack.questions)[0]
   return {
-    replies: [{ text: t('Here’s a KSSM question. No pressure — wrong answers teach me more about how you think than right ones. 🙂', 'Ini satu soalan KSSM. Tiada tekanan — jawapan salah memberitahu saya lebih banyak tentang cara kamu berfikir. 🙂') }, { widget: { type: 'quiz', qid: q.id } }],
+    replies: [{ text: t('Here’s one. No pressure — wrong answers teach me more about you than right ones. 🙂', 'Ini satu soalan. Tiada tekanan — jawapan salah memberitahu saya lebih banyak tentang kamu. 🙂') }, { widget: { type: 'quiz', qid: q.id } }],
   }
 }
 
@@ -267,25 +269,21 @@ function continuation(key, t, packId, name) {
     case 'photo_done':
       return { replies: [{ text: t(`**x = 6** ✓ Check: \`3(6 − 2) = 12\` ✓\n\nNotice something, ${name}? You solved it — I only asked questions. 😎 I’ve added this to your Mistake Book as a “solved with guidance” item.`, `**x = 6** ✓ Semak: \`3(6 − 2) = 12\` ✓\n\nPerasan tak, ${name}? Kamu yang selesaikan — saya cuma bertanya. 😎 Saya tambah ini dalam Buku Silap sebagai item “selesai dengan bimbingan”.`) }], chips: [{ label: t('Give me a similar one', 'Beri soalan serupa'), send: '__quiz' }] }
 
-    /* photo — SPM Kimia */
-    case 'photo_km_mol':
-      return { replies: [{ text: t('Spot on! `n(Mg) = 4.8 / 24 = 0.20 mol`. Now look at `Mg + 2HCl → MgCl₂ + H₂`: how many moles of `H₂` are formed?', 'Tepat! `n(Mg) = 4.8 / 24 = 0.20 mol`. Sekarang lihat `Mg + 2HCl → MgCl₂ + H₂`: berapa mol `H₂` terhasil?') }], chips: [{ label: '0.20 mol (1 : 1)', send: '__photo_km_v' }, { label: '0.40 mol (1 : 2)', send: '__photo_km_ratio_slip' }], pending: 'photo' }
-    case 'photo_km_slip':
-      return { replies: [{ text: t('Careful — `24 dm³ mol⁻¹` multiplies **moles**, not grams! Convert `4.8 g` of Mg (`RAM = 24`) to moles first: `n = m / MM`.', 'Hati-hati — `24 dm³ mol⁻¹` didarab dengan **bilangan mol**, bukan gram! Tukar `4.8 g` Mg (`JAR = 24`) kepada mol dahulu: `n = jisim / JM`.') }], chips: [{ label: 'n = 4.8 / 24 = 0.20 mol', send: '__photo_km_mol' }], pending: 'photo' }
-    case 'photo_km_hint':
-      return { replies: [{ text: t('In KSSM Kimia calculations, Step 1 is almost always **convert given quantity → moles (n)**. Here you have `4.8 g` of Mg (`RAM = 24`).', 'Dalam pengiraan Kimia KSSM, Langkah 1 hampir sentiasa **tukar kuantiti diberi → bilangan mol (n)**. Di sini diberi `4.8 g` Mg (`JAR = 24`).') }], chips: [{ label: 'n = 4.8 / 24 = 0.20 mol', send: '__photo_km_mol' }], pending: 'photo' }
-    case 'photo_km_ratio_slip':
-      return { replies: [{ text: t('Watch that `2` in `2HCl` 👀 — it belongs to HCl, not H₂! Compare **only** `1 Mg` and `1 H₂`.', 'Hati-hati dengan `2` pada `2HCl` 👀 — itu milik HCl, bukan H₂! Bandingkan **hanya** `1 Mg` dan `1 H₂`.') }], chips: [{ label: '0.20 mol H₂', send: '__photo_km_v' }], pending: 'photo' }
-    case 'photo_km_v':
-      return { replies: [{ text: t('`0.20 mol H₂` ✓ Final step: volume of gas at room conditions (`24 dm³ mol⁻¹`)?', '`0.20 mol H₂` ✓ Langkah terakhir: isi padu gas pada keadaan bilik (`24 dm³ mol⁻¹`)?') }], chips: [{ label: '4.8 dm³', send: '__photo_km_done' }, { label: '0.20 dm³', send: '__photo_km_v_slip' }], pending: 'photo' }
-    case 'photo_km_v_slip':
-      return { replies: [{ text: t('Multiply moles by molar volume: `V = 0.20 × 24 dm³`.', 'Darab bilangan mol dengan isi padu molar: `V = 0.20 × 24 dm³`.') }], chips: [{ label: '4.8 dm³', send: '__photo_km_done' }], pending: 'photo' }
-    case 'photo_km_done':
-      return { replies: [{ text: t('**4.8 dm³** ✓ — full 3/3 SPM Paper 2 marks! You converted to moles, checked the 1:1 mole ratio, and converted to volume yourself. 💪', '**4.8 dm³** ✓ — 3/3 markah penuh Kertas 2 SPM! Kamu tukar kepada mol, semak nisbah 1:1, dan hitung isi padu sendiri. 💪') }], chips: [{ label: t('Another Kimia question', 'Satu lagi soalan Kimia'), send: '__quiz' }] }
-    case 'km_zn_ok':
-      return { replies: [{ text: t('✓ Yes! `E°(Zn) = −0.76 V` is more negative, so Zn donates electrons (oxidised) → **Anode (−)**, and `E°_cell = +0.34 − (−0.76) = +1.10 V`.', '✓ Tepat! `E°(Zn) = −0.76 V` lebih negatif, maka Zn derma elektron (pengoksidaan) → **Anod (−)**, dan `E°_sel = +0.34 − (−0.76) = +1.10 V`.') }], chips: [{ label: t('Quiz me on Redox', 'Uji saya tentang Redoks'), send: '__quiz' }] }
-    case 'km_zn_no':
-      return { replies: [{ text: t('Compare the `E°` numbers: `−0.76 V` (Zn) is more negative than `+0.34 V` (Cu). More negative `E°` = releases electrons = Oxidation = **Anode**!', 'Bandingkan nilai `E°`: `−0.76 V` (Zn) lebih negatif daripada `+0.34 V` (Cu). `E°` lebih negatif = derma elektron = Pengoksidaan = **Anod**!') }], chips: [{ label: t('Got it — Zinc is anode!', 'Faham — Zink ialah anod!'), send: '__km_zn_ok' }] }
+    /* photo — SPM */
+    case 'photo_q_factor':
+      return { replies: [{ text: t('Good choice for this one. Find two numbers: product **−12**, sum **−4**.', 'Pilihan baik untuk soalan ini. Cari dua nombor: hasil darab **−12**, hasil tambah **−4**.') }], chips: [{ label: '−6 and 2', send: '__photo_q2' }, { label: '6 and −2', send: '__photo_qx' }, { label: '−3 and 4', send: '__photo_qx' }], pending: 'photo' }
+    case 'photo_q_formula':
+      return { replies: [{ text: t('That always works! But check first: can it factorise? It’s quicker in Paper 1. Two numbers: product −12, sum −4?', 'Itu sentiasa berfungsi! Tapi semak dulu: boleh difaktorkan? Lebih cepat dalam Kertas 1. Dua nombor: hasil darab −12, hasil tambah −4?') }], chips: [{ label: '−6 and 2', send: '__photo_q2' }, { label: '6 and −2', send: '__photo_qx' }], pending: 'photo' }
+    case 'photo_q_hint':
+      return { replies: [{ text: t('It’s a quadratic = 0. First try factorising: two numbers that multiply to −12 and add to −4.', 'Ini kuadratik = 0. Cuba faktorkan dulu: dua nombor yang hasil darabnya −12 dan hasil tambahnya −4.') }], chips: [{ label: '−6 and 2', send: '__photo_q2' }, { label: '6 and −2', send: '__photo_qx' }], pending: 'photo' }
+    case 'photo_qx':
+      return { replies: [{ text: t('Product −12 ✓ but the sum is **+4**, not −4. Swap the signs?', 'Hasil darab −12 ✓ tapi hasil tambahnya **+4**, bukan −4. Tukar tanda?') }], chips: [{ label: '−6 and 2', send: '__photo_q2' }], pending: 'photo' }
+    case 'photo_q2':
+      return { replies: [{ text: t('So `(x − 6)(x + 2) = 0`. Now the roots — careful, this is the step you slip on most:', 'Jadi `(x − 6)(x + 2) = 0`. Sekarang puncanya — hati-hati, ini langkah yang paling kerap kamu tergelincir:') }], chips: [{ label: 'x = 6, x = −2', send: '__photo_q_done' }, { label: 'x = −6, x = 2', send: '__photo_q_slip' }], pending: 'photo' }
+    case 'photo_q_slip':
+      return { replies: [{ text: t('There it is 👀 — solve each bracket: `x − 6 = 0 → x = 6`. Don’t read it off.', 'Itu dia 👀 — selesaikan setiap kurungan: `x − 6 = 0 → x = 6`. Jangan baca terus.') }], chips: [{ label: 'x = 6, x = −2', send: '__photo_q_done' }], pending: 'photo' }
+    case 'photo_q_done':
+      return { replies: [{ text: t('**x = 6 or x = −2** ✓ — full marks. You did every step yourself. 💪', '**x = 6 atau x = −2** ✓ — markah penuh. Kamu buat setiap langkah sendiri. 💪') }], chips: [{ label: t('Another SPM-style one', 'Satu lagi gaya SPM'), send: '__quiz' }] }
 
     /* photo — primary */
     case 'photo_p_div':
@@ -323,9 +321,17 @@ function continuation(key, t, packId, name) {
     case 'twoweek':
       return { replies: [{ text: t('Done — 10 sessions over 2 weeks, 12 minutes each, with weekends off. I’ll adjust it every day based on how you do. It’s on your Home screen now.', 'Siap — 10 sesi dalam 2 minggu, 12 minit setiap satu, cuti hujung minggu. Saya akan laraskan setiap hari berdasarkan prestasi kamu. Ia kini di skrin Utama.') }] }
     case 'idea':
-      return { replies: [{ text: t('Core Kimia habit: connect **particles → moles / ions → macroscopic observation**. Write the balanced equation or half-equation first — 80% of SPM Kimia marks unlock right from that line!', 'Tabiat utama Kimia: hubungkan **zarah → mol / ion → pemerhatian fizik**. Tulis persamaan kimia atau setengah persamaan dahulu — 80% markah SPM Kimia bermula dari baris itu!') }], chips: [{ label: t('Show me the steps', 'Tunjuk langkah'), send: '__steps' }] }
+      return { replies: [{ text: t('Big idea: a formula is a machine. `y = 5 − 2x` takes x and gives y. Changing the subject builds the **reverse machine** — give it y, get x. Every step just undoes one thing the original machine did.', 'Idea utama: rumus ialah mesin. `y = 5 − 2x` ambil x dan beri y. Menukar perkara rumus membina **mesin terbalik** — beri y, dapat x. Setiap langkah cuma menyongsangkan satu perkara yang mesin asal buat.') }], chips: [{ label: t('Show me the steps', 'Tunjuk langkah'), send: '__steps' }] }
     case 'steps':
-      return { replies: [{ text: t('The 3-step Kimia calculation recipe: ① convert given data to **moles (n)** ② compare **mole ratio** from the balanced equation ③ convert to target mass, gas volume or ΔH (with unit!).', 'Resipi 3 langkah pengiraan Kimia: ① tukar maklumat diberi kepada **mol (n)** ② bandingkan **nisbah mol** daripada persamaan seimbang ③ tukar kepada jisim, isi padu gas atau ΔH (berserta unit!).') }], chips: [{ label: t('Quiz me', 'Uji saya'), send: '__quiz' }] }
+      return { replies: [{ text: t('The recipe: ① find what’s done to the letter ② undo the *last* thing first ③ do the same to both sides ④ check by plugging a number in.', 'Resipinya: ① cari apa yang dibuat pada huruf ② songsangkan perkara *terakhir* dahulu ③ buat perkara sama pada kedua-dua belah ④ semak dengan memasukkan nombor.') }], chips: [{ label: t('Quiz me', 'Uji saya'), send: '__quiz' }] }
+    case 'km_zn_ok':
+      return { replies: [{ text: t('✓ Yes! `E°(Zn) = −0.76 V` is more negative, so Zn donates electrons (oxidised) → **Anode (−)**, and `E°_cell = +0.34 − (−0.76) = +1.10 V`.', '✓ Tepat! `E°(Zn) = −0.76 V` lebih negatif, maka Zn derma elektron (pengoksidaan) → **Anod (−)**, dan `E°_sel = +0.34 − (−0.76) = +1.10 V`.') }], chips: [{ label: t('Quiz me on Redox', 'Uji saya tentang Redoks'), send: '__quiz_km' }] }
+    case 'km_zn_no':
+      return { replies: [{ text: t('Compare the `E°` numbers: `−0.76 V` (Zn) is more negative than `+0.34 V` (Cu). More negative `E°` = releases electrons = Oxidation = **Anode**!', 'Bandingkan nilai `E°`: `−0.76 V` (Zn) lebih negatif daripada `+0.34 V` (Cu). `E°` lebih negatif = derma elektron = Pengoksidaan = **Anod**!') }], chips: [{ label: t('Got it — Zinc is anode!', 'Faham — Zink ialah anod!'), send: '__km_zn_ok' }] }
+    case 'km_idea':
+      return { replies: [{ text: t('Core Chemistry habit: connect **particles → moles / ions → macroscopic observation**. Write the balanced equation or half-equation first — 80% of SPM Chemistry marks unlock right from that line!', 'Tabiat utama Kimia: hubungkan **zarah → mol / ion → pemerhatian fizik**. Tulis persamaan kimia atau setengah persamaan dahulu — 80% markah SPM Kimia bermula dari baris itu!') }], chips: [{ label: t('3-step calculation recipe', 'Resipi 3 langkah pengiraan'), send: '__km_steps' }] }
+    case 'km_steps':
+      return { replies: [{ text: t('The 3-step Chemistry calculation recipe: ① convert given data to **moles (n)** ② compare **mole ratio** from the balanced equation ③ convert to target mass, gas volume or ΔH (with unit!).', 'Resipi 3 langkah pengiraan Kimia: ① tukar maklumat diberi kepada **mol (n)** ② bandingkan **nisbah mol** daripada persamaan seimbang ③ tukar kepada jisim, isi padu gas atau ΔH (berserta unit!).') }], chips: [{ label: t('Quiz me on Chemistry', 'Uji saya soalan Kimia'), send: '__quiz_km' }] }
     case 'wording':
       return { replies: [{ text: t('Exam wording decoder: “make x the subject” = “get x alone on one side”. “Express” = “write in terms of”. Send me any wording that confuses you!', 'Penyahkod ayat peperiksaan: “ungkapkan x sebagai perkara rumus” = “asingkan x di satu sebelah”. Hantar apa-apa ayat yang mengelirukan!') }] }
     default:

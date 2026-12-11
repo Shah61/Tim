@@ -15,6 +15,18 @@ import { BAB2_QIDS, BAB2_SETS, BAB2_PRACTICE_QIDS } from './matterAtom.js'
 import { BAB7_FLASHCARDS, BAB7_DECKS } from './bab7Flashcards.js'
 import { BAB7_SPEED, BAB7_SPEED_SETS } from './bab7Speed.js'
 import { BAB7_QIDS, BAB7_SETS, BAB7_PRACTICE_QIDS } from './rateOfReaction.js'
+import { BAB1_FLASHCARDS, BAB1_DECKS } from './bab1Flashcards.js'
+import { BAB1_SPEED, BAB1_SPEED_SETS } from './bab1Speed.js'
+import { BAB1_QIDS, BAB1_SETS, BAB1_PRACTICE_QIDS } from './introChemistry.js'
+import { BAB8_FLASHCARDS, BAB8_DECKS } from './bab8Flashcards.js'
+import { BAB8_SPEED, BAB8_SPEED_SETS } from './bab8Speed.js'
+import { BAB8_QIDS, BAB8_SETS, BAB8_PRACTICE_QIDS } from './manufacturedSubstances.js'
+import { BAB12_FLASHCARDS, BAB12_DECKS } from './bab12Flashcards.js'
+import { BAB12_SPEED, BAB12_SPEED_SETS } from './bab12Speed.js'
+import { BAB12_QIDS, BAB12_SETS, BAB12_PRACTICE_QIDS } from './polymer.js'
+import { BAB13_FLASHCARDS, BAB13_DECKS } from './bab13Flashcards.js'
+import { BAB13_SPEED, BAB13_SPEED_SETS } from './bab13Speed.js'
+import { BAB13_QIDS, BAB13_SETS, BAB13_PRACTICE_QIDS } from './consumerChemistry.js'
 import { BAB9_FLASHCARDS, BAB9_DECKS } from './bab9Flashcards.js'
 import { BAB9_SPEED, BAB9_SPEED_SETS } from './bab9Speed.js'
 import { BAB9_QIDS, BAB9_SETS, BAB9_PRACTICE_QIDS } from './redoxEquilibrium.js'
@@ -69,7 +81,17 @@ export const KIMIA_CHAPTERS = [
     tp: 5,
     status: 'done',
     featured: true,
-    qs: ['k_f4_1'],
+    // Objective sets (whole chapter) + subtopic practice sets; a question is in one pool only.
+    objectiveSets: BAB1_SETS,
+    practiceQids: BAB1_PRACTICE_QIDS,
+    flashcards: { cards: BAB1_FLASHCARDS, decks: BAB1_DECKS, start: 'all' },
+    speed: {
+      title: L('Lab speed quiz', 'Kuiz pantas makmal'),
+      blurb: L('Chemical fields, variables, safety items, storage and disposal', 'Bidang bahan kimia, pemboleh ubah, alat keselamatan, penyimpanan dan pelupusan'),
+      sets: BAB1_SPEED_SETS,
+      items: BAB1_SPEED,
+    },
+    qs: BAB1_QIDS,
     lesson: 'mole',
     sps: [
       sp('1.1', 'Development in Chemistry Field and Its Importance in Daily Life', 'Perkembangan Bidang Kimia dan Kepentingannya dalam Kehidupan',
@@ -395,7 +417,16 @@ export const KIMIA_CHAPTERS = [
     tp: 4,
     status: 'done',
     featured: true,
-    qs: ['k_f4_8'],
+    objectiveSets: BAB8_SETS,
+    practiceQids: BAB8_PRACTICE_QIDS,
+    flashcards: { cards: BAB8_FLASHCARDS, decks: BAB8_DECKS, start: 'all' },
+    speed: {
+      title: L('Materials speed quiz', 'Kuiz pantas bahan'),
+      blurb: L('Alloys, glass, ceramics and composites', 'Aloi, kaca, seramik dan komposit'),
+      sets: BAB8_SPEED_SETS,
+      items: BAB8_SPEED,
+    },
+    qs: BAB8_QIDS,
     lesson: 'mole',
     sps: [
       sp('8.1', 'Alloy and Its Importance', 'Aloi dan Kepentingannya',
@@ -562,7 +593,16 @@ export const KIMIA_CHAPTERS = [
     tp: 4,
     status: 'done',
     featured: true,
-    qs: ['k_f5_4'],
+    objectiveSets: BAB12_SETS,
+    practiceQids: BAB12_PRACTICE_QIDS,
+    flashcards: { cards: BAB12_FLASHCARDS, decks: BAB12_DECKS, start: 'all' },
+    speed: {
+      title: L('Polymer speed quiz', 'Kuiz pantas polimer'),
+      blurb: L('Polymer types, monomers, latex and rubbers', 'Jenis polimer, monomer, lateks dan getah'),
+      sets: BAB12_SPEED_SETS,
+      items: BAB12_SPEED,
+    },
+    qs: BAB12_QIDS,
     lesson: 'mole',
     sps: [
       sp('4.1', 'Polymer', 'Polimer',
@@ -592,7 +632,16 @@ export const KIMIA_CHAPTERS = [
     tp: 4,
     status: 'done',
     featured: true,
-    qs: ['k_f5_5'],
+    objectiveSets: BAB13_SETS,
+    practiceQids: BAB13_PRACTICE_QIDS,
+    flashcards: { cards: BAB13_FLASHCARDS, decks: BAB13_DECKS, start: 'all' },
+    speed: {
+      title: L('Consumer chemistry speed quiz', 'Kuiz pantas kimia konsumer'),
+      blurb: L('Food additives, medicines, soap vs detergent and fatty acids', 'Bahan tambah makanan, ubat, sabun lwn detergen dan asid lemak'),
+      sets: BAB13_SPEED_SETS,
+      items: BAB13_SPEED,
+    },
+    qs: BAB13_QIDS,
     lesson: 'mole',
     sps: [
       sp('5.1', 'Oils and Fats', 'Minyak dan Lemak',

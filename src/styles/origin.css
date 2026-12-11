@@ -138,3 +138,17 @@ svg path[fill="#263C94"], svg circle[fill="#BF492C"] { fill: #0E4F3D; }
 .notes-panel .np-points li { padding-left: 16px; font-size: 13.5px; color: rgba(255, 255, 255, .78); }
 .notes-panel .np-points li::before { display: block; }
 @media (max-width: 1320px) { .demo-panel { width: 300px; } }
+
+/* ---- brighter surroundings ----
+   After the main merge the window around the app turned a dull grey-beige
+   (#E9E5DA) and the demo stage a dotted grey. Paint both in the app's own
+   warm paper so the whole window reads as one bright page again. */
+body, .app-shell { background: var(--paper); }
+.app-shell .screen { box-shadow: none !important; }
+.stage {
+  background:
+    radial-gradient(1200px 700px at 50% 108%, rgba(210, 244, 108, 0.45), transparent 60%),
+    radial-gradient(900px 600px at 15% -10%, rgba(255, 255, 255, 0.85), transparent 60%),
+    var(--paper);
+}
+.stage::before { opacity: .45; }

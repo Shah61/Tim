@@ -11,7 +11,7 @@ const PERSONA_LIST = [
   { pack: 'tunas', name: 'Aisyah', label: 'Tahun 2', mode: 'Tunas · age 8', emoji: 'A', bg: '#DBE3D7' },
   { pack: 'primary', name: 'Hana', label: 'Tahun 4', mode: 'Jelajah · age 10', emoji: 'H', bg: '#DADDF1' },
   { pack: 'lower', name: 'Aiman', label: 'Tingkatan 2', mode: 'Fokus · age 14', emoji: 'A', bg: '#E8DDC8' },
-  { pack: 'spm', name: 'Aiman', label: 'Tingkatan 5', mode: 'Fokus · SPM · age 17', emoji: 'A', bg: '#F1CBB9' },
+  { pack: 'spm', name: 'Meow', label: 'Tingkatan 5', mode: 'Fokus · SPM · age 17', emoji: 'K', bg: '#F1CBB9' },
 ]
 
 export function useDemoJumps() {

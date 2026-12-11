@@ -5,6 +5,7 @@ import { Fragment } from 'react'
  *  {a}/{b}  → stacked fraction
  *  single latin letters → italic variables
  *  √(…)     → radical with overline
+ *  a^{…}    → raised index (may hold {1}/{n}, letters, signs)
  *  [a, b; c, d] → matrix (rows split by “;”)
  *  prose    → flows inline inside a sentence instead of a flex row
  */
@@ -81,6 +82,16 @@ function parse(s, up = false, prose = false) {
         continue
       }
     }
+    // a^{m + n}, 8^{{2}/{3}}: a raised index (may hold a fraction or letters)
+    if (ch === '^' && s[i + 1] === '{') {
+      const g = readGroup(s, i + 1)
+      if (g) {
+        flush()
+        out.push(<sup className="mt-sup" key={'p' + i}>{parse(g.body, up, prose)}</sup>)
+        i = g.end
+        continue
+      }
+    }
     if (ch === '_' && /[A-Za-z0-9]/.test(s[i + 1] || '')) {
       flush()
       out.push(<sub className="mt-sub" key={'s' + i}>{s[i + 1]}</sub>)
@@ -125,6 +136,8 @@ const WORDS = /^(or|atau|and|dan|vs|of|RM|kg|cm|g|s|J|V|M|L|H|C|N|O|F|P|S|K|I|B|
 function vars(text, keyBase, up, prose) {
   // italicise standalone single letters (variables like x, y, n, m) — keep chemical elements, units and answer labels upright
   if (/^\s*[A-E]\s*$/.test(text)) return [<Fragment key={keyBase}>{text}</Fragment>] // an answer label
+  // labels from a table ("P", "P and R", "Q, R dan S sahaja") are names, not variables
+  if (/^\s*[A-Z](\s*(,|&|and|dan|or|atau)\s*[A-Z])*(\s+(only|sahaja))?\s*$/.test(text)) return [<Fragment key={keyBase}>{text}</Fragment>]
   const parts = text.split(/([A-Za-z]+)/)
   return parts.map((p, k) => {
     const next = parts[k + 1] || ''
@@ -159,6 +172,7 @@ function upright(parts, k) {
 export function speakable(s) {
   return String(s ?? '')
     .replace(/\{([^{}]*)\}\/\{([^{}]*)\}/g, '$1/$2')
+    .replace(/\^\{([^{}]*)\}/g, ' to the power $1 ')
     .replace(/[[\]]/g, ' ')
     .replace(/;/g, ',')
 }

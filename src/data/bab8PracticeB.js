@@ -1,0 +1,221 @@
+import { q, tbl } from './bab8q.js'
+
+/* Bab 8 · Subtopic practice, 8.3 (b8_45 – b8_59) and 8.4 (b8_60 – b8_74). Never in an objective set. */
+
+export const BAB8_PRACTICE_B = Object.fromEntries([
+  /* =================== 8.3 Composition of ceramics and their uses =================== */
+  q('b8_45', '8.3', 'refresh', ['8.3 Ceramic materials', '8.3 Bahan seramik'],
+    ['Which substance is used to make **ceramics**?', 'Bahan manakah digunakan untuk membuat **seramik**?'],
+    [['Aluminium oxide, Al₂O₃', 'Aluminium oksida, Al₂O₃'], ['Polyethene', 'Polietena'], ['Pure copper', 'Kuprum tulen'], ['Glucose', 'Glukosa']],
+    [['Ceramics are inorganic and non-metallic.', 'Seramik ialah bahan bukan organik dan bukan logam.'], ['Many ceramics are oxides, carbides or nitrides.', 'Banyak seramik ialah oksida, karbida atau nitrida.']],
+    ['**Aluminium oxide** is a ceramic material, like titanium carbide and silicon carbide. Polyethene and glucose are organic, and pure copper is a metal.', '**Aluminium oksida** ialah bahan seramik, seperti titanium karbida dan silikon karbida. Polietena dan glukosa ialah bahan organik, dan kuprum tulen ialah logam.']),
+
+  q('b8_46', '8.3', 'refresh', ['8.3 Properties of ceramics', '8.3 Sifat seramik'],
+    ['Which is **not** a basic property of ceramics?', 'Yang manakah **bukan** sifat asas seramik?'],
+    [['Ductile and malleable', 'Mulur dan boleh ditempa'], ['Hard and strong', 'Keras dan kuat'], ['High heat resistance', 'Rintangan haba yang tinggi'], ['Electrical insulator', 'Penebat elektrik']],
+    [['Ceramics break rather than bend.', 'Seramik pecah, bukan membengkok.'], ['Ductile and malleable describe pure metals.', 'Mulur dan boleh ditempa menghuraikan logam tulen.']],
+    ['Ceramics are **hard and strong, heat-resistant, heat and electrical insulators, chemically inert** and **brittle**. Being ductile and malleable is a property of **pure metals**.', 'Seramik **keras dan kuat, tahan haba, penebat haba dan elektrik, lengai secara kimia** dan **mudah pecah**. Mulur dan boleh ditempa ialah sifat **logam tulen**.']),
+
+  q('b8_47', '8.3', 'advance', ['8.3 Why ceramics melt at high temperature', '8.3 Mengapa seramik melebur pada suhu tinggi'],
+    ['Why do ceramics melt only at **very high temperatures**?', 'Mengapakah seramik hanya melebur pada **suhu yang sangat tinggi**?'],
+    [
+      ['Their atoms are held by strong covalent and ionic bonds', 'Atomnya diikat oleh ikatan kovalen dan ikatan ion yang kuat'],
+      ['Their molecules are held by weak van der Waals forces', 'Molekulnya diikat oleh daya van der Waals yang lemah'],
+      ['They contain free electrons', 'Ia mengandungi elektron bebas'],
+      ['Their atoms are arranged in neat layers', 'Atomnya tersusun dalam lapisan teratur'],
+    ],
+    [['A lot of heat is needed to break the bonds.', 'Banyak haba diperlukan untuk memutuskan ikatan.'], ['Ceramics are like giant structures.', 'Seramik seperti struktur gergasi.']],
+    ['Ceramic atoms are held by **strong covalent and ionic bonds**, so a lot of heat energy is needed to break them. Weak forces would give a low melting point; free electrons and neat layers describe metals.', 'Atom seramik diikat oleh **ikatan kovalen dan ion yang kuat**, jadi banyak tenaga haba diperlukan untuk memutuskannya. Daya lemah memberi takat lebur rendah; elektron bebas dan lapisan teratur menghuraikan logam.']),
+
+  q('b8_48', '8.3', 'refresh', ['8.3 Ceramics as insulators', '8.3 Seramik sebagai penebat'],
+    ['Why are ceramics **electrical insulators**?', 'Mengapakah seramik ialah **penebat elektrik**?'],
+    [['Their electrons are not free to move', 'Elektronnya tidak bebas bergerak'], ['They contain too many free ions', 'Ia mengandungi terlalu banyak ion bebas'], ['They are always wet', 'Ia sentiasa basah'], ['Their atoms slide easily', 'Atomnya mudah menggelongsor']],
+    [['A current needs moving charged particles.', 'Arus memerlukan zarah bercas yang bergerak.'], ['In a ceramic, electrons are held tightly in bonds.', 'Dalam seramik, elektron dipegang kuat dalam ikatan.']],
+    ['In ceramics the **electrons are not free to move**, so they cannot conduct electricity or heat. That is why ceramics insulate high-voltage lines at power stations.', 'Dalam seramik **elektron tidak bebas bergerak**, jadi ia tidak dapat mengkonduksikan elektrik atau haba. Sebab itu seramik menebat talian voltan tinggi di stesen jana kuasa.']),
+
+  q('b8_49', '8.3', 'refresh', ['8.3 Traditional ceramics', '8.3 Seramik tradisional'],
+    ['**Traditional ceramics** are made from clay such as kaolin. What are they used for?', '**Seramik tradisional** diperbuat daripada tanah liat seperti kaolin. Apakah kegunaannya?'],
+    [['Bricks, pottery and plates', 'Batu-bata, tembikar dan pinggan mangkuk'], ['Brake discs and cutting discs', 'Cakera brek dan cakera pemotong'], ['Dental implants', 'Implan gigi'], ['Superconducting magnets', 'Magnet superkonduktor']],
+    [['These are the everyday ceramics people have made for centuries.', 'Ini ialah seramik harian yang dihasilkan sejak berabad-abad.'], ['Clay is mixed with water, shaped and fired.', 'Tanah liat dicampur air, dibentuk dan dibakar.']],
+    ['Traditional ceramics from clay are used for **bricks, pottery and crockery**. Brake discs, cutting discs, implants and superconductors use **advanced ceramics**.', 'Seramik tradisional daripada tanah liat digunakan untuk **batu-bata, tembikar dan pinggan mangkuk**. Cakera brek, cakera pemotong, implan dan superkonduktor menggunakan **seramik termaju**.']),
+
+  q('b8_50', '8.3', 'refresh', ['8.3 Advanced ceramics', '8.3 Seramik termaju'],
+    ['**Advanced ceramics** are made from which substances?', '**Seramik termaju** diperbuat daripada bahan apakah?'],
+    [['Inorganic substances such as oxides, carbides and nitrides', 'Bahan bukan organik seperti oksida, karbida dan nitrida'], ['Clay mixed with water only', 'Tanah liat yang dicampur dengan air sahaja'], ['Long-chain polymers', 'Polimer berantai panjang'], ['Pure metals', 'Logam tulen']],
+    [['They are newer and tougher than clay ceramics.', 'Ia lebih baharu dan lebih tahan daripada seramik tanah liat.'], ['Silicon carbide and tungsten carbide are examples.', 'Silikon karbida dan tungsten karbida ialah contohnya.']],
+    ['Advanced ceramics are made from **oxides, carbides and nitrides**. They have higher heat and abrasion resistance, are more chemically inert and can be superconducting. Clay makes traditional ceramics.', 'Seramik termaju diperbuat daripada **oksida, karbida dan nitrida**. Ia mempunyai rintangan haba dan lelasan yang lebih tinggi, lebih lengai secara kimia dan boleh bersifat superkonduktor. Tanah liat menghasilkan seramik tradisional.']),
+
+  q('b8_51', '8.3', 'refresh', ['8.3 Silicon carbide', '8.3 Silikon karbida'],
+    ['Silicon carbide is used to make **cutting discs**. Which property makes it suitable?', 'Silikon karbida digunakan untuk membuat **cakera pemotong**. Sifat manakah menjadikannya sesuai?'],
+    [['It is very hard and strong', 'Ia sangat keras dan kuat'], ['It is soft and flexible', 'Ia lembut dan fleksibel'], ['It conducts electricity', 'Ia mengkonduksikan elektrik'], ['It is transparent', 'Ia lut sinar']],
+    [['A cutting disc must cut through harder materials.', 'Cakera pemotong mesti memotong bahan yang keras.'], ['Silicon carbide is as hard as diamond.', 'Silikon karbida sekeras berlian.']],
+    ['Silicon carbide is **very hard and strong**, so it can cut other materials. It is not soft, does not conduct, and is opaque.', 'Silikon karbida **sangat keras dan kuat**, jadi ia boleh memotong bahan lain. Ia tidak lembut, tidak mengkonduksi dan tidak lut sinar.']),
+
+  q('b8_52', '8.3', 'refresh', ['8.3 Tungsten carbide', '8.3 Tungsten karbida'],
+    ['Why is **tungsten carbide** used to make rings?', 'Mengapakah **tungsten karbida** digunakan untuk membuat cincin?'],
+    [['It is hard and resists abrasion (scratching)', 'Ia keras dan tahan lelasan (calar)'], ['It is a superconductor at room temperature', 'Ia superkonduktor pada suhu bilik'], ['It is soft and easy to bend', 'Ia lembut dan mudah dibengkokkan'], ['It dissolves slowly in sweat', 'Ia larut perlahan dalam peluh']],
+    [['A ring rubs against many surfaces every day.', 'Cincin bergeser dengan banyak permukaan setiap hari.'], ['It should stay shiny and unscratched.', 'Ia patut kekal berkilat dan tidak bercalar.']],
+    ['Tungsten carbide is **hard and abrasion-resistant**, so a ring made from it hardly scratches. It is not a room-temperature superconductor, not soft and is chemically inert.', 'Tungsten karbida **keras dan tahan lelasan**, jadi cincin daripadanya hampir tidak bercalar. Ia bukan superkonduktor pada suhu bilik, tidak lembut dan lengai secara kimia.']),
+
+  q('b8_53', '8.3', 'advance', ['8.3 Classifying ceramics', '8.3 Mengelaskan seramik'],
+    ['**Table 1** shows four ceramic products, P, Q, R and S. Which two are **advanced ceramics**?', '**Jadual 1** menunjukkan empat produk seramik, P, Q, R dan S. Dua yang manakah **seramik termaju**?'],
+    [['Q and S', 'Q dan S'], ['P and R', 'P dan R'], ['P and Q', 'P dan Q'], ['R and S', 'R dan S']],
+    [['Traditional ceramics are made from clay.', 'Seramik tradisional diperbuat daripada tanah liat.'], ['Which products need carbides?', 'Produk manakah memerlukan karbida?']],
+    ['**Q** (silicon carbide brake disc) and **S** (tungsten carbide ring) are **advanced ceramics**. P (brick) and R (clay pot) are traditional ceramics made from clay.', '**Q** (cakera brek silikon karbida) dan **S** (cincin tungsten karbida) ialah **seramik termaju**. P (batu-bata) dan R (periuk tanah) ialah seramik tradisional daripada tanah liat.'],
+    { figure: tbl([['Product', 'Produk'], ['Made from', 'Diperbuat daripada']], [
+      ['P', ['Brick: fired clay', 'Batu-bata: tanah liat yang dibakar']],
+      ['Q', ['Brake disc: silicon carbide', 'Cakera brek: silikon karbida']],
+      ['R', ['Pot: kaolin clay', 'Periuk: tanah liat kaolin']],
+      ['S', ['Ring: tungsten carbide', 'Cincin: tungsten karbida']],
+    ]) }),
+
+  q('b8_54', '8.3', 'refresh', ['8.3 Uses of ceramics', '8.3 Kegunaan seramik'],
+    ['Which ceramic is used in **dental implants**?', 'Seramik manakah digunakan dalam **implan gigi**?'],
+    [['Zirconia', 'Zirkonia'], ['Kaolin clay', 'Tanah liat kaolin'], ['Silicon carbide', 'Silikon karbida'], ['Fused silica', 'Silika terlakur']],
+    [['It is a medical use of ceramics.', 'Ia kegunaan seramik dalam perubatan.'], ['Alumina is used for knee bones; another oxide for teeth.', 'Alumina digunakan untuk tulang lutut; satu oksida lain untuk gigi.']],
+    ['**Zirconia** ceramic is used for **dental implants**, and alumina for artificial knee bones. Kaolin is for pottery, silicon carbide for brake and cutting discs, and fused silica is a glass.', 'Seramik **zirkonia** digunakan untuk **implan gigi**, dan alumina untuk tulang lutut tiruan. Kaolin untuk tembikar, silikon karbida untuk cakera brek dan pemotong, dan silika terlakur ialah kaca.']),
+
+  q('b8_55', '8.3', 'refresh', ['8.3 Uses of ceramics', '8.3 Kegunaan seramik'],
+    ['Ceramics are used in **MRI machines** in hospitals. Which property is used?', 'Seramik digunakan dalam **mesin MRI** di hospital. Sifat manakah digunakan?'],
+    [['Superconductivity', 'Superkonduktiviti'], ['Transparency', 'Kelutsinaran'], ['Low melting point', 'Takat lebur rendah'], ['Ductility', 'Kemuluran']],
+    [['MRI needs very strong magnets.', 'MRI memerlukan magnet yang sangat kuat.'], ['Some advanced ceramics carry current with zero resistance when cold.', 'Sesetengah seramik termaju membawa arus tanpa rintangan apabila sejuk.']],
+    ['Advanced ceramics with **superconductivity** make the powerful magnets in **MRI** machines. Ceramics are not transparent, have high melting points and are brittle, not ductile.', 'Seramik termaju dengan **superkonduktiviti** menghasilkan magnet kuat dalam mesin **MRI**. Seramik tidak lut sinar, mempunyai takat lebur tinggi dan rapuh, bukan mulur.']),
+
+  q('b8_56', '8.3', 'refresh', ['8.3 Uses of ceramics', '8.3 Kegunaan seramik'],
+    ['Ceramic parts are fitted where high-voltage lines meet the pylons at a power station. Why?', 'Bahagian seramik dipasang di tempat talian voltan tinggi bertemu dengan menara di stesen jana kuasa. Mengapa?'],
+    [['Ceramics are electrical insulators', 'Seramik ialah penebat elektrik'], ['Ceramics conduct electricity well', 'Seramik mengkonduksikan elektrik dengan baik'], ['Ceramics are ductile', 'Seramik mulur'], ['Ceramics are magnetic', 'Seramik bersifat magnet']],
+    [['The current must not leak into the pylon.', 'Arus tidak boleh bocor ke menara.'], ['The electrons in ceramics are not free to move.', 'Elektron dalam seramik tidak bebas bergerak.']],
+    ['Ceramics are **electrical insulators**, so they stop current flowing from the cables into the pylon. They do not conduct, are brittle and are not magnetic.', 'Seramik ialah **penebat elektrik**, jadi ia menghalang arus mengalir dari kabel ke menara. Ia tidak mengkonduksi, rapuh dan tidak bersifat magnet.']),
+
+  q('b8_57', '8.3', 'advance', ['8.3 Applying ceramic properties', '8.3 Mengaplikasi sifat seramik'],
+    ['Silicon carbide is as hard as diamond. Can it be used to make **drinking glasses**?', 'Silikon karbida sekeras berlian. Bolehkah ia digunakan untuk membuat **gelas minuman**?'],
+    [['No, because it is not transparent', 'Tidak, kerana ia tidak lut sinar'], ['Yes, because it is very hard', 'Ya, kerana ia sangat keras'], ['Yes, because it conducts heat well', 'Ya, kerana ia mengkonduksikan haba dengan baik'], ['No, because it melts in hot drinks', 'Tidak, kerana ia melebur dalam minuman panas']],
+    [['What do you need to see in a drinking glass?', 'Apakah yang perlu anda lihat dalam gelas minuman?'], ['Silicon carbide melts at about 2700 °C.', 'Silikon karbida melebur pada kira-kira 2700 °C.']],
+    ['Silicon carbide is hard but **opaque**, so you could not see the drink. It does not melt in hot drinks (it melts at about 2700 °C), and hardness alone does not make it suitable.', 'Silikon karbida keras tetapi **tidak lut sinar**, jadi minuman tidak dapat dilihat. Ia tidak melebur dalam minuman panas (melebur pada kira-kira 2700 °C), dan kekerasan sahaja tidak menjadikannya sesuai.']),
+
+  q('b8_58', '8.3', 'advance', ['8.3 Ceramics in houses', '8.3 Seramik dalam rumah'],
+    ['**Table 1** shows ceramic materials used in a house. Which **property** of ceramics makes them suitable for kitchen wall tiles?', '**Jadual 1** menunjukkan bahan seramik yang digunakan dalam rumah. **Sifat** seramik manakah menjadikannya sesuai untuk jubin dinding dapur?'],
+    [['Heat resistant and chemically inert', 'Tahan haba dan lengai secara kimia'], ['Ductile and malleable', 'Mulur dan boleh ditempa'], ['Good conductor of electricity', 'Konduktor elektrik yang baik'], ['Soft and absorbent', 'Lembut dan menyerap']],
+    [['A kitchen wall faces heat, steam and cleaning liquids.', 'Dinding dapur terdedah kepada haba, wap dan cecair pencuci.'], ['Tiles must not change when they get hot or wet.', 'Jubin tidak boleh berubah apabila panas atau basah.']],
+    ['Ceramic tiles are **heat-resistant**, **hard** and **chemically inert**, so heat, steam and cleaners do not damage them. Ceramics are not ductile, do not conduct and are not soft.', 'Jubin seramik **tahan haba**, **keras** dan **lengai secara kimia**, jadi haba, wap dan bahan pencuci tidak merosakkannya. Seramik tidak mulur, tidak mengkonduksi dan tidak lembut.'],
+    { figure: tbl([['Part of the house', 'Bahagian rumah'], ['Ceramic used', 'Seramik yang digunakan']], [
+      [['Walls', 'Dinding'], ['Bricks', 'Batu-bata']],
+      [['Kitchen wall', 'Dinding dapur'], ['Glazed tiles', 'Jubin berkaca']],
+      [['Roof', 'Bumbung'], ['Clay roof tiles', 'Genting tanah liat']],
+      [['Bathroom', 'Bilik air'], ['Sink and toilet bowl', 'Singki dan mangkuk tandas']],
+    ]) }),
+
+  q('b8_59', '8.3', 'refresh', ['8.3 Clay', '8.3 Tanah liat'],
+    ['Some clay is **brown** instead of white like pure kaolin. Which ion gives clay its brown colour?', 'Sesetengah tanah liat berwarna **perang** dan bukan putih seperti kaolin tulen. Ion manakah memberi warna perang kepada tanah liat?'],
+    ['Fe³⁺', 'Na⁺', 'Al³⁺', 'Ca²⁺'],
+    [['Kaolin is Al₂O₃.2SiO₂.2H₂O and is white.', 'Kaolin ialah Al₂O₃.2SiO₂.2H₂O dan berwarna putih.'], ['Rust is the same colour.', 'Karat juga berwarna sama.']],
+    ['Iron(III) ions, **Fe³⁺**, give clay its brown colour. Na⁺, Al³⁺ and Ca²⁺ compounds are white; Al³⁺ is already in white kaolin.', 'Ion ferum(III), **Fe³⁺**, memberi warna perang kepada tanah liat. Sebatian Na⁺, Al³⁺ dan Ca²⁺ berwarna putih; Al³⁺ memang terdapat dalam kaolin putih.']),
+
+  /* =================== 8.4 Composite materials and their importance =================== */
+  q('b8_60', '8.4', 'refresh', ['8.4 Meaning of composite', '8.4 Maksud bahan komposit'],
+    ['What is a **composite material**?', 'Apakah **bahan komposit**?'],
+    [
+      ['A combination of two or more non-homogeneous substances: a matrix and a strengthening substance', 'Gabungan dua atau lebih bahan yang bukan homogen: bahan matriks dan bahan pengukuhan'],
+      ['A mixture of two or more elements in which the main element is a metal', 'Campuran dua atau lebih unsur yang mana unsur utamanya ialah logam'],
+      ['A solid made only of clay fired at high temperature', 'Pepejal yang terdiri daripada tanah liat yang dibakar pada suhu tinggi sahaja'],
+      ['A single pure substance with special properties', 'Satu bahan tulen dengan sifat istimewa'],
+    ],
+    [['Wood and reinforced concrete are examples.', 'Kayu dan konkrit diperkukuhkan ialah contohnya.'], ['It has two different roles: binding and strengthening.', 'Ia mempunyai dua peranan berbeza: mengikat dan mengukuhkan.']],
+    ['A composite combines **two or more non-homogeneous** substances: a **matrix** that surrounds and binds, and a **strengthening substance**. The result has better properties than either part. A metal-based mixture is an alloy.', 'Komposit menggabungkan **dua atau lebih bahan bukan homogen**: **matriks** yang mengelilingi dan mengikat, dan **bahan pengukuhan**. Hasilnya mempunyai sifat yang lebih baik daripada setiap komponen. Campuran berasaskan logam ialah aloi.']),
+
+  q('b8_61', '8.4', 'refresh', ['8.4 Matrix substance', '8.4 Bahan matriks'],
+    ['What is the function of the **matrix substance** in a composite?', 'Apakah fungsi **bahan matriks** dalam bahan komposit?'],
+    [['To surround and bind the strengthening substance together', 'Untuk mengelilingi dan mengikat bahan pengukuhan bersama'], ['To conduct electricity through the composite', 'Untuk mengkonduksikan elektrik melalui komposit'], ['To make the composite transparent', 'Untuk menjadikan komposit lut sinar'], ['To react with the strengthening substance to form a compound', 'Untuk bertindak balas dengan bahan pengukuhan membentuk sebatian']],
+    [['Think of concrete around steel bars.', 'Fikirkan konkrit di sekeliling tetulang keluli.'], ['The matrix holds everything in place.', 'Matriks memegang semuanya pada tempatnya.']],
+    ['The matrix **surrounds and binds** the strengthening substance together, like concrete around steel bars or lignin around cellulose fibres. The two parts do not react to form a compound.', 'Matriks **mengelilingi dan mengikat** bahan pengukuhan bersama, seperti konkrit di sekeliling tetulang keluli atau lignin di sekeliling gentian selulosa. Kedua-dua bahagian tidak bertindak balas membentuk sebatian.']),
+
+  q('b8_62', '8.4', 'refresh', ['8.4 Natural composites', '8.4 Komposit semula jadi'],
+    ['**Wood** is a natural composite. What is its **strengthening substance**?', '**Kayu** ialah bahan komposit semula jadi. Apakah **bahan pengukuhannya**?'],
+    [['Cellulose fibres', 'Gentian selulosa'], ['Lignin', 'Lignin'], ['Steel bars', 'Tetulang keluli'], ['Glass fibres', 'Gentian kaca']],
+    [['Wood has long fibres held together by a binding substance.', 'Kayu mempunyai gentian panjang yang diikat oleh bahan pengikat.'], ['Lignin is the binder.', 'Lignin ialah pengikat.']],
+    ['In wood, **cellulose fibres** are the strengthening substance and **lignin** is the matrix that binds them. Steel bars and glass fibres strengthen man-made composites.', 'Dalam kayu, **gentian selulosa** ialah bahan pengukuhan dan **lignin** ialah matriks yang mengikatnya. Tetulang keluli dan gentian kaca mengukuhkan komposit buatan manusia.']),
+
+  q('b8_63', '8.4', 'refresh', ['8.4 Natural composites', '8.4 Komposit semula jadi'],
+    ['**Teeth** are a natural composite. What are they made of?', '**Gigi** ialah bahan komposit semula jadi. Ia terdiri daripada apa?'],
+    [['Hydroxyapatite and collagen', 'Hidroksiapatit dan kolagen'], ['Lignin and cellulose', 'Lignin dan selulosa'], ['Silica and boron oxide', 'Silika dan boron oksida'], ['Plastic and glass fibre', 'Plastik dan gentian kaca']],
+    [['One part is a hard mineral; the other is a protein.', 'Satu bahagian ialah mineral keras; satu lagi ialah protein.'], ['Lignin and cellulose make up wood.', 'Lignin dan selulosa membentuk kayu.']],
+    ['Teeth are a composite of **hydroxyapatite** (a hard mineral) and **collagen** (a protein). Lignin and cellulose make wood, and plastic with glass fibre makes fibreglass.', 'Gigi ialah komposit **hidroksiapatit** (mineral keras) dan **kolagen** (protein). Lignin dan selulosa membentuk kayu, dan plastik dengan gentian kaca membentuk kaca gentian.']),
+
+  q('b8_64', '8.4', 'refresh', ['8.4 Fibreglass', '8.4 Kaca gentian'],
+    ['Which item is made of **fibreglass**?', 'Barang manakah diperbuat daripada **kaca gentian**?'],
+    [['Safety helmet', 'Topi keledar'], ['Bridge pillar', 'Tiang jambatan'], ['Camera lens that darkens in sunlight', 'Kanta kamera yang menjadi gelap di bawah cahaya matahari'], ['Telephone data cable', 'Kabel data telefon']],
+    [['Fibreglass is plastic strengthened with glass fibres.', 'Kaca gentian ialah plastik yang diperkukuh dengan gentian kaca.'], ['It is light, strong and tough.', 'Ia ringan, kuat dan tahan lasak.']],
+    ['Fibreglass makes **helmets**, car bumpers, printed circuit boards and water tanks. Bridge pillars use reinforced concrete, darkening lenses use photochromic glass and data cables use optical fibre.', 'Kaca gentian digunakan untuk **topi keledar**, bampar kereta, papan litar tercetak dan tangki air. Tiang jambatan menggunakan konkrit diperkukuhkan, kanta yang menjadi gelap menggunakan kaca fotokromik dan kabel data menggunakan gentian optik.']),
+
+  q('b8_65', '8.4', 'advance', ['8.4 Fibreglass', '8.4 Kaca gentian'],
+    ['Why is **fibreglass** better than plain plastic for a **water storage tank**?', 'Mengapakah **kaca gentian** lebih baik daripada plastik biasa untuk **tangki simpanan air**?'],
+    [['It has a higher tensile strength while staying light and corrosion resistant', 'Ia mempunyai kekuatan regangan lebih tinggi dan masih ringan serta tahan kakisan'], ['It conducts heat to keep the water warm', 'Ia mengkonduksikan haba untuk memanaskan air'], ['It dissolves slowly to add minerals', 'Ia larut perlahan untuk menambah mineral'], ['It is transparent so you can see the water level', 'Ia lut sinar supaya paras air boleh dilihat']],
+    [['Plastic alone is weak, soft and flammable.', 'Plastik sahaja lemah, lembut dan mudah terbakar.'], ['What do the glass fibres add?', 'Apakah yang ditambah oleh gentian kaca?']],
+    ['Glass fibres give the plastic **high tensile strength**, while the composite stays **light, waterproof and corrosion resistant**, so the tank does not crack or rust. Fibreglass is a heat and electrical insulator.', 'Gentian kaca memberi plastik **kekuatan regangan yang tinggi**, manakala komposit kekal **ringan, kalis air dan tahan kakisan**, jadi tangki tidak retak atau berkarat. Kaca gentian ialah penebat haba dan elektrik.']),
+
+  q('b8_66', '8.4', 'advance', ['8.4 Optical fibre', '8.4 Gentian optik'],
+    ['**Diagram 1** shows the structure of an optical fibre. How does the light stay inside the core?', '**Rajah 1** menunjukkan struktur gentian optik. Bagaimanakah cahaya kekal di dalam teras?'],
+    [
+      ['The core and cladding have different refractive indices, so the light is totally internally reflected', 'Teras dan lapisan salutan mempunyai indeks biasan berbeza, jadi cahaya dipantulkan dalam penuh'],
+      ['The protective jacket absorbs all the light that escapes', 'Jaket pelindung menyerap semua cahaya yang terlepas'],
+      ['The core is coated with silver, like a mirror', 'Teras disalut dengan argentum, seperti cermin'],
+      ['Electrons carry the light along the core', 'Elektron membawa cahaya di sepanjang teras'],
+    ],
+    [['Light bounces along the fibre in a zigzag.', 'Cahaya memantul di sepanjang gentian secara zig-zag.'], ['It is a property of two layers of glass meeting.', 'Ia sifat dua lapisan kaca yang bertemu.']],
+    ['Because the **core** and **cladding** have **different refractive indices**, light travels through the core by a series of **total internal reflections**. The jacket only protects the fibre; no silver or electrons are involved.', 'Oleh sebab **teras** dan **lapisan salutan** mempunyai **indeks biasan berbeza**, cahaya bergerak melalui teras secara siri **pantulan dalam penuh**. Jaket hanya melindungi gentian; tiada argentum atau elektron terlibat.'],
+    { figure: { kind: 'composite', type: 'optical' } }),
+
+  q('b8_67', '8.4', 'advance', ['8.4 Optical fibre vs copper wire', '8.4 Gentian optik lwn wayar kuprum'],
+    ['Optical fibres have replaced copper wires for **high-definition cable TV**. Why?', 'Gentian optik telah menggantikan wayar kuprum untuk **TV kabel berdefinisi tinggi**. Mengapa?'],
+    [['They carry much more data and are not affected by electromagnetic interference', 'Ia membawa lebih banyak data dan tidak terjejas oleh gangguan elektromagnet'], ['They conduct electricity better than copper', 'Ia mengkonduksikan elektrik lebih baik daripada kuprum'], ['They are made of metal, so they never break', 'Ia diperbuat daripada logam, jadi tidak pernah putus'], ['They carry sound waves instead of light', 'Ia membawa gelombang bunyi dan bukan cahaya']],
+    [['Optical fibres send data as light, not electricity.', 'Gentian optik menghantar data sebagai cahaya, bukan elektrik.'], ['Think about capacity and interference.', 'Fikirkan kapasiti dan gangguan.']],
+    ['Optical fibres send data as **light**, carry a **large capacity** of data and are **not affected by electromagnetic interference**, which suits HD TV and computer networks (LAN). They do not conduct electricity and are not metal.', 'Gentian optik menghantar data sebagai **cahaya**, membawa **kapasiti data yang besar** dan **tidak terjejas oleh gangguan elektromagnet**, sesuai untuk TV HD dan rangkaian komputer (LAN). Ia tidak mengkonduksikan elektrik dan bukan logam.']),
+
+  q('b8_68', '8.4', 'refresh', ['8.4 Photochromic glass', '8.4 Kaca fotokromik'],
+    ['Which is a use of **photochromic glass**?', 'Yang manakah kegunaan **kaca fotokromik**?'],
+    [['Camera lenses and car windows', 'Kanta kamera dan tingkap kereta'], ['Bridge and dam structures', 'Struktur jambatan dan empangan'], ['Telephone and computer cables', 'Kabel telefon dan komputer'], ['Helmets and car bumpers', 'Topi keledar dan bampar kereta']],
+    [['It darkens in bright light and clears in dim light.', 'Ia menjadi gelap dalam cahaya terang dan jernih dalam cahaya malap.'], ['It protects users from UV rays.', 'Ia melindungi pengguna daripada sinaran UV.']],
+    ['Photochromic glass darkens in sunlight and protects from **UV**, so it is used for **camera lenses, car windows and building windows**. The other uses belong to reinforced concrete, optical fibre and fibreglass.', 'Kaca fotokromik menjadi gelap di bawah cahaya matahari dan melindungi daripada **UV**, jadi ia digunakan untuk **kanta kamera, tingkap kereta dan tingkap bangunan**. Kegunaan lain ialah konkrit diperkukuhkan, gentian optik dan kaca gentian.']),
+
+  q('b8_69', '8.4', 'advance', ['8.4 Photochromic glass', '8.4 Kaca fotokromik'],
+    ['What is the role of **copper(I) chloride, CuCl**, in photochromic glass?', 'Apakah peranan **kuprum(I) klorida, CuCl**, dalam kaca fotokromik?'],
+    [['It catalyses the reverse process so the glass becomes clear again in dim light', 'Ia memangkinkan proses berbalik supaya kaca menjadi jernih semula dalam cahaya malap'], ['It forms silver atoms that darken the glass', 'Ia membentuk atom argentum yang menggelapkan kaca'], ['It lowers the melting point of the glass', 'Ia menurunkan takat lebur kaca'], ['It makes the glass conduct electricity', 'Ia menjadikan kaca mengkonduksikan elektrik']],
+    [['Silver chloride does the darkening.', 'Argentum klorida yang menggelapkan.'], ['Something must make the change reversible.', 'Sesuatu mesti menjadikan perubahan itu berbalik.']],
+    ['**CuCl** is a **catalyst**: in dim light it speeds up the reverse change so the glass turns **transparent again**. Silver chloride forms the silver atoms that darken it.', '**CuCl** ialah **mangkin**: dalam cahaya malap ia mempercepat perubahan berbalik supaya kaca menjadi **lut sinar semula**. Argentum klorida membentuk atom argentum yang menggelapkannya.']),
+
+  q('b8_70', '8.4', 'refresh', ['8.4 Superconductor composite', '8.4 Komposit superkonduktor'],
+    ['**YBCO** is a superconductor composite. What is it used to make?', '**YBCO** ialah komposit superkonduktor. Apakah yang dihasilkan daripadanya?'],
+    [['Superconducting magnets for MRI, NMR and particle accelerators', 'Magnet superkonduktor untuk MRI, NMR dan pemecut zarah'], ['Telescope lenses', 'Kanta teleskop'], ['Bicycle frames', 'Rangka basikal'], ['Food containers', 'Bekas makanan']],
+    [['YBCO is yttrium barium copper oxide.', 'YBCO ialah itrium barium kuprum oksida.'], ['It has zero resistance at very low temperatures.', 'Ia tiada rintangan pada suhu sangat rendah.']],
+    ['YBCO (yttrium barium copper oxide) has **no resistance at very low temperatures**, so it makes light but very strong **superconducting magnets** for MRI, NMR and particle accelerators. Its raw materials have high resistance at room temperature.', 'YBCO (itrium barium kuprum oksida) **tiada rintangan pada suhu sangat rendah**, jadi ia menghasilkan **magnet superkonduktor** yang ringan tetapi sangat kuat untuk MRI, NMR dan pemecut zarah. Bahan asalnya mempunyai rintangan tinggi pada suhu bilik.']),
+
+  q('b8_71', '8.4', 'advance', ['8.4 Reinforced concrete', '8.4 Konkrit diperkukuhkan'],
+    ['**Diagram 1** shows reinforced concrete. Steel rusts easily, yet reinforced concrete is **resistant to corrosion**. Why?', '**Rajah 1** menunjukkan konkrit diperkukuhkan. Keluli mudah berkarat, tetapi konkrit diperkukuhkan **tahan kakisan**. Mengapa?'],
+    [['The concrete matrix surrounds the steel and keeps air and water away from it', 'Matriks konkrit mengelilingi keluli dan menjauhkan udara dan air daripadanya'], ['The steel reacts with concrete to form stainless steel', 'Keluli bertindak balas dengan konkrit membentuk keluli nirkarat'], ['Concrete conducts electricity away from the steel', 'Konkrit mengkonduksikan elektrik jauh daripada keluli'], ['The steel bars are coated with glass fibre', 'Tetulang keluli disalut dengan gentian kaca']],
+    [['Rusting needs both oxygen and water.', 'Pengaratan memerlukan oksigen dan air.'], ['What is all around the steel bars?', 'Apakah yang berada di sekeliling tetulang keluli?']],
+    ['The **concrete matrix completely surrounds** the steel bars and shields them from air and water, so the composite resists corrosion even though steel alone rusts. No stainless steel or glass coating is formed.', '**Matriks konkrit mengelilingi sepenuhnya** tetulang keluli dan melindunginya daripada udara dan air, jadi komposit tahan kakisan walaupun keluli sahaja mudah berkarat. Tiada keluli nirkarat atau salutan kaca terbentuk.'],
+    { figure: { kind: 'composite', type: 'concrete' } }),
+
+  q('b8_72', '8.4', 'refresh', ['8.4 Reinforced concrete', '8.4 Konkrit diperkukuhkan'],
+    ['Reinforced concrete is used to build which structures?', 'Konkrit diperkukuhkan digunakan untuk membina struktur yang manakah?'],
+    [['Bridges, dams and buildings', 'Jambatan, empangan dan bangunan'], ['Prisms and telescope lenses', 'Prisma dan kanta teleskop'], ['Helmets and circuit boards', 'Topi keledar dan papan litar'], ['Camera lenses and car windows', 'Kanta kamera dan tingkap kereta']],
+    [['It must carry very heavy loads.', 'Ia mesti menampung beban yang sangat berat.'], ['Think of the construction industry.', 'Fikirkan industri pembinaan.']],
+    ['Reinforced concrete is strong in both compression and tension, so it is used for **bridges, dams and buildings**. The other items use glass, fibreglass or photochromic glass.', 'Konkrit diperkukuhkan kuat dari segi mampatan dan regangan, jadi ia digunakan untuk **jambatan, empangan dan bangunan**. Barang lain menggunakan kaca, kaca gentian atau kaca fotokromik.']),
+
+  q('b8_73', '8.4', 'advance', ['8.4 Comparing properties', '8.4 Membandingkan sifat'],
+    ['**Table 1** compares the properties of glass, silver chloride and photochromic glass. Which component lets photochromic glass **absorb UV light**?', '**Jadual 1** membandingkan sifat kaca, argentum klorida dan kaca fotokromik. Komponen manakah membolehkan kaca fotokromik **menyerap cahaya UV**?'],
+    [['Silver chloride', 'Argentum klorida'], ['Glass', 'Kaca'], ['Both glass and silver chloride', 'Kedua-dua kaca dan argentum klorida'], ['Neither; the UV is reflected', 'Tiada; UV dipantulkan']],
+    [['Read the "Absorbs UV" column.', 'Baca lajur "Menyerap UV".'], ['Plain glass lets UV pass through.', 'Kaca biasa membenarkan UV melaluinya.']],
+    ['Plain glass is transparent and **does not absorb UV**, but **silver chloride absorbs UV** and is sensitive to light intensity. Together they give a transparent glass that absorbs UV depending on light intensity.', 'Kaca biasa lut sinar dan **tidak menyerap UV**, tetapi **argentum klorida menyerap UV** dan peka terhadap keamatan cahaya. Bersama-sama ia menghasilkan kaca lut sinar yang menyerap UV bergantung pada keamatan cahaya.'],
+    { figure: tbl([['Material', 'Bahan'], ['Transparent?', 'Lut sinar?'], ['Absorbs UV?', 'Menyerap UV?'], ['Sensitive to light?', 'Peka cahaya?']], [
+      [['Glass', 'Kaca'], ['Yes', 'Ya'], ['No', 'Tidak'], ['No', 'Tidak']],
+      [['Silver chloride', 'Argentum klorida'], ['Yes, to visible light', 'Ya, kepada cahaya nampak'], ['Yes', 'Ya'], ['Yes', 'Ya']],
+      [['Photochromic glass', 'Kaca fotokromik'], ['Yes', 'Ya'], ['Yes, depends on light intensity', 'Ya, bergantung pada keamatan cahaya'], ['Yes', 'Ya']],
+    ]) }),
+
+  q('b8_74', '8.4', 'advance', ['8.4 Using concrete', '8.4 Menggunakan konkrit'],
+    ['Is plain concrete suitable for a **building pillar** that carries the weight of the floors above?', 'Adakah konkrit biasa sesuai untuk **tiang bangunan** yang menampung berat lantai di atasnya?'],
+    [['Yes, because a pillar is squashed and concrete has high compressive strength', 'Ya, kerana tiang dimampat dan konkrit mempunyai kekuatan mampatan tinggi'], ['No, because concrete has low compressive strength', 'Tidak, kerana konkrit mempunyai kekuatan mampatan rendah'], ['Yes, because concrete has high tensile strength', 'Ya, kerana konkrit mempunyai kekuatan regangan tinggi'], ['No, because concrete conducts electricity', 'Tidak, kerana konkrit mengkonduksikan elektrik']],
+    [['A load pressing down on a pillar compresses it.', 'Beban yang menekan tiang memampatkannya.'], ['Concrete is strong in compression but weak in tension.', 'Konkrit kuat dari segi mampatan tetapi lemah dari segi regangan.']],
+    ['A pillar is mainly **compressed**, and concrete has **high compressive strength**, so it can carry the load. Concrete is weak in **tension**, which is why steel is added where the structure may bend or stretch.', 'Tiang terutamanya **dimampat**, dan konkrit mempunyai **kekuatan mampatan tinggi**, jadi ia boleh menampung beban. Konkrit lemah dari segi **regangan**, sebab itu keluli ditambah di bahagian yang mungkin membengkok atau meregang.']),
+])

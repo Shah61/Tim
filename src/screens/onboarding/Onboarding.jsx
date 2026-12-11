@@ -5,11 +5,9 @@ import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT, useLang } from '../../lib/i18n.js'
 import { Btn, IconBtn, Seg, Tap, Rise, Avatar } from '../../components/ui.jsx'
-import { TutorMark, Logo } from '../../components/Brand.jsx'
+import { TutorMark } from '../../components/Brand.jsx'
 import { Stagger, Pop, BOUNCY } from '../../components/fx.jsx'
-import { LaunchFilm } from '../../components/LaunchFilm.jsx'
 import { CurriculumPlate } from '../../components/CurriculumPlate.jsx'
-import { GlobeStudy } from '../../components/GlobeStudy.jsx'
 import { MathText } from '../../components/MathText.jsx'
 import { Picture } from '../../components/Visuals.jsx'
 import { PACKS, PERSONAS, packFor } from '../../data/packs.js'
@@ -19,13 +17,13 @@ import { cx } from '../../lib/util.js'
 import { useScreenH } from '../../lib/frame.js'
 
 /* ---------------- shared layout ---------------- */
-function OnbLayout({ step, total = 4, title, sub, children, cta, onBack, tone = 'dark', bg }) {
+function OnbLayout({ step, total = 4, title, sub, children, cta, onBack, tone = 'dark', bg, left }) {
   const nav = useNav()
   return (
     <Screen tone={tone} bg={bg}>
       <div className="onb">
         <div className="onb-top">
-          <IconBtn className="white" onClick={onBack || (() => nav.pop())} label="Back"><ArrowLeft size={20} weight="bold" /></IconBtn>
+          {left !== undefined ? left : <IconBtn className="white" onClick={onBack || (() => nav.pop())} label="Back"><ArrowLeft size={20} weight="bold" /></IconBtn>}
           {step != null && (
             <div className="onb-steps">
               {Array.from({ length: total }, (_, i) => (
@@ -50,42 +48,29 @@ function OnbLayout({ step, total = 4, title, sub, children, cta, onBack, tone = 
   )
 }
 
-/* ---------------- Splash ---------------- */
-export function Splash({ replayFilm = false }) {
-  return <LaunchFilm replay={replayFilm}><Welcome /></LaunchFilm>
+/* ---------------- First launch ----------------
+   Kept simple for now: no launch film and no "Not just answers" welcome.
+   The app opens on "Who are you?"; Splash and Welcome stay as names other
+   screens navigate to (Me → Replay first launch, the demo panel). */
+export function Splash() {
+  return <RolePick first />
 }
 
 export function Welcome() {
-  const nav = useNav()
-  const { state, actions } = useStore()
-  const t = useT()
-  return (
-    <Screen tone="light">
-      <main className="folio-welcome">
-        <header className="folio-mast">
-          <Logo size={35} mark={false} color="#fff9ea" />
-          <div className="folio-language" aria-label={t('Language', 'Bahasa')}>
-            {[['ms', 'BM', 'Bahasa Melayu'], ['en', 'EN', 'English']].map(([key, short, name]) => (
-              <button key={key} aria-label={name} aria-pressed={state.lang === key} onClick={() => actions.setLang(key)}>{short}</button>
-            ))}
-          </div>
-        </header>
-        <GlobeStudy />
-        <div className="folio-intro">
-          <h1>{t('Not just answers.', 'Bukan sekadar jawapan.')}<br/><em>{t('Understanding.', 'Kefahaman.')}</em></h1>
-          <p>{t('A personal tutor that finds where you got stuck and helps you work through it.', 'Tutor peribadi yang mengenal pasti kesukaran kamu dan membimbing kamu langkah demi langkah.')}</p>
-          <Btn kind="ink" block onClick={() => nav.push('RolePick')} iconRight={<ArrowRight size={19} />}>{t('Get started', 'Mula')}</Btn>
-        </div>
-      </main>
-    </Screen>
-  )
+  return <RolePick first />
 }
 
 /* ---------------- Role pick ---------------- */
-export function RolePick() {
+export function RolePick({ first = false }) {
   const nav = useNav()
   const t = useT()
-  const { actions } = useStore()
+  const { state, actions } = useStore()
+  // On the first screen the back button becomes the language switch (it used to live on the welcome page).
+  const langSwitch = (
+    <div style={{ width: 96 }}>
+      <Seg value={state.lang} onChange={actions.setLang} options={[{ value: 'en', label: 'EN' }, { value: 'ms', label: 'BM' }]} />
+    </div>
+  )
   const roles = [
     { k: 'student', icon: <Student size={26} weight="duotone" />, title: t('Student', 'Murid'), sub: t('Learn with Tim, your personal tutor', 'Belajar bersama Tim, tutor peribadi kamu'), bg: 'var(--lime)' },
     { k: 'teacher', icon: <ChalkboardTeacher size={26} weight="duotone" />, title: t('Teacher', 'Guru'), sub: t('See what your class really understands', 'Lihat apa yang kelas anda benar-benar faham'), bg: '#C9E4FF' },
@@ -102,7 +87,7 @@ export function RolePick() {
     }} />, { dismissable: false })
   }
   return (
-    <OnbLayout title={t('Who are you?', 'Siapa kamu?')} sub={t('Tim. looks different for each person, built for what they need.', 'Tim. berbeza untuk setiap orang, ikut keperluan masing-masing.')}>
+    <OnbLayout left={first ? langSwitch : undefined} title={t('Who are you?', 'Siapa kamu?')} sub={t('Tim. looks different for each person, built for what they need.', 'Tim. berbeza untuk setiap orang, ikut keperluan masing-masing.')}>
       <div className="col gap-10">
         {roles.map((r, i) => (
           <Rise key={r.k} delay={0.08 + i * 0.05}>
@@ -139,62 +124,70 @@ function SsoSheet({ role, onDone }) {
   )
 }
 
-/* ---------------- Sign in (student) ---------------- */
+/* ---------------- Sign in (student): name only, for now ---------------- */
 export function SignIn() {
   const nav = useNav()
   const t = useT()
-  const [busy, setBusy] = useState(null)
-  const go = (k) => {
-    setBusy(k)
-    setTimeout(() => { setBusy(null); nav.push('LevelPick', { via: k }) }, k === 'qr' ? 1500 : 900)
-  }
+  const [name, setName] = useState('')
+  const go = () => name.trim() && nav.push('LevelPick', { name: name.trim() })
   return (
-    <OnbLayout step={1} title={t('Sign in', 'Log masuk')} sub={t('Use the account your school gave you. No new passwords to remember.', 'Guna akaun yang diberi oleh sekolah. Tiada kata laluan baharu untuk diingat.')}>
-      <div className="col gap-10">
-        <Tap className="signin-opt primary" onClick={() => go('delima')}>
-          <span className="signin-ico"><IdentificationCard size={24} weight="duotone" /></span>
-          <span className="grow"><b>{t('Continue with DELIMa', 'Teruskan dengan DELIMa')}</b><span>{t('Your MOE student ID', 'ID murid KPM kamu')} <span style={{ whiteSpace: 'nowrap' }}>(m-xxxx@moe-dl.edu.my)</span></span></span>
-          {busy === 'delima' && <span className="spinner sm" />}
-        </Tap>
-        <Tap className="signin-opt" onClick={() => go('code')}>
-          <span className="signin-ico"><Key size={24} weight="duotone" /></span>
-          <span className="grow"><b>{t('I have a class code', 'Saya ada kod kelas')}</b><span>{t('From your teacher, e.g.', 'Daripada guru, cth.')} <span style={{ whiteSpace: 'nowrap' }}>2AMN-7K3</span></span></span>
-          {busy === 'code' && <span className="spinner sm" />}
-        </Tap>
-        <Tap className="signin-opt" onClick={() => go('qr')}>
-          <span className="signin-ico"><QrCode size={24} weight="duotone" /></span>
-          <span className="grow"><b>{t('Scan my QR card', 'Imbas kad QR saya')}</b><span>{t('For Tahun 1–3 — no typing needed', 'Untuk Tahun 1–3 — tak perlu menaip')}</span></span>
-          {busy === 'qr' && <span className="spinner sm" />}
-        </Tap>
-        <AnimatePresence>
-          {busy === 'qr' && (
-            <motion.div className="qr-scan" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 170 }} exit={{ opacity: 0, height: 0 }}>
-              <div className="qr-frame"><motion.div className="qr-line" animate={{ y: [0, 110, 0] }} transition={{ duration: 1.4, repeat: Infinity }} /><QrCode size={84} weight="thin" /></div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <p className="tiny faint" style={{ textAlign: 'center', marginTop: 8 }}>{t('Protected under PDPA 2010. Your data is never sold or used for ads.', 'Dilindungi di bawah PDPA 2010. Data kamu tidak dijual atau digunakan untuk iklan.')}</p>
-      </div>
+    <OnbLayout
+      step={1}
+      total={2}
+      title={t('What’s your name?', 'Siapa nama kamu?')}
+      sub={t('This is what Tim will call you.', 'Ini nama yang Tim akan panggil kamu.')}
+      cta={<Btn kind="ink" block disabled={!name.trim()} onClick={go} iconRight={<ArrowRight size={18} />}>{t('Continue', 'Teruskan')}</Btn>}
+    >
+      <input
+        className="field"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && go()}
+        placeholder={t('Your name', 'Nama kamu')}
+        aria-label={t('Your name', 'Nama kamu')}
+        maxLength={18}
+        autoFocus
+      />
     </OnbLayout>
   )
 }
 
 /* ---------------- Level + year in one tap ---------------- */
-export function LevelPick({ via }) {
+export function LevelPick({ name }) {
   const nav = useNav()
   const t = useT()
+  const { state, actions } = useStore()
   const [busy, setBusy] = useState(null)
+  // Picking a year is the last step: save the profile and open the app.
   const pick = (level, year) => {
     if (busy) return
     setBusy(level + year)
-    setTimeout(() => nav.push('ClassFound', { draft: { level, year, via, stream: level === 'secondary' && year >= 4 ? 'stem' : undefined } }), 260)
+    const pack = packFor(level, year)
+    const persona = PERSONAS[pack]
+    const kid = level === 'primary'
+    const who = name || persona.name
+    const draft = {
+      level, year, name: who, via: 'name',
+      stream: level === 'secondary' && year >= 4 ? 'stem' : undefined,
+      className: `${year} ${persona.className.split(' ').slice(1).join(' ')}`,
+      avatar: kid ? persona.avatar : null,
+      avatarBg: kid ? persona.avatarBg : '#D2F46C',
+      prefs: kid && year <= 3 ? ['audio', 'picture'] : ['hint', 'steps'],
+      dlp: state.lang === 'en',
+    }
+    setTimeout(() => {
+      actions.completeOnboarding(draft)
+      nav.setTab('home')
+      nav.reset('StudentTabs', {}, 'fade')
+      setTimeout(() => nav.toast(t(`Welcome, ${who}!`, `Selamat datang, ${who}!`), { icon: '🌱' }), 500)
+    }, 260)
   }
   const groups = [
     { level: 'primary', name: t('Primary school', 'Sekolah Rendah'), sub: 'KSSR', years: [1, 2, 3, 4, 5, 6], word: t('Year', 'Tahun'), art: <TutorMark size={40} mood="joy" /> },
     { level: 'secondary', name: t('Secondary school', 'Sekolah Menengah'), sub: 'KSSM · SPM', years: [1, 2, 3, 4, 5], word: t('Form', 'Tingkatan'), art: <TutorMark variant="mark" size={34} /> },
   ]
   return (
-    <OnbLayout step={2} title={t('What year are you in?', 'Kamu tahun berapa?')} sub={t('Tap your year. Tim. changes to suit your age.', 'Tekan tahun kamu. Tim. akan ikut umur kamu.')}>
+    <OnbLayout step={2} total={2} title={t('What year are you in?', 'Kamu tahun berapa?')} sub={t('Tap your year. Tim. changes to suit your age.', 'Tekan tahun kamu. Tim. akan ikut umur kamu.')}>
       {groups.map((g, gi) => (
         <div key={g.level} className="yp-group">
           <motion.div className="yp-head" initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + gi * 0.2 }}>

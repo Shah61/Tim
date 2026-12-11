@@ -5,7 +5,7 @@ import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT } from '../../lib/i18n.js'
 import { Btn, IconBtn, Collapse, Rich, plainText } from '../../components/ui.jsx'
-import { QuestionStem, Options, useContentT } from '../../components/Question.jsx'
+import { QuestionStem, Options, useContentT, MathRich } from '../../components/Question.jsx'
 import { TutorAvatar } from '../../components/Brand.jsx'
 import { fx, DrawCheck } from '../../components/fx.jsx'
 import { MathText } from '../../components/MathText.jsx'
@@ -65,8 +65,9 @@ export function Practice(params) {
       </Screen>
     )
   }
-  // A Kimia (SPM) pack keeps its own runner, with the hint ladder and show-answer walkthrough.
-  if (pack.subjects.some((s) => s.id === 'km')) return <KimiaPracticeRun {...params} plan={plan} pack={pack} />
+  // Chemistry chapter questions use the Kimia runner (hint ladder + show-answer walkthrough + Formula/Working cards).
+  // Maths chapter-practice questions (cp: true) follow exactly the same flow.
+  if (plan.every((id) => (pack.questions[id]?.subj === 'km' || pack.questions[id]?.cp) && !pack.questions[id]?.flow)) return <KimiaPracticeRun {...params} plan={plan} pack={pack} />
   return <PracticeRun {...params} plan={plan} pack={pack} />
 }
 
@@ -342,7 +343,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
     const correct = !!optObj?.correct
     actions.recordAnswer({ qid: q.id, correct, conf: 'think', mis: optObj?.mis, skill: q.skill })
     if (correct) {
-      actions.bumpSkills([{ id: q.skill, to: Math.min(100, (progress.skills[q.skill] ?? 50) + 3) }])
+      actions.bumpSkills([{ id: q.skill, to: Math.min(100, (progress.skills[q.skill] ?? (q.guide ? 0 : 50)) + 3) }])
       setPhase('correct')
       fx.confetti({ from: bodyRef.current?.querySelector('.opt.sel'), count: hints ? 30 : 60, power: 11 })
     } else {
@@ -447,7 +448,9 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
                 <span className="pr-topic2"><i style={{ background: tag.color }} />{t(q.topic.en, q.topic.ms)}</span>
                 <span className="pr-count">{t(`Question ${idx + 1} of ${plan.length}`, `Soalan ${idx + 1} / ${plan.length}`)}</span>
               </div>
-              <QuestionStem q={q} autoSpeak={tunas} />
+              <div className={q.guide && hints > 0 ? 'pr-guided' : undefined}>
+                <QuestionStem q={q} autoSpeak={tunas} />
+              </div>
               <Options q={q} selected={sel} onSelect={(id) => phase === 'answer' && setSel(id)} result={phase === 'answer' ? null : phase === 'revealed' ? (revealShown ? 'revealed' : null) : phase} disabled={phase !== 'answer'} />
 
               {hints > 0 && phase === 'answer' && (
@@ -460,7 +463,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
                   {q.hints.slice(0, hints).map((h, i) => (
                     <motion.div key={i} className="hintbox-step" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 }}>
                       <span className="hintbox-lbl">{t(...(HINT_LABELS[i] || ['Hint', 'Petunjuk']))}</span>
-                      <div className="hintbox-txt"><Rich text={tc(h)} /></div>
+                      <div className="hintbox-txt">{q.cp ? <MathRich text={tc(h)} upright={q.upright} /> : <Rich text={tc(h)} />}</div>
                     </motion.div>
                   ))}
                   {hints < totalHints ? (
@@ -471,7 +474,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
                 </motion.div>
               )}
 
-              {phase === 'revealed' && <Walkthrough q={q} tc={tc} t={t} onAnswer={() => setRevealShown(true)} />}
+              {phase === 'revealed' && <Walkthrough q={q} tc={tc} t={t} onAnswer={setRevealShown} />}
 
               {phase === 'wrong' && (
                 <motion.div className="explain no" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
@@ -480,7 +483,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
                     <b>{t('Not quite', 'Belum tepat')}</b>
                     <span className="explain-ans">{t('Answer', 'Jawapan')}: <b>{LETTERS[rightIdx]}</b></span>
                   </div>
-                  <div className="explain-body"><Rich text={tc(q.why)} /></div>
+                  <div className="explain-body">{q.cp ? <MathRich text={tc(q.why)} upright={q.upright} /> : <Rich text={tc(q.why)} />}</div>
                   {q.work && <Working steps={q.work} tc={tc} />}
                   <button className="ask-ai" onClick={askAI}><Sparkle size={14} weight="fill" /> {t('Still confused? Ask Tim', 'Masih keliru? Tanya Tim')}</button>
                 </motion.div>
@@ -512,7 +515,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
                 </div>
                 <Collapse open={showWhy || tunas}>
                   <div className="fb-why-body">
-                    <Rich text={tc(q.why)} />
+                    {q.cp ? <MathRich text={tc(q.why)} upright={q.upright} /> : <Rich text={tc(q.why)} />}
                     {q.work && <Working steps={q.work} tc={tc} />}
                   </div>
                 </Collapse>

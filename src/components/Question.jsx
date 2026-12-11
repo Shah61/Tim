@@ -8,7 +8,7 @@ import { Picture, FractionBar, Shape } from './Visuals.jsx'
 import { useStore } from '../lib/store.jsx'
 import { useLang, tr } from '../lib/i18n.js'
 import { contentLang } from '../data/packs.js'
-import { Rich, plainText } from './ui.jsx'
+import { Rich, plainText, parseRich } from './ui.jsx'
 import { ChemFigure } from './ChemFigure.jsx'
 import { FormulaCard } from './Formula.jsx'
 import { SUBJECTS } from '../data/curriculum.js'
@@ -54,7 +54,7 @@ export function QuestionStem({ q, big, autoSpeak }) {
     <div className={cx('q-stem', big && 'big')}>
       {q.figure && <ChemFigure fig={q.figure} tc={tc} />}
       <div className="q-prompt-row">
-        <p className="q-prompt">{q.subj === 'mt' ? <MathText prose>{tc(q.prompt)}</MathText> : <Rich text={tc(q.prompt)} />}</p>
+        <p className="q-prompt">{q.cp ? <MathRich text={tc(q.prompt)} upright={q.upright} /> : q.subj === 'mt' ? <MathText prose>{tc(q.prompt)}</MathText> : <Rich text={tc(q.prompt)} />}</p>
         {kid && (
           <motion.button whileTap={{ scale: 0.9 }} className="q-speak" onClick={() => speak(sayText, cl)} aria-label="Read aloud">
             <SpeakerHigh size={20} weight="fill" />
@@ -62,7 +62,7 @@ export function QuestionStem({ q, big, autoSpeak }) {
         )}
       </div>
       {q.fig && <Figure q={q} />}
-      {Array.isArray(q.math) && <FormulaCard math={q.math} tc={tc} />}
+      {Array.isArray(q.math) && !q.guide && <FormulaCard math={q.math} tc={tc} />}
       {q.math && !Array.isArray(q.math) && (
         <div className="q-math">
           <MathText>{q.math}</MathText>
@@ -83,6 +83,20 @@ export function QuestionStem({ q, big, autoSpeak }) {
   )
 }
 
+/** Chapter-practice maths prompt: **bold** like the chemistry prompts, and `x² − 4x + 3` in
+ *  backticks drawn as maths (italic letters) instead of plain text. */
+// "ax", "bx", "2pt": a coefficient letter next to x, y or t is two variables, not a word,
+// so put a zero-width space between them and both come out italic.
+const splitTerms = (s) => s.replace(/\b([a-hk-w])([xyt])\b/g, '$1\u200B$2')
+
+/** upright: set and network chapters name things with capitals (P, Q, A, B) — keep them all upright. */
+export function MathRich({ text, upright }) {
+  return parseRich(text).map((tk, i) =>
+    tk.t === 'b' ? <b key={i}>{tk.v}</b>
+      : tk.t === 'm' ? <span key={i} className="math"><MathText prose upright={upright}>{splitTerms(tk.v)}</MathText></span>
+        : <span key={i}>{tk.v}</span>)
+}
+
 const LETTERS = ['A', 'B', 'C', 'D', 'E']
 
 /**
@@ -97,13 +111,15 @@ export function Options({ q, selected, onSelect, result, disabled, compact }) {
       {q.options.map((o, i) => {
         const id = o.id ?? String(i)
         const isSel = selected === id
-        // a wrong answer never gives the right one away: Tim helps the student find it
-        const showRight = result === 'correct' && o.correct
+        // In main's diagnostic flows, a wrong answer never gives the right one away (Tim helps the student find it);
+        // in Chemistry chapter practice, wrong answers and "Show me the answer" walkthrough reveals highlight the right option in green.
+        const revealAll = (q.subj === 'km' || q.cp) && !q.flow
+        const showRight = (revealAll ? Boolean(result) : result === 'correct') && o.correct
         const showWrong = result === 'wrong' && isSel
         return (
           <motion.button
             key={id}
-            className={cx('opt', isSel && 'sel', showRight && 'right', showWrong && 'wrong', result && !isSel && 'dim')}
+            className={cx('opt', isSel && 'sel', showRight && 'right', showWrong && 'wrong', result && !isSel && !showRight && 'dim')}
             onClick={() => !disabled && onSelect?.(id, o)}
             whileTap={disabled ? undefined : { scale: 0.975 }}
 
@@ -119,6 +135,9 @@ export function Options({ q, selected, onSelect, result, disabled, compact }) {
               ) : q.subj === 'km' ? (
                 // chemistry options are words + formulae: no italic math variables (e.g. "a weak acid")
                 <Rich text={tc(o.text)} />
+              ) : q.cp ? (
+                // chapter-practice maths options: wrap like text, letters still italic
+                <MathText prose upright={q.upright}>{tc(o.text)}</MathText>
               ) : (
                 <MathText>{tc(o.text)}</MathText>
               )}

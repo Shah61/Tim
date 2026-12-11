@@ -8,7 +8,8 @@ import { TopBar, Tap, Bar, Btn } from '../../components/ui.jsx'
 import { useContentT } from '../../components/Question.jsx'
 import { figFor } from '../../components/Figure.jsx'
 import { YEARS, AREAS, chapterById, yearName } from '../../data/maths/syllabus.js'
-import { useYear, countFor, yearCount, totalCount } from '../../data/maths/index.js'
+import { useYear, bankCountFor, countFor, yearCount, totalCount } from '../../data/maths/index.js'
+import { form3Practice } from '../../data/maths/form3/index.js'
 import { cx } from '../../lib/util.js'
 
 const BASE = import.meta.env.BASE_URL
@@ -69,7 +70,9 @@ export function Syllabus({ year }) {
             const [n, f] = countFor(c.id)
             const v = progress?.skills[`mt.${y.id}.${c.n}`]
             return (
-              <Tap key={c.id} className="syl-ch" onClick={() => nav.push('SyllabusChapter', { id: c.id })} style={{ '--a': AREA_COLOR[c.area], '--as': AREA_SOFT[c.area] }}>
+              <Tap key={c.id} className="syl-ch" onClick={() => form3Practice(c.id)
+                ? nav.push('Topic', { subj: 'mt', topicId: c.id })
+                : nav.push('SyllabusChapter', { id: c.id })} style={{ '--a': AREA_COLOR[c.area], '--as': AREA_SOFT[c.area] }}>
                 <span className="syl-n num">{c.n}</span>
                 <div className="grow">
                   <div className="syl-name">{tr(c.name, undefined, lang)}</div>
@@ -113,7 +116,7 @@ export function SyllabusChapter({ id }) {
     })
     return [...by.values()]
   }, [qs])
-  const [n] = countFor(id)
+  const [n] = bankCountFor(id)
   const kq = qs.filter((q) => q.kbat).map((q) => q.id)
   const skill = `mt.${y.id}.${c.n}`
   const v = progress?.skills[skill] ?? 0

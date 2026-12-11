@@ -26,10 +26,10 @@ function curve(a, b) {
   return 'C' + [mid, a.y, mid, b.y, b.x, b.y].join(' ')
 }
 
-export function CurriculumPlate({ pack, onOpen }) {
+export function CurriculumPlate({ pack, map: mapProp, onOpen }) {
   const t = useT()
   const { state } = useStore()
-  const map = pack.map
+  const map = mapProp || pack.map
   const [selected, setSelected] = useState(map.current)
   const [pass, setPass] = useState(0)
   const pathRef = useRef(null)

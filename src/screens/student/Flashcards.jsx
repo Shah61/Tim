@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'motion/react'
-import { X, Shuffle, ArrowCounterClockwise, Check, ArrowsClockwise, PushPin, Flask, Drop, Fire, Atom, Wind, Cards, PlusMinus, LinkSimple, Magnet, Scales, GridFour, Balloon, ArrowsLeftRight, Gear, Barbell, Calculator, TestTube, Cube, Equals, Timer, ChartLineUp, Thermometer, CookingPot, ArrowsIn, Snowflake, ThermometerSimple, Planet, Radioactive, Swap, ArrowsDownUp, BatteryCharging, Lightning, Factory } from '@phosphor-icons/react'
+import { X, Shuffle, ArrowCounterClockwise, Check, ArrowsClockwise, PushPin, Flask, Drop, Fire, Atom, Wind, Cards, PlusMinus, LinkSimple, Magnet, Scales, GridFour, Balloon, ArrowsLeftRight, Gear, Barbell, Calculator, TestTube, Cube, Equals, Timer, ChartLineUp, Thermometer, CookingPot, ArrowsIn, Snowflake, ThermometerSimple, Planet, Radioactive, Swap, ArrowsDownUp, BatteryCharging, Lightning, Factory, Lightbulb, MagnifyingGlass, Eyeglasses, Archive, Warning, Hexagon, Medal, Wine, BowlFood, Stack, Link, Spiral, Tree, Tire, Hand, Leaf, Sparkle, Bread, Pill, Recycle, Function as FunctionIcon, ChartLine, Sliders, Crosshair, Ruler, Table, Hash, Divide, Binary, MathOperations, Question, ListChecks, Signpost, TreeStructure, Brain, Intersect, Unite, Selection, CirclesThree, Graph, Path, ArrowFatLinesRight, Coins, Percent, PuzzlePiece, ArrowsSplit, Gauge, Polygon, Car, DotsNine, Sigma, Rectangle, DiceFive, CoinVertical, Target, ListNumbers, Flag, HandCoins, Wallet, PiggyBank } from '@phosphor-icons/react'
 import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT } from '../../lib/i18n.js'
@@ -9,6 +9,7 @@ import { useContentT } from '../../components/Question.jsx'
 import { fx } from '../../components/fx.jsx'
 import { knownCards, setCardKnown, shuffle } from '../../lib/practiceLocal.js'
 import { cx } from '../../lib/util.js'
+import { form3Practice } from '../../data/maths/form3/index.js'
 
 /** Quick flash-card quiz: tap to flip, then rate yourself (buttons or swipe). Cards you miss come back in a review round.
  *  Every open, deck change and restart deals the cards in a new random order. */
@@ -205,7 +206,7 @@ export function findChapter(pack, id) {
     const x = s.topics.find((y) => y.id === id)
     if (x) return x
   }
-  return null
+  return form3Practice(id)
 }
 
 function cardsFor(all, deck) {
@@ -213,6 +214,15 @@ function cardsFor(all, deck) {
 }
 
 const DECK_ICON = {
+  m3c1_1: Hash, m3c1_2: MathOperations, m3c1_3: Divide, m3c1_4: Stack, m3c1_5: Lightbulb,
+  m3c2_1: ListNumbers, m3c2_2: Ruler, m3c2_3: Hash, m3c2_4: Calculator, m3c2_5: Lightbulb,
+  m3c3_1: PiggyBank, m3c3_2: ChartLineUp, m3c3_3: Coins, m3c3_4: Wallet, m3c3_5: Lightbulb,
+  m3c4_1: Scales, m3c4_2: Ruler, m3c4_3: GridFour, m3c4_4: Signpost, m3c4_5: Lightbulb,
+  m3c5_1: Polygon, m3c5_2: Target, m3c5_3: Calculator, m3c5_4: Sliders, m3c5_5: Lightbulb,
+  m3c6_1: Target, m3c6_2: Crosshair, m3c6_3: Polygon, m3c6_4: Ruler, m3c6_5: Lightbulb,
+  m3c7_1: Rectangle, m3c7_2: Cube, m3c7_3: ArrowsLeftRight, m3c7_4: Stack, m3c7_5: Lightbulb,
+  m3c8_1: Target, m3c8_2: Ruler, m3c8_3: ArrowsSplit, m3c8_4: Intersect, m3c8_5: Lightbulb,
+  m3c9_1: ChartLineUp, m3c9_2: ArrowsDownUp, m3c9_3: ArrowsLeftRight, m3c9_4: ChartLine, m3c9_5: Lightbulb,
   // Bab 6 · Acid, Base and Salt
   props: Flask, solubility: Drop, heat: Fire, ions: Atom, acids: Wind,
   // Bab 5 · Chemical Bond
@@ -226,10 +236,32 @@ const DECK_ICON = {
   states: Snowflake, meltfreeze: ThermometerSimple, models: Planet, atomstruct: Atom, isotope: Radioactive,
   // Bab 9 (F5 Ch 1) · Redox Equilibrium
   redoxdef: Swap, epot: ArrowsDownUp, voltaic: BatteryCharging, electrol: Lightning, metalrust: Factory,
+  // Bab 1
+  chemlife: Lightbulb, scimethod: MagnifyingGlass, ppe: Eyeglasses, storage: Archive, hazard: Warning,
+  // Bab 8
+  alloy: Hexagon, alloyuse: Medal, glass: Wine, ceramic: BowlFood, composite: Stack,
+  // T5 Bab 4 (DSKP 12)
+  polybasic: Link, polyrxn: Spiral, latex: Tree, vulcan: Tire, synrub: Hand,
+  // T5 Bab 5 (DSKP 13)
+  oilfat: Leaf, cleaner: Sparkle, additive: Bread, medcos: Pill, nanogreen: Recycle,
   // Bab 10 (F5 Ch 2) · Carbon Compounds
   hydro: Fire, homolog: Atom, react: Flask, esters: Drop, isomers: LinkSimple,
   // Bab 11 (F5 Ch 3) · Thermochemistry
   exoendo: PlusMinus, diagram: LinkSimple, calorim: Flask, neutcomb: Fire, fuelpack: Scales,
+  // Matematik T4 Bab 1 · Quadratic Functions and Equations
+  qexpr: FunctionIcon, qshape: ChartLine, qabc: Sliders, qsolve: Crosshair, qform: Ruler,
+  // Matematik T4 Bab 2 · Number Bases
+  nbplace: Table, nbto10: Hash, nbfrom10: Divide, nbshort: Binary, nbcalc: MathOperations,
+  // Matematik T4 Bab 3 · Logical Reasoning
+  lstate: Question, lneg: ListChecks, limpl: Signpost, lded: TreeStructure, lind: Brain,
+  snote: Percent, sint: Intersect, suni: Unite, sshade: Selection, scount: CirclesThree,
+  nbasic: Graph, ntype: PuzzlePiece, ndir: ArrowFatLinesRight, ntree: TreeStructure, npath: Path,
+  iword: Hash, iline: Ruler, iside: ArrowsSplit, isys: Intersect, isolve: Coins,
+  // Matematik T4 Bab 7–10
+  gdt: ChartLine, gunit: Gauge, gst: ChartLineUp, garea: Polygon, gsolve: Car,
+  dspread: DotsNine, drange: Ruler, dvar: Sigma, dbox: Rectangle, dchange: Sliders,
+  pcomb: DiceFive, pind: CoinVertical, ptree: TreeStructure, pexcl: Intersect, papp: Target,
+  fproc: ListNumbers, fgoal: Flag, fincome: HandCoins, fbudget: Wallet, fplan: PiggyBank,
 }
 
 // Short text gets big type; long text steps down so it still fits without scrolling.

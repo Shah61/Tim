@@ -34,7 +34,7 @@ So a chapter with 7 subtopics has 14 + 7 × 15 = **119 questions**.
 | `src/data/bab5Flashcards.js` | `BAB5_DECKS`, `BAB5_FLASHCARDS`. |
 | `src/data/bab5Speed.js` | `BAB5_SPEED_SETS`, `BAB5_SPEED` (speed quiz). |
 | `src/data/chemicalBond.js` | Merges the files; exports `BAB5_QUESTIONS`, `BAB5_QIDS`, `BAB5_SETS`, `BAB5_PRACTICE_QIDS`; spreads correct answers across A–D. |
-| Chapter 6 equivalents | `bab6Questions.js`, `bab6Practice.js`, `acidBaseSalt.js` (also holds its flash cards and the speed quiz data). |
+| Chapter 6 equivalents | `bab6Questions.js`, `bab6Practice.js`, `bab6PracticeExtra.js` (6.9–6.11 top-up), `acidBaseSalt.js` (also holds its flash cards and the speed quiz data). |
 
 Name new files `bab<N>…` with the KSSM chapter number. Form 5 chapters use their DSKP number to stay unique (e.g. Form 5 Ch 1 Redox = `bab9…`, ids `b9_1 …`). Question ids must be unique across the whole pack.
 
@@ -120,6 +120,13 @@ Diagrams are SVG in `src/components/ChemFigure.jsx`, attached with `figure: { ki
 | `utube` | U-tube electron transfer at a distance (Activity 1A): `left`/`right: { label, color }`, `acid`, `acidColor`, `tags`, `meter` | `b9_1` |
 | `rustdrop` | Water droplet on iron (anode centre, cathode edge); `tags: { centre, edge }` replaces the names with letters | `b9_13`, `b9_93` |
 | `furnace` | Blast furnace with zones; `zones` overrides the zone labels (top → bottom) | `b9_11`, `b9_80` |
+| `hazard` | Hazard symbols in a row: items `{ sym: 'flame' \| 'skull' \| 'corrosive' \| 'oxidiser' \| 'gas' \| …, label }` | F4 Ch 1 (Set 1, 1.3 practice) |
+| `dissolve` | Beakers showing a substance dissolving or not: items `{ left, … }` | F4 Ch 1, 1.2 |
+| `alloy` | Atom layers of a pure metal or an alloy: items from the `PURE()` / `ALLOY()` helpers in `bab8q.js` (`force`, `slid`, `foreign`) | `b8_1`, F4 Ch 8, 8.1 |
+| `dent` | Steel ball dropped on a metal block (hardness experiment); `block` label | F4 Ch 8 Set 1 |
+| `composite` | `type: 'concrete'` (reinforced concrete) or `'optical'` (optical fibre layers; `tags` letters the layers) | F4 Ch 8, 8.4 |
+| `chains` | Polymer and material chain sketches: items `{ type: 'linear' \| 'thermoset' \| 'elastomer' \| 'vulcan' \| 'monomer' \| 'latex' \| 'coag' \| 'graphene', label }` | F5 Ch 4; F5 Ch 5, 5.5 |
+| `soap` | Soap/detergent anion: `view: 'ion'` (head and tail, `tags`), `'grease'` (anions entering grease, `greaseLabel`) or default emulsion (`label`) | F5 Ch 5, 5.2 |
 
 Extras on existing kinds: `tubes` items take `strip` (metal strip colour), `layers: [upper, lower]` (two immiscible layers), `nail: true` with `coil` colour and `spots: [colours]` (nail in agar); `shells` items take `nuc: ['13p', '14n']` to write the nucleus; `rategraph` takes `y.min` for an axis that does not start at 0 (heating curves, `curve()` in `bab2q.js`).
 
@@ -190,7 +197,7 @@ Then build (Node 20.12 here needs a `styleText` shim for Vite; or just use the d
 
 | Chapter | Set 1 | Practice (15/subtopic) | Practice diagrams | Flash cards | Speed quiz |
 |---|---|---|---|---|---|
-| F4 Ch 6 Acid, Base and Salt | ✅ 14 | 6.1–6.8 ✅; **6.9: 4, 6.10: 3, 6.11: 3 (need 15)** | 7 | ✅ 81 | ✅ 70 items |
+| F4 Ch 6 Acid, Base and Salt | ✅ 14 | ✅ 165 | 15 | ✅ 81 | ✅ 70 items |
 | F4 Ch 3 The Mole Concept, Chemical Formula and Equation | ✅ 14 | ✅ 60 | 14 | ✅ 65 | ✅ 63 items |
 | F4 Ch 4 The Periodic Table of Elements | ✅ 14 | ✅ 105 | 14 | ✅ 66 | ✅ 63 items |
 | F4 Ch 5 Chemical Bond | ✅ 14 | ✅ 105 | 8 | ✅ 62 | ✅ 59 items |
@@ -199,6 +206,40 @@ Then build (Node 20.12 here needs a `styleText` shim for Vite; or just use the d
 | F5 Ch 3 Thermochemistry | ✅ 14 | ✅ 45 | 12 | ✅ 65 | ✅ 63 items |
 | F4 Ch 2 Matter and the Atomic Structure | ✅ 14 | ✅ 60 | 21 | ✅ 69 | ✅ 63 items |
 | F5 Ch 1 Redox Equilibrium | ✅ 14 | ✅ 90 | 23 | ✅ 73 | ✅ 60 items |
-| All other chapters | – | – | – | – | – |
+| F4 Ch 1 Introduction to Chemistry | ✅ 14 | ✅ 45 | 10 | ✅ 64 | ✅ 60 items |
+| F4 Ch 8 Manufactured Substances in Industry | ✅ 14 | ✅ 60 | 11 | ✅ 64 | ✅ 63 items |
+| F5 Ch 4 Polymer | ✅ 14 | ✅ 45 | 11 | ✅ 62 | ✅ 55 items |
+| F5 Ch 5 Consumer and Industrial Chemistry | ✅ 14 | ✅ 90 | 15 | ✅ 72 | ✅ 60 items |
+
+### Mathematics (KSSM, `src/data/mathsSyllabus.js`)
+
+Maths chapters use the same flow as Kimia: each question has `subj: 'mt'` and `cp: true`, built with `mq(skill)` from `src/data/mtq.js`.
+Put expressions in backticks (`` `x² − 4x + 3` ``) so letters are drawn as maths. Maths figure kinds: `cartesian` (graphs, axes through the origin; `shade` polygons and `notes` labels), `dims` (labelled rectangle, right-angled triangle, frame), `venn` (subset logic), `sets` (Venn diagrams of sets: two, three, subset or apart, with shaded regions and elements) and `network` (vertices, weighted, directed, loop and multiple edges); tables use `table`. Inequality graphs use `ineqFig` in `src/data/mt4c6Fig.js`, which works out each shaded region from the rules. Motion graphs use `motionFig` (`mt4c7Fig.js`); dot plots, box plots and stem-and-leaf tables use `dotPlot`, `boxPlot` and `stemLeaf` (`mt4c8Fig.js`); probability tree diagrams use `tree` on the `network` kind, and sample-space grids use `grid` and `sums` (`mt4c9Fig.js`). Set and network chapters pass `mq(skill, { upright: true })` so capital set and vertex names stay upright.
+
+| Chapter | Set 1 | Practice (15/subtopic) | Practice diagrams | Flash cards | Speed quiz |
+|---|---|---|---|---|---|
+| F3 Ch 1 Indices | ✅ 14 | ✅ 30 | 13 | ✅ 72 | ✅ 60 items |
+| F3 Ch 2 Standard Form | ✅ 14 | ✅ 30 | 16 | ✅ 72 | ✅ 60 items |
+| F3 Ch 3 Consumer Mathematics | ✅ 14 | ✅ 30 | 20 | ✅ 72 | ✅ 60 items |
+| F3 Ch 4 Scale Drawings | ✅ 14 | ✅ 15 | 12 | ✅ 72 | ✅ 60 items |
+| F3 Ch 5 Trigonometric Ratios | ✅ 14 | ✅ 15 | 10 | ✅ 72 | ✅ 60 items |
+| F3 Ch 6 Angles and Tangents of Circles | ✅ 14 | ✅ 60 | 60 | ✅ 72 | ✅ 60 items |
+| F3 Ch 7 Plans and Elevations | ✅ 14 | ✅ 30 | 30 | ✅ 72 | ✅ 60 items |
+| F3 Ch 8 Loci in Two Dimensions | ✅ 14 | ✅ 30 | 30 | ✅ 72 | ✅ 60 items |
+| F3 Ch 9 Straight Lines | ✅ 14 | ✅ 15 | 15 | ✅ 72 | ✅ 60 items |
+| F4 Ch 1 Quadratic Functions and Equations in One Variable | ✅ 14 | ✅ 15 | 8 | ✅ 64 | ✅ 51 items |
+| F4 Ch 2 Number Bases | ✅ 14 | ✅ 15 | 9 | ✅ 62 | ✅ 50 items |
+| F4 Ch 3 Logical Reasoning | ✅ 14 | ✅ 30 | 14 | ✅ 63 | ✅ 49 items |
+| F4 Ch 4 Operations on Sets | ✅ 14 | ✅ 45 | 26 | ✅ 62 | ✅ 49 items |
+| F4 Ch 5 Network in Graph Theory | ✅ 14 | ✅ 15 | 9 | ✅ 60 | ✅ 48 items |
+| F4 Ch 6 Linear Inequalities in Two Variables | ✅ 14 | ✅ 30 | 14 | ✅ 60 | ✅ 48 items |
+| F4 Ch 7 Graphs of Motion | ✅ 14 | ✅ 30 | 19 | ✅ 60 | ✅ 50 items |
+| F4 Ch 8 Measures of Dispersion for Ungrouped Data | ✅ 14 | ✅ 30 | 14 | ✅ 60 | ✅ 48 items |
+| F4 Ch 9 Probability of Combined Events | ✅ 14 | ✅ 60 | 23 | ✅ 60 | ✅ 48 items |
+| F4 Ch 10 Consumer Mathematics: Financial Management | ✅ 14 | ✅ 15 | 8 | ✅ 60 | ✅ 50 items |
+
+Form 3 chapters use the existing syllabus IDs and skills. The chapter files in `src/data/maths/form3/` are `indices.js`, `standard.js`, `consumer.js`, `scale.js` and `trig.js`. Run the chapter checker for each with `src/data/maths/form3/review.js` as the second argument. The bilingual `guide` links highlighted prompt terms to the rule, which appears only in the walkthrough. Use `plot` to select a point for the animated graph reading, or `scaledraw` / `trig` / `cartesian` for animated diagram walkthroughs.
+
+For Form 3 Chapters 6–9, check each of `circles.js`, `projections.js`, `loci.js` and `lines.js` with `src/data/maths/form3/geometryReview.js` as the second argument. The `lesson` helper in `geometry.js` pairs the question, rule and every calculation with a matching SVG overlay. The stem shows only the base drawing.
 
 Update this table when you finish a chapter.

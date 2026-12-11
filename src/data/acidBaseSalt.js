@@ -1,9 +1,10 @@
 import { L } from './dsl.js'
 import { BAB6_QUESTIONS } from './bab6Questions.js'
 import { BAB6_PRACTICE } from './bab6Practice.js'
+import { BAB6_PRACTICE_EXTRA } from './bab6PracticeExtra.js'
 
-// Extra subtopic-practice questions (6.1 – 6.8) live in their own file; merge them in.
-Object.assign(BAB6_QUESTIONS, BAB6_PRACTICE)
+// Extra subtopic-practice questions (6.1 – 6.8, top-up for 6.9 – 6.11) live in their own file; merge them in.
+Object.assign(BAB6_QUESTIONS, BAB6_PRACTICE, BAB6_PRACTICE_EXTRA)
 
 /* ================================================================
    KSSM KIMIA TINGKATAN 4 · BAB 6: ASID, BES DAN GARAM

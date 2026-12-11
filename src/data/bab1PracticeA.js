@@ -1,0 +1,270 @@
+import { q, tbl } from './bab1q.js'
+
+/* Bab 1 · Subtopic practice, 1.1 (b1_15 – b1_29) and 1.2 (b1_30 – b1_44). Never in an objective set. */
+
+export const BAB1_PRACTICE_A = Object.fromEntries([
+  /* =================== 1.1 Development in chemistry and its importance =================== */
+  q('b1_15', '1.1', 'refresh', ['1.1 Origin of the word', '1.1 Asal usul perkataan'],
+    ['The word **chemistry** comes from which word?', 'Perkataan **kimia** berasal daripada perkataan yang manakah?'],
+    [['The Arabic word al-kimiya', 'Perkataan Arab al-kimiya'], ['The Latin word chemia', 'Perkataan Latin chemia'], ['The Greek word atomos', 'Perkataan Greek atomos'], ['The Malay word kimiawi', 'Perkataan Melayu kimiawi']],
+    [['The textbook links it to an early Arabic scholar called the father of chemistry.', 'Buku teks mengaitkannya dengan sarjana Arab yang digelar bapa kimia.'], ['It begins with "al-".', 'Ia bermula dengan "al-".']],
+    ['Chemistry comes from the Arabic **al-kimiya**. Atomos (Greek) gave us the word "atom", not "chemistry".', 'Kimia berasal daripada perkataan Arab **al-kimiya**. Atomos (Greek) memberikan perkataan "atom", bukan "kimia".']),
+
+  q('b1_16', '1.1', 'refresh', ['1.1 Chemicals in medicine', '1.1 Bahan kimia dalam perubatan'],
+    ['Which chemical is used in **medicine**?', 'Bahan kimia manakah digunakan dalam **perubatan**?'],
+    [['Antiseptic', 'Antiseptik'], ['Herbicide', 'Herbisid'], ['Flavouring', 'Perisa'], ['Alloy', 'Aloi']],
+    [['Medicine treats or prevents infection and illness.', 'Perubatan merawat atau mencegah jangkitan dan penyakit.'], ['Which one kills germs on a wound?', 'Yang manakah membunuh kuman pada luka?']],
+    ['An **antiseptic** kills germs on wounds, so it is used in medicine, like antibiotics, vitamins, chemotherapy drugs and analgesics. A herbicide is for agriculture, a flavouring is for food and an alloy is for industry.', '**Antiseptik** membunuh kuman pada luka, jadi ia digunakan dalam perubatan, seperti antibiotik, vitamin, ubat kemoterapi dan analgesik. Herbisid untuk pertanian, perisa untuk makanan dan aloi untuk industri.']),
+
+  q('b1_17', '1.1', 'refresh', ['1.1 Chemicals in food', '1.1 Bahan kimia dalam makanan'],
+    ['A chemical is added to sardines in a can so that they **last longer**. What type of chemical is it?', 'Satu bahan kimia ditambah kepada sardin di dalam tin supaya **tahan lebih lama**. Apakah jenis bahan kimia itu?'],
+    [['Preservative', 'Pengawet'], ['Colouring', 'Pewarna'], ['Flavouring', 'Perisa'], ['Stabiliser', 'Penstabil']],
+    [['The food must not go bad quickly.', 'Makanan itu tidak boleh rosak dengan cepat.'], ['It slows down the growth of microorganisms.', 'Ia melambatkan pertumbuhan mikroorganisma.']],
+    ['A **preservative** slows down spoilage so food lasts longer. Colouring changes the colour, flavouring the taste and a stabiliser the texture; none of them stops food going bad.', '**Pengawet** melambatkan kerosakan supaya makanan tahan lebih lama. Pewarna mengubah warna, perisa mengubah rasa dan penstabil mengubah tekstur; tiada satu pun menghalang makanan daripada rosak.']),
+
+  q('b1_18', '1.1', 'refresh', ['1.1 Chemicals in industry', '1.1 Bahan kimia dalam industri'],
+    ['Which group contains chemicals that are all used in **industry**?', 'Kumpulan manakah mengandungi bahan kimia yang semuanya digunakan dalam **industri**?'],
+    [['Paint, glass, ceramic', 'Cat, kaca, seramik'], ['Herbicide, fungicide, hormone', 'Herbisid, fungisid, hormon'], ['Antibiotic, vitamin, analgesic', 'Antibiotik, vitamin, analgesik'], ['Preservative, flavouring, antioxidant', 'Pengawet, perisa, pengantioksida']],
+    [['Industry makes materials and goods in factories.', 'Industri menghasilkan bahan dan barangan di kilang.'], ['The other groups are agriculture, medicine and food.', 'Kumpulan lain ialah pertanian, perubatan dan makanan.']],
+    ['**Paint, glass and ceramic** (with polymers, detergents, dyes and alloys) are industrial chemicals. The other groups are agricultural, medical and food chemicals.', '**Cat, kaca dan seramik** (bersama polimer, detergen, pewarna dan aloi) ialah bahan kimia industri. Kumpulan lain ialah bahan kimia pertanian, perubatan dan makanan.']),
+
+  q('b1_19', '1.1', 'advance', ['1.1 Agricultural chemicals', '1.1 Bahan kimia pertanian'],
+    ['**Table 1** shows four chemicals used on a farm. Which chemical is a **herbicide**?', '**Jadual 1** menunjukkan empat bahan kimia yang digunakan di ladang. Bahan kimia manakah ialah **herbisid**?'],
+    ['X', 'W', 'Y', 'Z'],
+    [['"Herb" refers to plants.', '"Herba" merujuk kepada tumbuhan.'], ['A herbicide kills unwanted plants.', 'Herbisid membunuh tumbuhan yang tidak diingini.']],
+    ['A **herbicide** kills weeds, so it is **X**. W kills fungi (fungicide), Y kills insect pests (pesticide) and Z speeds up growth (a plant hormone).', '**Herbisid** membunuh rumpai, jadi ia **X**. W membunuh kulat (fungisid), Y membunuh serangga perosak (pestisid) dan Z mempercepat pertumbuhan (hormon tumbuhan).'],
+    { figure: tbl([['Chemical', 'Bahan kimia'], ['Use on the farm', 'Kegunaan di ladang']], [
+      ['W', ['Kills fungi on the leaves', 'Membunuh kulat pada daun']],
+      ['X', ['Kills weeds between the crops', 'Membunuh rumpai di antara tanaman']],
+      ['Y', ['Kills insects that eat the crops', 'Membunuh serangga yang memakan tanaman']],
+      ['Z', ['Makes the fruit grow faster', 'Mempercepat pertumbuhan buah']],
+    ]) }),
+
+  q('b1_20', '1.1', 'refresh', ['1.1 Chemicals in medicine', '1.1 Bahan kimia dalam perubatan'],
+    ['**Chemotherapy** drugs are chemicals used in which field?', 'Ubat **kemoterapi** ialah bahan kimia yang digunakan dalam bidang manakah?'],
+    [['Medicine', 'Perubatan'], ['Agriculture', 'Pertanian'], ['Food', 'Makanan'], ['Industry', 'Industri']],
+    [['Chemotherapy is used to treat cancer.', 'Kemoterapi digunakan untuk merawat kanser.'], ['Treating patients is which field?', 'Merawat pesakit ialah bidang yang manakah?']],
+    ['Chemotherapy treats cancer patients, so it belongs to **medicine**, together with antibiotics, antiseptics, vitamins and analgesics.', 'Kemoterapi merawat pesakit kanser, jadi ia tergolong dalam **perubatan**, bersama antibiotik, antiseptik, vitamin dan analgesik.']),
+
+  q('b1_21', '1.1', 'refresh', ['1.1 Careers in chemistry', '1.1 Kerjaya dalam kimia'],
+    ['Which career belongs to the **cosmetics** field?', 'Kerjaya manakah tergolong dalam bidang **kosmetik**?'],
+    [['Cosmetic consultant', 'Pakar runding kosmetik'], ['Pharmacist', 'Ahli farmasi'], ['Nanotechnology engineer', 'Jurutera nanoteknologi'], ['Biomedical engineer', 'Jurutera bioperubatan']],
+    [['Cosmetics are beauty and skin products.', 'Kosmetik ialah produk kecantikan dan kulit.'], ['Who advises on which beauty product to use?', 'Siapakah yang memberi nasihat tentang produk kecantikan yang sesuai?']],
+    ['A **cosmetic consultant** (and a cosmetic chemist) works in cosmetics. A pharmacist is pharmaceuticals, a nanotechnology engineer is nanotechnology and a biomedical engineer is biotechnology.', '**Pakar runding kosmetik** (dan ahli kimia kosmetik) bekerja dalam kosmetik. Ahli farmasi ialah farmaseutikal, jurutera nanoteknologi ialah nanoteknologi dan jurutera bioperubatan ialah bioteknologi.']),
+
+  q('b1_22', '1.1', 'advance', ['1.1 Careers in chemistry', '1.1 Kerjaya dalam kimia'],
+    ['**Table 1** shows four careers. A factory wants to **reduce the harmful waste** it releases into a river. Who should it hire?', '**Jadual 1** menunjukkan empat kerjaya. Sebuah kilang ingin **mengurangkan sisa berbahaya** yang dilepaskan ke dalam sungai. Siapakah yang patut diambil bekerja?'],
+    [['Green technology engineer', 'Jurutera teknologi hijau'], ['Cosmetic chemist', 'Ahli kimia kosmetik'], ['Pharmacist', 'Ahli farmasi'], ['Nutrition scientist', 'Ahli sains pemakanan']],
+    [['The problem is about protecting the environment.', 'Masalahnya berkaitan melindungi alam sekitar.'], ['Which field tries to cut human impact on nature?', 'Bidang manakah cuba mengurangkan kesan manusia terhadap alam?']],
+    ['Reducing pollution is the work of **green technology** (a green technology engineer or chemist). The other careers make cosmetics, medicines or study nutrition.', 'Mengurangkan pencemaran ialah kerja **teknologi hijau** (jurutera atau ahli kimia teknologi hijau). Kerjaya lain menghasilkan kosmetik, ubat atau mengkaji pemakanan.'],
+    { figure: tbl([['Career', 'Kerjaya'], ['Field', 'Bidang']], [
+      [['Cosmetic chemist', 'Ahli kimia kosmetik'], ['Cosmetics', 'Kosmetik']],
+      [['Pharmacist', 'Ahli farmasi'], ['Pharmaceuticals', 'Farmaseutikal']],
+      [['Nutrition scientist', 'Ahli sains pemakanan'], ['Nanotechnology', 'Nanoteknologi']],
+      [['Green technology engineer', 'Jurutera teknologi hijau'], ['Green technology', 'Teknologi hijau']],
+    ]) }),
+
+  q('b1_23', '1.1', 'refresh', ['1.1 Nanochemistry', '1.1 Nanokimia'],
+    ['Why is **basic school chemistry** important for the development of nanochemistry?', 'Mengapakah **kimia asas di sekolah** penting untuk perkembangan nanokimia?'],
+    [
+      ['Every nanochemistry application starts from basic chemistry knowledge', 'Setiap aplikasi nanokimia bermula daripada pengetahuan kimia asas'],
+      ['Nanochemistry only uses chemicals found in school laboratories', 'Nanokimia hanya menggunakan bahan kimia di dalam makmal sekolah'],
+      ['Nanochemistry does not need biology, physics or mathematics', 'Nanokimia tidak memerlukan biologi, fizik atau matematik'],
+      ['School chemistry studies particles larger than 1 m', 'Kimia sekolah mengkaji zarah yang lebih besar daripada 1 m'],
+    ],
+    [['Nanochemistry is built on top of what you learn now.', 'Nanokimia dibina di atas apa yang anda pelajari sekarang.'], ['It combines chemistry with biology, physics and mathematics.', 'Ia menggabungkan kimia dengan biologi, fizik dan matematik.']],
+    ['The textbook says all nanochemistry applications **begin with the chemistry learnt at school**. Nanochemistry links nanotechnology, biotechnology, chemistry, biology, physics and mathematics, so it is not limited to school chemicals.', 'Buku teks menyatakan semua aplikasi nanokimia **bermula daripada kimia yang dipelajari di sekolah**. Nanokimia menghubungkan nanoteknologi, bioteknologi, kimia, biologi, fizik dan matematik, jadi ia tidak terhad kepada bahan kimia sekolah.']),
+
+  q('b1_24', '1.1', 'advance', ['1.1 Development of chemical technology', '1.1 Perkembangan teknologi kimia'],
+    ['Why does **chemical technology** keep developing?', 'Mengapakah **teknologi kimia** sentiasa berkembang?'],
+    [
+      ['New problems need new solutions; older technology may no longer be suitable', 'Masalah baharu memerlukan penyelesaian baharu; teknologi lama mungkin tidak lagi sesuai'],
+      ['Old chemicals stop working after a few years', 'Bahan kimia lama berhenti berfungsi selepas beberapa tahun'],
+      ['The laws of chemistry change every decade', 'Hukum kimia berubah setiap dekad'],
+      ['Chemistry is only used in laboratories', 'Kimia hanya digunakan di dalam makmal'],
+    ],
+    [['Think of food preservation: salt, then freezing, then nanocapsules.', 'Fikirkan pengawetan makanan: garam, kemudian pembekuan, kemudian nanokapsul.'], ['Technology from the 1960s may not suit today\'s needs.', 'Teknologi tahun 1960-an mungkin tidak sesuai dengan keperluan sekarang.']],
+    ['The **need to solve problems** drives chemical technology forward; technology used in the 1960s and 1970s may not suit today. The laws of chemistry do not change, and chemistry is used far beyond the laboratory.', '**Keperluan untuk menyelesaikan masalah** mendorong teknologi kimia; teknologi tahun 1960-an dan 1970-an mungkin tidak sesuai sekarang. Hukum kimia tidak berubah, dan kimia digunakan jauh di luar makmal.']),
+
+  q('b1_25', '1.1', 'refresh', ['1.1 Meaning of chemistry', '1.1 Maksud kimia'],
+    ['Which statement about chemistry is **true**?', 'Pernyataan manakah tentang kimia adalah **benar**?'],
+    [
+      ['Chemistry studies all substances around us, including salt and soap', 'Kimia mengkaji semua bahan di sekeliling kita, termasuk garam dan sabun'],
+      ['Chemistry studies only substances that are dangerous', 'Kimia hanya mengkaji bahan yang berbahaya'],
+      ['Chemistry studies only reactions that release energy', 'Kimia hanya mengkaji tindak balas yang membebaskan tenaga'],
+      ['Daily activities do not involve chemical reactions', 'Aktiviti harian tidak melibatkan tindak balas kimia'],
+    ],
+    [['Everything around us is made of chemicals.', 'Semua benda di sekeliling kita terdiri daripada bahan kimia.'], ['Cooking and washing are chemistry too.', 'Memasak dan membasuh juga kimia.']],
+    ['All substances around us are made of chemicals, and daily activities involve chemical reactions. Chemistry is **not limited** to dangerous chemicals or to energy-releasing reactions.', 'Semua bahan di sekeliling kita terdiri daripada bahan kimia, dan aktiviti harian melibatkan tindak balas kimia. Kimia **tidak terhad** kepada bahan berbahaya atau tindak balas yang membebaskan tenaga.']),
+
+  q('b1_26', '1.1', 'advance', ['1.1 Chemicals in daily life', '1.1 Bahan kimia dalam kehidupan harian'],
+    ['**Table 1** shows four substances, P, Q, R and S. Which substance is used in **food**?', '**Jadual 1** menunjukkan empat bahan, P, Q, R dan S. Bahan manakah digunakan dalam **makanan**?'],
+    ['Q', 'P', 'R', 'S'],
+    [['Food chemicals change taste, colour, texture or shelf life.', 'Bahan kimia makanan mengubah rasa, warna, tekstur atau jangka hayat.'], ['Which one keeps a jelly smooth and even?', 'Yang manakah mengekalkan jeli licin dan seragam?']],
+    ['**Q** is a **stabiliser**, a food additive. P (antiseptic) is used in medicine, R (fungicide) in agriculture and S (ceramic) in industry.', '**Q** ialah **penstabil**, bahan tambah makanan. P (antiseptik) digunakan dalam perubatan, R (fungisid) dalam pertanian dan S (seramik) dalam industri.'],
+    { figure: tbl([['Substance', 'Bahan'], ['Name', 'Nama']], [
+      ['P', ['Antiseptic', 'Antiseptik']],
+      ['Q', ['Stabiliser', 'Penstabil']],
+      ['R', ['Fungicide', 'Fungisid']],
+      ['S', ['Ceramic', 'Seramik']],
+    ]) }),
+
+  q('b1_27', '1.1', 'refresh', ['1.1 Fields that use chemistry', '1.1 Bidang yang menggunakan kimia'],
+    ['Which field uses chemistry knowledge to help **solve crimes**?', 'Bidang manakah menggunakan pengetahuan kimia untuk membantu **menyelesaikan jenayah**?'],
+    [['Forensics', 'Forensik'], ['Botany', 'Botani'], ['Biochemistry', 'Biokimia'], ['Cosmetics', 'Kosmetik']],
+    [['Police send evidence to a laboratory.', 'Polis menghantar bahan bukti ke makmal.'], ['The field studies evidence from crime scenes.', 'Bidang ini mengkaji bahan bukti dari tempat kejadian jenayah.']],
+    ['**Forensics** analyses evidence such as blood, fibres and poisons to solve crimes. Botany studies plants and biochemistry studies the chemistry of living things.', '**Forensik** menganalisis bahan bukti seperti darah, gentian dan racun untuk menyelesaikan jenayah. Botani mengkaji tumbuhan dan biokimia mengkaji kimia benda hidup.']),
+
+  q('b1_28', '1.1', 'refresh', ['1.1 Chemicals in medicine', '1.1 Bahan kimia dalam perubatan'],
+    ['An **analgesic** is taken by a patient. What is it used for?', 'Seorang pesakit mengambil **analgesik**. Apakah kegunaannya?'],
+    [['To relieve pain', 'Untuk melegakan kesakitan'], ['To kill bacteria in the blood', 'Untuk membunuh bakteria di dalam darah'], ['To kill weeds', 'Untuk membunuh rumpai'], ['To keep food fresh', 'Untuk mengekalkan kesegaran makanan']],
+    [['Paracetamol is one example.', 'Parasetamol ialah satu contoh.'], ['You take it for a headache.', 'Anda mengambilnya apabila sakit kepala.']],
+    ['An **analgesic** (such as paracetamol) **relieves pain**. Killing bacteria is the job of an antibiotic, killing weeds is a herbicide and keeping food fresh is a preservative.', '**Analgesik** (seperti parasetamol) **melegakan kesakitan**. Membunuh bakteria ialah tugas antibiotik, membunuh rumpai ialah herbisid dan mengekalkan kesegaran makanan ialah pengawet.']),
+
+  q('b1_29', '1.1', 'advance', ['1.1 Careers in chemistry', '1.1 Kerjaya dalam kimia'],
+    ['A team is searching for a **cure for dengue fever**. Which career is most directly involved?', 'Satu pasukan sedang mencari **penawar bagi demam denggi**. Kerjaya manakah paling terlibat secara langsung?'],
+    [['Pharmacist', 'Ahli farmasi'], ['Cosmetic consultant', 'Pakar runding kosmetik'], ['Green technology engineer', 'Jurutera teknologi hijau'], ['Nanotechnology engineer', 'Jurutera nanoteknologi']],
+    [['A cure is a medicine.', 'Penawar ialah ubat.'], ['Which field makes and studies medicines?', 'Bidang manakah menghasilkan dan mengkaji ubat?']],
+    ['Developing a medicine is **pharmaceutical** work: pharmacists (and doctors) are involved. Cosmetics, green technology and nanotechnology careers have other aims.', 'Membangunkan ubat ialah kerja **farmaseutikal**: ahli farmasi (dan doktor) terlibat. Kerjaya kosmetik, teknologi hijau dan nanoteknologi mempunyai tujuan lain.']),
+
+  /* =================== 1.2 Scientific investigation in chemistry =================== */
+  q('b1_30', '1.2', 'refresh', ['1.2 Scientific method', '1.2 Kaedah saintifik'],
+    ['What is the **scientific method**?', 'Apakah **kaedah saintifik**?'],
+    [
+      ['A systematic method used by scientists to solve problems in science', 'Kaedah sistematik yang digunakan oleh ahli sains untuk menyelesaikan masalah sains'],
+      ['Any guess about why something happens', 'Sebarang tekaan tentang sebab sesuatu berlaku'],
+      ['A list of laboratory safety rules', 'Senarai peraturan keselamatan makmal'],
+      ['A way of writing a laboratory report only', 'Cara menulis laporan makmal sahaja'],
+    ],
+    [['It is a set of steps in a fixed order.', 'Ia satu set langkah mengikut urutan tertentu.'], ['It starts with observing and ends with a report.', 'Ia bermula dengan pemerhatian dan berakhir dengan laporan.']],
+    ['The scientific method is a **systematic** series of steps (observe, infer, identify the problem, hypothesise, … conclude, report) used to **solve scientific problems**. A guess is only an inference, and the report is just the last step.', 'Kaedah saintifik ialah siri langkah yang **sistematik** (memerhati, membuat inferens, mengenal pasti masalah, membuat hipotesis, … membuat kesimpulan, menulis laporan) untuk **menyelesaikan masalah sains**. Tekaan hanyalah inferens, dan laporan hanyalah langkah terakhir.']),
+
+  q('b1_31', '1.2', 'refresh', ['1.2 Making observations', '1.2 Membuat pemerhatian'],
+    ['When making an **observation**, a scientist uses', 'Semasa membuat **pemerhatian**, ahli sains menggunakan'],
+    [['the senses: sight, hearing, touch, taste or smell', 'deria: penglihatan, pendengaran, sentuhan, rasa atau bau'], ['past experience to explain an event', 'pengalaman lalu untuk menerangkan sesuatu peristiwa'], ['a statement that can be tested', 'pernyataan yang boleh diuji'], ['graphs and calculations', 'graf dan pengiraan']],
+    [['Observation is collecting information directly.', 'Pemerhatian ialah mengumpul maklumat secara terus.'], ['What do you use to notice things around you?', 'Apakah yang anda gunakan untuk menyedari benda di sekeliling?']],
+    ['Observing means **using the senses** to collect information about objects and events. Explaining with past experience is an inference, a testable statement is a hypothesis, and graphs belong to interpreting data. (In the lab, never taste chemicals.)', 'Memerhati bermaksud **menggunakan deria** untuk mengumpul maklumat tentang objek dan peristiwa. Menerangkan dengan pengalaman lalu ialah inferens, pernyataan yang boleh diuji ialah hipotesis, dan graf termasuk dalam mentafsir data. (Di makmal, jangan rasa bahan kimia.)']),
+
+  q('b1_32', '1.2', 'refresh', ['1.2 Hypothesis', '1.2 Hipotesis'],
+    ['What is a **hypothesis**?', 'Apakah **hipotesis**?'],
+    [
+      ['A general statement about the relationship between the manipulated and responding variables that can be tested', 'Pernyataan umum tentang hubungan antara pemboleh ubah dimanipulasikan dengan pemboleh ubah bergerak balas yang boleh diuji'],
+      ['A record of the readings taken during an experiment', 'Rekod bacaan yang diambil semasa eksperimen'],
+      ['The final statement saying whether an experiment worked', 'Pernyataan akhir yang menyatakan sama ada eksperimen berjaya'],
+      ['A question asked after making an observation', 'Soalan yang ditanya selepas membuat pemerhatian'],
+    ],
+    [['It is made before the experiment, not after.', 'Ia dibuat sebelum eksperimen, bukan selepas.'], ['It links two variables and can be proved right or wrong.', 'Ia mengaitkan dua pemboleh ubah dan boleh dibuktikan betul atau salah.']],
+    ['A hypothesis **links the manipulated and responding variables** and **can be tested**. Readings are data, the final statement is the conclusion and a question is the problem statement.', 'Hipotesis **mengaitkan pemboleh ubah dimanipulasikan dan bergerak balas** dan **boleh diuji**. Bacaan ialah data, pernyataan akhir ialah kesimpulan dan soalan ialah pernyataan masalah.']),
+
+  q('b1_33', '1.2', 'advance', ['1.2 Interpreting data', '1.2 Mentafsir data'],
+    ['**Table 1** shows the results of Experiment 1.1. At what temperature did **all** the salt dissolve?', '**Jadual 1** menunjukkan keputusan Eksperimen 1.1. Pada suhu berapakah **semua** garam larut?'],
+    ['80.0 °C', '10.0 °C', '30.0 °C', ['None of the temperatures', 'Tiada suhu']],
+    [['Find the row where no lumps were left.', 'Cari baris yang tiada ketulan tertinggal.'], ['Solubility rises with temperature.', 'Keterlarutan meningkat dengan suhu.']],
+    ['Only at **80.0 °C** was no salt left, so all of it dissolved. At 10.0 °C and 30.0 °C some salt remained, which supports the hypothesis that higher temperature increases solubility.', 'Hanya pada **80.0 °C** tiada garam tertinggal, jadi semuanya larut. Pada 10.0 °C dan 30.0 °C masih ada garam, yang menyokong hipotesis bahawa suhu tinggi meningkatkan keterlarutan.'],
+    { figure: tbl([['Temperature (°C)', 'Suhu (°C)'], ['Observation', 'Pemerhatian']], [
+      ['10.0', ['Many lumps of salt left at the bottom', 'Banyak ketulan garam tertinggal di dasar']],
+      ['30.0', ['A few lumps of salt left at the bottom', 'Sedikit ketulan garam tertinggal di dasar']],
+      ['80.0', ['No salt left; the solution is clear', 'Tiada garam tertinggal; larutan jernih']],
+    ]) }),
+
+  q('b1_34', '1.2', 'refresh', ['1.2 Variables', '1.2 Pemboleh ubah'],
+    ['**Diagram 1** shows salt being stirred into water at three temperatures. What is the **responding variable**?', '**Rajah 1** menunjukkan garam dikacau ke dalam air pada tiga suhu. Apakah **pemboleh ubah bergerak balas**?'],
+    [['Solubility of salt in water', 'Keterlarutan garam di dalam air'], ['Temperature of the water', 'Suhu air'], ['Volume of water', 'Isi padu air'], ['Time of stirring', 'Masa mengacau']],
+    [['The responding variable is what you observe or measure.', 'Pemboleh ubah bergerak balas ialah perkara yang anda perhati atau ukur.'], ['What changes because the temperature changes?', 'Apakah yang berubah kerana suhu berubah?']],
+    ['The amount of salt that dissolves, the **solubility**, responds to the temperature. Temperature is manipulated; volume of water and stirring time are fixed.', 'Amaun garam yang larut, iaitu **keterlarutan**, bergerak balas terhadap suhu. Suhu dimanipulasikan; isi padu air dan masa mengacau dimalarkan.'],
+    { figure: { kind: 'dissolve', items: [
+      { temp: '10.0 °C', left: 4, label: '10.0 °C' },
+      { temp: '30.0 °C', left: 2, label: '30.0 °C' },
+      { temp: '80.0 °C', left: 0, label: '80.0 °C' },
+    ] } }),
+
+  q('b1_35', '1.2', 'advance', ['1.2 Fixed variables', '1.2 Pemboleh ubah dimalarkan'],
+    ['In Experiment 1.1 (temperature and solubility of salt), which variable is **not** kept constant?', 'Dalam Eksperimen 1.1 (suhu dan keterlarutan garam), pemboleh ubah manakah **tidak** dimalarkan?'],
+    [['Temperature of the water', 'Suhu air'], ['Volume of water', 'Isi padu air'], ['Mass of salt', 'Jisim garam'], ['Time of stirring', 'Masa mengacau']],
+    [['Three of these are fixed so the test is fair.', 'Tiga daripadanya dimalarkan supaya ujian adil.'], ['Which one is changed on purpose?', 'Yang manakah diubah dengan sengaja?']],
+    ['The **temperature** is changed (10.0, 30.0, 80.0 °C), so it is the manipulated variable. Volume of water (50.0 cm³), mass of salt (40.0 g) and time (2 minutes) are fixed.', '**Suhu** diubah (10.0, 30.0, 80.0 °C), jadi ia pemboleh ubah dimanipulasikan. Isi padu air (50.0 cm³), jisim garam (40.0 g) dan masa (2 minit) dimalarkan.']),
+
+  q('b1_36', '1.2', 'advance', ['1.2 Making a conclusion', '1.2 Membuat kesimpulan'],
+    ['In Experiment 1.1 more salt dissolves as the temperature rises. Which **conclusion** is correct?', 'Dalam Eksperimen 1.1 lebih banyak garam larut apabila suhu meningkat. **Kesimpulan** manakah betul?'],
+    [
+      ['The hypothesis is accepted: the higher the temperature, the higher the solubility of salt', 'Hipotesis diterima: semakin tinggi suhu, semakin tinggi keterlarutan garam'],
+      ['The hypothesis is rejected: temperature does not affect solubility', 'Hipotesis ditolak: suhu tidak mempengaruhi keterlarutan'],
+      ['The hypothesis is accepted: salt dissolves faster when stirred longer', 'Hipotesis diterima: garam larut lebih cepat apabila dikacau lebih lama'],
+      ['No conclusion can be made because salt dissolves at every temperature', 'Tiada kesimpulan boleh dibuat kerana garam larut pada setiap suhu'],
+    ],
+    [['Do the results agree with the hypothesis?', 'Adakah keputusan sepadan dengan hipotesis?'], ['The conclusion must be about the variables actually tested.', 'Kesimpulan mesti tentang pemboleh ubah yang benar-benar diuji.']],
+    ['The results match the hypothesis, so it is **accepted**: higher temperature, higher solubility. Stirring time was fixed, so no conclusion about it can be made.', 'Keputusan sepadan dengan hipotesis, jadi ia **diterima**: suhu lebih tinggi, keterlarutan lebih tinggi. Masa mengacau dimalarkan, jadi tiada kesimpulan tentangnya boleh dibuat.']),
+
+  q('b1_37', '1.2', 'refresh', ['1.2 Planning an experiment', '1.2 Merancang eksperimen'],
+    ['Experiment 1.1 needs distilled water at **10.0 °C**. How can it be obtained?', 'Eksperimen 1.1 memerlukan air suling pada suhu **10.0 °C**. Bagaimanakah ia boleh diperoleh?'],
+    [['Cool the water in an ice bath and check with a thermometer', 'Sejukkan air di dalam kukus ais dan periksa dengan termometer'], ['Heat the water with a Bunsen burner', 'Panaskan air dengan penunu Bunsen'], ['Add salt to the water', 'Tambah garam ke dalam air'], ['Leave the water in the sun', 'Biarkan air di bawah cahaya matahari']],
+    [['Room temperature is about 25–30 °C.', 'Suhu bilik ialah kira-kira 25–30 °C.'], ['The water must lose heat.', 'Air mesti kehilangan haba.']],
+    ['Water must be **cooled** to reach 10.0 °C, for example in a bath of **ice**, checking with a thermometer. Heating or sunlight warms it, and adding salt would change the experiment.', 'Air mesti **disejukkan** untuk mencapai 10.0 °C, contohnya di dalam kukus **ais**, sambil diperiksa dengan termometer. Pemanasan atau cahaya matahari memanaskannya, dan menambah garam akan mengubah eksperimen.']),
+
+  q('b1_38', '1.2', 'refresh', ['1.2 Interpreting data', '1.2 Mentafsir data'],
+    ['Which step of the scientific method involves **organising data and using calculations, graphs or charts** to find relationships between variables?', 'Langkah kaedah saintifik manakah melibatkan **mengorganisasi data dan menggunakan pengiraan, graf atau carta** untuk mencari hubungan antara pemboleh ubah?'],
+    [['Interpreting data', 'Mentafsir data'], ['Collecting data', 'Mengumpul data'], ['Making a hypothesis', 'Membuat hipotesis'], ['Writing a report', 'Menulis laporan']],
+    [['Collecting is recording readings; this step comes after it.', 'Mengumpul ialah merekod bacaan; langkah ini datang selepasnya.'], ['It turns readings into a pattern.', 'Ia menjadikan bacaan sebagai corak.']],
+    ['**Interpreting data** means organising and analysing the data (calculations, graphs, charts) to find relationships. Collecting data only records readings; the hypothesis comes earlier and the report last.', '**Mentafsir data** bermaksud mengorganisasi dan menganalisis data (pengiraan, graf, carta) untuk mencari hubungan. Mengumpul data hanya merekod bacaan; hipotesis datang lebih awal dan laporan paling akhir.']),
+
+  q('b1_39', '1.2', 'refresh', ['1.2 Writing a report', '1.2 Menulis laporan'],
+    ['Why must scientists **write a report** after an experiment?', 'Mengapakah ahli sains mesti **menulis laporan** selepas eksperimen?'],
+    [
+      ['So that the results can be shared and chemistry knowledge can develop', 'Supaya hasil eksperimen dapat dikongsi dan ilmu kimia dapat berkembang'],
+      ['So that the hypothesis is always accepted', 'Supaya hipotesis sentiasa diterima'],
+      ['So that the variables do not need to be controlled', 'Supaya pemboleh ubah tidak perlu dikawal'],
+      ['So that the experiment never has to be repeated', 'Supaya eksperimen tidak perlu diulang'],
+    ],
+    [['A report is a form of communication.', 'Laporan ialah satu bentuk komunikasi.'], ['Other scientists can learn from it and check it.', 'Ahli sains lain boleh belajar daripadanya dan menyemaknya.']],
+    ['A report **communicates** every part of the experiment so that results can be **shared** and knowledge can grow. It does not guarantee the hypothesis is accepted, and others may repeat the work to check it.', 'Laporan **menyampaikan** setiap aspek eksperimen supaya hasil dapat **dikongsi** dan ilmu dapat berkembang. Ia tidak menjamin hipotesis diterima, dan orang lain boleh mengulang kerja itu untuk menyemaknya.']),
+
+  q('b1_40', '1.2', 'refresh', ['1.2 Identifying the problem', '1.2 Mengenal pasti masalah'],
+    ['In the scientific method, a **problem statement** (a question to investigate) is made based on', 'Dalam kaedah saintifik, **pernyataan masalah** (soalan untuk disiasat) dibuat berdasarkan'],
+    [['the inference made', 'inferens yang dibuat'], ['the conclusion of the experiment', 'kesimpulan eksperimen'], ['the report written', 'laporan yang ditulis'], ['the data collected', 'data yang dikumpul']],
+    [['The problem is identified before any experiment is done.', 'Masalah dikenal pasti sebelum sebarang eksperimen dijalankan.'], ['It comes right after observing and inferring.', 'Ia datang sejurus selepas memerhati dan membuat inferens.']],
+    ['After observing and making an **inference**, the scientist asks a question based on that inference. Data, conclusion and report all come later.', 'Selepas memerhati dan membuat **inferens**, ahli sains bertanya soalan berdasarkan inferens itu. Data, kesimpulan dan laporan semuanya datang kemudian.']),
+
+  q('b1_41', '1.2', 'advance', ['1.2 Hypothesis', '1.2 Hipotesis'],
+    ['**Table 1** shows the results of an experiment with two beakers of ice. Which **hypothesis** fits this experiment?', '**Jadual 1** menunjukkan keputusan eksperimen dengan dua bikar berisi ais. **Hipotesis** manakah sesuai dengan eksperimen ini?'],
+    [
+      ['Adding sugar increases the rate of melting of ice', 'Penambahan gula meningkatkan kadar pencairan ais'],
+      ['Ice melts faster in a bigger beaker', 'Ais mencair lebih cepat di dalam bikar yang lebih besar'],
+      ['The more ice there is, the faster it melts', 'Semakin banyak ais, semakin cepat ia mencair'],
+      ['Sugar dissolves in water', 'Gula larut di dalam air'],
+    ],
+    [['Compare what is different between Beaker I and Beaker II.', 'Bandingkan perbezaan antara Bikar I dan Bikar II.'], ['Link the change you made to the result you measured.', 'Kaitkan perubahan yang dibuat dengan keputusan yang diukur.']],
+    ['The only difference is **sugar**, and the ice with sugar melted in less time, so the hypothesis links **sugar** to the **rate of melting**. Beaker size and mass of ice were the same, and "sugar dissolves" links no variables.', 'Satu-satunya perbezaan ialah **gula**, dan ais bergula mencair dalam masa lebih singkat, jadi hipotesis mengaitkan **gula** dengan **kadar pencairan**. Saiz bikar dan jisim ais sama, dan "gula larut" tidak mengaitkan pemboleh ubah.'],
+    { figure: tbl([['Beaker', 'Bikar'], ['Contents', 'Kandungan'], ['Time for all ice to melt (min)', 'Masa semua ais mencair (min)']], [
+      ['I', ['50 g of ice', '50 g ais'], '10'],
+      ['II', ['50 g of ice + 5 g of sugar', '50 g ais + 5 g gula'], '6'],
+    ]) }),
+
+  q('b1_42', '1.2', 'refresh', ['1.2 Variables', '1.2 Pemboleh ubah'],
+    ['In the ice-and-sugar experiment, what is the **manipulated variable**?', 'Dalam eksperimen ais dan gula, apakah **pemboleh ubah dimanipulasikan**?'],
+    [['Presence of sugar', 'Kehadiran gula'], ['Mass of ice', 'Jisim ais'], ['Time for the ice to melt', 'Masa untuk ais mencair'], ['Size of the beaker', 'Saiz bikar']],
+    [['What does the student change between the two beakers?', 'Apakah yang diubah oleh murid antara dua bikar itu?'], ['One beaker has it; the other does not.', 'Satu bikar ada; satu lagi tiada.']],
+    ['The student chooses to add **sugar** to one beaker only, so the presence of sugar is manipulated. The time to melt is responding; the mass of ice and beaker size are fixed.', 'Murid memilih untuk menambah **gula** ke dalam satu bikar sahaja, jadi kehadiran gula dimanipulasikan. Masa mencair ialah bergerak balas; jisim ais dan saiz bikar dimalarkan.']),
+
+  q('b1_43', '1.2', 'advance', ['1.2 Controlling variables', '1.2 Mengawal pemboleh ubah'],
+    ['Why must all the other variables be **kept constant** while one variable is manipulated?', 'Mengapakah semua pemboleh ubah lain mesti **dimalarkan** semasa satu pemboleh ubah dimanipulasikan?'],
+    [
+      ['So that any change in the responding variable is caused only by the manipulated variable', 'Supaya sebarang perubahan pada pemboleh ubah bergerak balas hanya disebabkan oleh pemboleh ubah dimanipulasikan'],
+      ['So that the experiment finishes faster', 'Supaya eksperimen selesai dengan lebih cepat'],
+      ['So that fewer apparatus are needed', 'Supaya lebih sedikit radas diperlukan'],
+      ['So that the hypothesis does not need to be tested', 'Supaya hipotesis tidak perlu diuji'],
+    ],
+    [['If two things change at once, which one caused the result?', 'Jika dua perkara berubah serentak, yang manakah menyebabkan keputusan itu?'], ['This makes it a fair test.', 'Ini menjadikannya ujian yang adil.']],
+    ['Keeping the others constant makes it a **fair test**: the result can be linked to the **manipulated variable alone**. It is not about speed or saving apparatus.', 'Memalarkan yang lain menjadikannya **ujian adil**: keputusan dapat dikaitkan dengan **pemboleh ubah dimanipulasikan sahaja**. Ia bukan tentang kepantasan atau menjimatkan radas.']),
+
+  q('b1_44', '1.2', 'advance', ['1.2 Observation or inference', '1.2 Pemerhatian atau inferens'],
+    ['**Table 1** shows four statements, W, X, Y and Z, made by a student. Which statement is an **observation**?', '**Jadual 1** menunjukkan empat pernyataan, W, X, Y dan Z, yang dibuat oleh seorang murid. Pernyataan manakah ialah **pemerhatian**?'],
+    ['W', 'X', 'Y', 'Z'],
+    [['An observation only describes what the senses detect.', 'Pemerhatian hanya menerangkan apa yang dikesan oleh deria.'], ['It gives no reason and makes no prediction.', 'Ia tidak memberi sebab dan tidak membuat ramalan.']],
+    ['**W** only describes what is seen. X gives a reason (inference), Y links two variables (hypothesis) and Z says whether the hypothesis is accepted (conclusion).', '**W** hanya menerangkan apa yang dilihat. X memberi sebab (inferens), Y mengaitkan dua pemboleh ubah (hipotesis) dan Z menyatakan sama ada hipotesis diterima (kesimpulan).'],
+    { figure: tbl([['Statement', 'Pernyataan'], ['What the student wrote', 'Apa yang ditulis murid']], [
+      ['W', ['Lumps of salt remain at the bottom of the beaker at 10.0 °C', 'Ketulan garam tertinggal di dasar bikar pada 10.0 °C']],
+      ['X', ['The salt did not dissolve because the water is cold', 'Garam tidak larut kerana air sejuk']],
+      ['Y', ['The higher the temperature, the more salt dissolves', 'Semakin tinggi suhu, semakin banyak garam larut']],
+      ['Z', ['The hypothesis is accepted', 'Hipotesis diterima']],
+    ]) }),
+])

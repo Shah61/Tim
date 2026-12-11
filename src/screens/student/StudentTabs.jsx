@@ -4,6 +4,7 @@ import { House, BookOpenText, ChartLineUp, UserCircle } from '@phosphor-icons/re
 import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT } from '../../lib/i18n.js'
+import { TutorMark } from '../../components/Brand.jsx'
 import { Home } from './Home.jsx'
 import { Learn } from './Learn.jsx'
 import { Progress } from './Progress.jsx'
@@ -21,12 +22,13 @@ const slide = {
 export function StudentTabs() {
   const nav = useNav()
   const reduce = useReducedMotion()
-  const { state } = useStore()
+  const { mode, state } = useStore()
   const tab = ORDER.includes(nav.tab) ? nav.tab : 'home'
   const prev = useRef(tab)
   const dir = ORDER.indexOf(tab) >= ORDER.indexOf(prev.current) ? 1 : -1
   useEffect(() => { prev.current = tab }, [tab])
   const Comp = { home: Home, learn: Learn, progress: Progress, me: Me }[tab]
+  // the demo reset clears the profile while this screen may still be animating out
   if (!state.profile) return <Screen tone="dark" />
   return (
     <Screen tone="dark">
@@ -44,25 +46,39 @@ export function StudentTabs() {
           <Comp />
         </motion.div>
       </AnimatePresence>
-      <TabBar tab={tab} />
+      <TabBar tab={tab} mode={mode} />
     </Screen>
   )
 }
 
-function TabBar({ tab }) {
+function TabBar({ tab, mode }) {
   const nav = useNav()
   const t = useT()
-  const { pack } = useStore()
-  const kimia = pack?.subjects?.some((x) => x.id === 'km')
   const items = [
     { k: 'home', icon: House, label: t('Home', 'Utama') },
-    { k: 'learn', icon: BookOpenText, label: kimia ? t('Syllabus', 'Silibus') : t('Learn', 'Belajar') },
+    { k: 'learn', icon: BookOpenText, label: t('Learn', 'Belajar') },
+    { k: 'kancil' },
     { k: 'progress', icon: ChartLineUp, label: t('Progress', 'Kemajuan') },
     { k: 'me', icon: UserCircle, label: t('Me', 'Saya') },
   ]
   return (
-    <nav className="tabbar four" aria-label={t('Student navigation', 'Navigasi murid')}>
+    <nav className="tabbar" aria-label={t('Student navigation', 'Navigasi murid')}>
       {items.map((it) => {
+        if (it.k === 'kancil') {
+          return (
+            <div key="k" className="tab-center">
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                className="tab-center-btn"
+                onClick={() => nav.push('TutorChat', {}, 'up')}
+                aria-label={t('Ask Tim', 'Tanya Tim')}
+              >
+                <TutorMark size={30} still />
+              </motion.button>
+              <span className="tab-center-lbl">{t('Ask Tim', 'Tanya Tim')}</span>
+            </div>
+          )
+        }
         const I = it.icon
         const on = tab === it.k
         return (

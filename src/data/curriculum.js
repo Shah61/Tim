@@ -13,7 +13,7 @@ export const SUBJECTS = {
   rbt: { name: { en: 'Design & Technology', ms: 'Reka Bentuk & Teknologi' }, short: 'RBT', color: '#E8851A', soft: '#FFEBD2', icon: 'Wrench', medium: 'ms' },
   ask: { name: { en: 'Computer Science', ms: 'Asas Sains Komputer' }, short: 'ASK', color: '#3C4B5C', soft: '#E3E8EE', icon: 'Code', medium: 'ms' },
   fz: { name: { en: 'Physics', ms: 'Fizik' }, short: 'FZ', color: '#3D63DD', soft: '#E3E9FD', icon: 'Atom', medium: 'dlp' },
-  km: { name: { en: 'Kimia · Chemistry', ms: 'Kimia' }, short: 'KIMIA', color: '#D9480F', soft: '#FDE4D8', icon: 'Flask', medium: 'dlp' },
+  km: { name: { en: 'Chemistry', ms: 'Kimia' }, short: 'KIMIA', color: '#D9480F', soft: '#FDE4D8', icon: 'Flask', medium: 'dlp' },
   bio: { name: { en: 'Biology', ms: 'Biologi' }, short: 'BIO', color: '#2B9348', soft: '#DDF2E2', icon: 'Leaf', medium: 'dlp' },
   amt: { name: { en: 'Additional Maths', ms: 'Matematik Tambahan' }, short: 'AMT', color: '#7048E8', soft: '#EAE3FF', icon: 'Sigma', medium: 'dlp' },
 }

@@ -15,16 +15,16 @@ const ASK = {
   lower: { en: '“Why is −12 ÷ (−3) a positive number?”', ms: '“Kenapa −12 ÷ (−3) jadi nombor positif?”' },
   primary: { en: '“How do you find ⅔ of 18 marbles?”', ms: '“Macam mana nak cari ⅔ daripada 18 guli?”' },
   tunas: { en: '“Can you count the rambutans on the table — touching each one once?”', ms: '“Boleh kira rambutan atas meja — sentuh setiap satu sekali?”' },
-  spm: { en: '“Why does dissolving ammonium nitrate in a cold pack make the bag feel cold?”', ms: '“Kenapa melarutkan ammonium nitrat dalam pek sejuk menjadikan pek itu terasa sejuk?”' },
+  spm: { en: '“How can you check that x = 2 really solves x² − 5x + 6 = 0?”', ms: '“Macam mana nak semak x = 2 betul-betul menyelesaikan x² − 5x + 6 = 0?”' },
 }
 
 /* Parent role home — a messaging-app style digest */
 export function ParentHome() {
   const jump = useDemoJumps()
   const t = useT()
-  return <Digest packId="spm" name={PARENT.child} teacher="Cikgu Farah" onBack={null} footer={
+  return <Digest packId="lower" name={PARENT.child} teacher="Cikgu Farah" onBack={null} footer={
     <div className="pd-switch">
-      <button onClick={() => jump.student('spm')}>{t('Open Aiman’s app', 'Buka aplikasi Aiman')}</button>
+      <button onClick={() => jump.student('lower')}>{t('Open Aiman’s app', 'Buka aplikasi Aiman')}</button>
       <button onClick={() => jump.teacher()}>{t('Teacher view', 'Paparan guru')}</button>
     </div>
   } />

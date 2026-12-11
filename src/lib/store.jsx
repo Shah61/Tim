@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { PACKS, PERSONAS, packFor } from '../data/packs.js'
 import { todayIdx } from './util.js'
 import { QUESTIONS, BANK_SKILLS, BANK_MIS, loadYear, onBankLoad, yearIdOf } from '../data/maths/index.js'
+import { packForStudent } from './forms.js'
 
 /* A pack sees the whole maths bank too: its own questions, skills and slips
    come first, anything else (T1-…, F5-…) falls through to the bank. Listing a
@@ -16,13 +17,13 @@ export function withBank(pack) {
   return wrapped.get(pack)
 }
 
-const KEY = 'tim-kimia-v1'
+const KEY = 'tim-demo-v1'
 
 const DEFAULT = {
   lang: 'en',
   role: 'student',
-  onboarded: true,
-  profile: { ...PERSONAS.spm },
+  onboarded: false,
+  profile: null,
   progress: {},
   chat: {},
   teacher: { assigned: {}, pbdConfirmed: {}, notes: [], groupsMade: false, ticketSent: false },
@@ -96,8 +97,8 @@ export function StoreProvider({ children }) {
       ensureStudent: () =>
         up((s) => {
           if (s.profile) return s
-          const profile = { ...PERSONAS.spm }
-          return { ...s, onboarded: true, profile, progress: { ...s.progress, spm: s.progress.spm || seedProgress('spm') } }
+          const profile = { ...PERSONAS.lower }
+          return { ...s, onboarded: true, profile, progress: { ...s.progress, lower: s.progress.lower || seedProgress('lower') } }
         }),
       restartOnboarding: () => up((s) => ({ ...s, onboarded: false, role: 'student' })),
       resetAll: () => {
@@ -175,7 +176,8 @@ export function StoreProvider({ children }) {
   }, [state.lang])
 
   const progress = state.profile ? state.progress[state.profile.pack] || seedProgress(state.profile.pack) : null
-  const pack = state.profile ? withBank(PACKS[state.profile.pack]) : null
+  // what this student should see of their pack (a Form 4 student never gets Form 5 content)
+  const pack = state.profile ? packForStudent(withBank(PACKS[state.profile.pack]), state.profile) : null
 
   // load the student's own year of the bank, and any year their mistakes come from
   const [bankV, setBankV] = useState(0)

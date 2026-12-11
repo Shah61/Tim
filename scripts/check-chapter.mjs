@@ -16,7 +16,7 @@ const SETS = pick(mod, '_SETS')
 const PRAC = pick(mod, '_PRACTICE_QIDS')
 if (!Q || !SETS || !PRAC) throw new Error('Module must export *_QUESTIONS, *_SETS and *_PRACTICE_QIDS')
 
-const FIGS = new Set(['ptable', 'heat', 'titration', 'brownring', 'tubes', 'beakers', 'table', 'shells', 'metal', 'struct', 'flowmap', 'dehydrate', 'energylevel', 'calorimeter', 'combust', 'empirical', 'rategraph', 'rateapp', 'energyprofile', 'particles', 'states', 'atommodel', 'meltapp', 'nuclide', 'voltcell', 'electrolysis', 'utube', 'rustdrop', 'furnace'])
+const FIGS = new Set(['scaledraw', 'trig', 'geometry', 'cartesian', 'dims', 'venn', 'sets', 'network', 'hazard', 'dissolve', 'alloy', 'dent', 'composite', 'chains', 'soap', 'ptable', 'heat', 'titration', 'brownring', 'tubes', 'beakers', 'table', 'shells', 'metal', 'struct', 'flowmap', 'dehydrate', 'energylevel', 'calorimeter', 'combust', 'empirical', 'rategraph', 'rateapp', 'energyprofile', 'particles', 'states', 'atommodel', 'meltapp', 'nuclide', 'voltcell', 'electrolysis', 'utube', 'rustdrop', 'furnace'])
 const inSet = new Set(SETS.flatMap((s) => s.qids))
 const inPrac = new Set(PRAC)
 const bad = []
@@ -36,6 +36,23 @@ for (const [id, q] of Object.entries(Q)) {
   if (pool) pos[pool][q.options.findIndex((o) => o.correct)]++
   if (q.figure && pool) figs[pool]++
   if (q.figure && !FIGS.has(q.figure.kind)) bad.push(`${id}: unknown figure kind ${q.figure.kind}`)
+  if (q.guide) {
+    if (!q.math?.length || !(q.work?.length >= 2)) bad.push(`${id}: guided answer needs a rule and at least two working steps`)
+    if (txt(q.prompt).some(s => !s?.includes('**'))) bad.push(`${id}: missing keywords`)
+    for (const value of [q.guide, ...(q.math || []).map(r => r.expr), ...(q.work || []).flatMap(r => [r.label, r.expr])]) {
+      if (txt(value).some(s => !s || /NaN|undefined|Infinity/.test(s))) bad.push(`${id}: missing or invalid walkthrough text`)
+    }
+    if (q.figure?.kind === 'geometry') {
+      const { base, frames } = q.figure
+      if (frames.length !== q.work.length + 2) bad.push(`${id}: missing diagram stage`)
+      if (frames.some(f => !f.marks.length || txt(f.caption).some(s => !s))) bad.push(`${id}: incomplete diagram cue`)
+      if (/NaN|Infinity|undefined|null/.test(JSON.stringify([base, frames]))) bad.push(`${id}: invalid diagram coordinates`)
+    }
+    if (q.figure?.kind === 'rategraph') {
+      const [x, y] = q.figure.reading || []
+      if (!q.figure.curves.some(c => c.pts.some(([a, b]) => x === a && y === b))) bad.push(`${id}: graph reading is not a plotted point`)
+    }
+  }
   const seen = new Set()
   for (const o of q.options || []) {
     const [en, ms] = txt(o.text)
@@ -65,8 +82,10 @@ if (figs.practice < 7) console.log('  note: fewer than 7 practice questions have
 
 if (process.argv[3]) {
   const fm = await load(process.argv[3])
-  const cards = pick(fm, '_FLASHCARDS')
-  const decks = new Set((pick(fm, '_DECKS') || []).map((d) => d.id))
+  // A review module may hold several chapters. Match the question export first.
+  const prefix = Object.keys(mod).find(k => k.endsWith('_QUESTIONS')).replace(/_QUESTIONS$/, '')
+  const cards = fm[prefix + '_FLASHCARDS'] ?? pick(fm, '_FLASHCARDS')
+  const decks = new Set((fm[prefix + '_DECKS'] ?? pick(fm, '_DECKS') ?? []).map((d) => d.id))
   const ids = new Set()
   const perDeck = {}
   for (const c of cards) {

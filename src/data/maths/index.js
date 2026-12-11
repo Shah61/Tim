@@ -9,11 +9,12 @@ import { L } from '../dsl.js'
 import { YEARS } from './syllabus.js'
 import { MIS } from './mis.js'
 import COUNTS from './counts.json'
+import { FORM3_QUESTIONS, form3Practice } from './form3/index.js'
 
 const LOADERS = import.meta.glob('./bank/*.js')
 
 /** Every loaded bank question by id (filled in as years load). */
-export const QUESTIONS = {}
+export const QUESTIONS = { ...FORM3_QUESTIONS }
 const byYear = {}
 const pending = {}
 const listeners = new Set()
@@ -62,9 +63,15 @@ export function questionsFor(chapterId) {
 }
 
 /** How many questions (and figures) a chapter has, known before it loads. */
-export const countFor = (chapterId) => COUNTS[chapterId] || [0, 0]
-export const totalCount = () => Object.values(COUNTS).reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0])
-export const yearCount = (yid) => Object.entries(COUNTS).filter(([k]) => k.startsWith(yid + '-')).reduce((a, [, v]) => [a[0] + v[0], a[1] + v[1]], [0, 0])
+export const bankCountFor = (chapterId) => COUNTS[chapterId] || [0, 0]
+export function countFor(id) {
+  const [n, f] = bankCountFor(id)
+  const extra = form3Practice(id)?.qs || []
+  return [n + extra.length, f + extra.filter(qid => QUESTIONS[qid].figure).length]
+}
+const addCounts = ([n, f], [a, b]) => [n + a, f + b]
+export const totalCount = () => Object.keys(COUNTS).map(countFor).reduce(addCounts, [0, 0])
+export const yearCount = (yid) => Object.keys(COUNTS).filter(k => k.startsWith(yid + '-')).map(countFor).reduce(addCounts, [0, 0])
 
 const yearLabel = (y) => (y.level === 'primary' ? [`Year ${y.year}`, `Tahun ${y.year}`] : [`Form ${y.year}`, `Tingkatan ${y.year}`])
 
