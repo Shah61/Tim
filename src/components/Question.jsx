@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 import { motion } from 'motion/react'
 import { SpeakerHigh, Check, X } from '@phosphor-icons/react'
 import { MathText, speakable } from './MathText.jsx'
@@ -14,6 +14,8 @@ import { FormulaCard } from './Formula.jsx'
 import { SUBJECTS } from '../data/curriculum.js'
 import { speak } from '../lib/speech.js'
 import { cx } from '../lib/util.js'
+
+const CountAlong = lazy(() => import('../screens/student/year-one/CountAlong.jsx'))
 
 /* A KBAT question can also be read in the other language, the way SPM papers
    print both. The choice is kept per question for this visit. */
@@ -61,7 +63,9 @@ export function QuestionStem({ q, big, autoSpeak }) {
           </motion.button>
         )}
       </div>
-      {q.fig && <Figure q={q} />}
+      {['T1', 'T2', 'T3'].includes(q.year) && q.figSpec?.kind === 'count'
+        ? <Suspense fallback={<Figure q={q} />}><CountAlong key={q.id} spec={q.figSpec}/></Suspense>
+        : q.fig && <Figure q={q} />}
       {Array.isArray(q.math) && !q.guide && <FormulaCard math={q.math} tc={tc} />}
       {q.math && !Array.isArray(q.math) && (
         <div className="q-math">

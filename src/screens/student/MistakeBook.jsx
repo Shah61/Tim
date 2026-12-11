@@ -84,7 +84,7 @@ function MistakeCard({ m }) {
   const { tc } = useContentT(q.subj, q.id)
   const mis = m.mis ? pack.mis[m.mis] : null
   const days = Math.max(0, Math.round((Date.now() - m.at) / 86400000))
-  const wrongOpt = q.options.find((o) => o.mis === m.mis)
+  const wrongOpt = m.mis ? q.options.find((o) => o.mis === m.mis) : null
   const st = m.status === 'new' ? 'open' : m.status === 'fixed' ? 'fixed' : 'fixing'
   return (
     <motion.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} className={cx('mb-card', st)}>
@@ -103,6 +103,10 @@ function MistakeCard({ m }) {
         {Array.isArray(q.math) && <FormulaCard math={q.math} tc={tc} />}
         {q.math && !Array.isArray(q.math) && <div className="mb-math"><MathText>{q.math}</MathText></div>}
       </div>
+      {m.written && <div className="mb-wrong">
+        <span className="tiny faint">{t('You wrote', 'Kamu tulis')}</span>
+        <span className="mb-wrong-ans">{m.written}</span>
+      </div>}
       {wrongOpt && (
         <div className="mb-wrong">
           <span className="tiny faint">{t('You wrote', 'Kamu tulis')}</span>

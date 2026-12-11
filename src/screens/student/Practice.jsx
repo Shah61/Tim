@@ -4,6 +4,7 @@ import { X, Lightbulb, ArrowRight, MagnifyingGlass, Eye, CaretDown, Check, Spark
 import { Screen, useNav } from '../../lib/nav.jsx'
 import { useStore } from '../../lib/store.jsx'
 import { useT } from '../../lib/i18n.js'
+import { speak } from '../../lib/speech.js'
 import { Btn, IconBtn, Collapse, Rich, plainText } from '../../components/ui.jsx'
 import { QuestionStem, Options, useContentT, MathRich } from '../../components/Question.jsx'
 import { TutorAvatar } from '../../components/Brand.jsx'
@@ -85,6 +86,8 @@ function PracticeRun({ plan, pack, ...params }) {
   const bodyRef = useRef(null)
   const q = pack.questions[plan[idx]]
   const tunas = mode === 'tunas'
+  const littleHint = tunas && /^T[123]-/.test(q.id) && q.hints?.length > 0
+  const { tc: readText, cl: hintLanguage } = useContentT(q.subj, q.id)
   const tag = TAGS[q.tag] || TAGS.advance
 
   const optObj = q.options.find((o, i) => (o.id ?? String(i)) === sel)
@@ -195,7 +198,13 @@ function PracticeRun({ plan, pack, ...params }) {
               <span className="track-index" />
             </motion.div>
           </div>
-          {!tunas ? (
+          {littleHint ? (
+            <button className="hint-btn" style={{minHeight:44}} disabled={phase!=='answer'} onClick={()=>{
+              const n = Math.min(hints + 1, q.hints.length)
+              setHints(n)
+              speak(readText(q.hints[n-1]),hintLanguage,{rate:.84})
+            }}><Lightbulb size={20} weight="fill" color="var(--kunyit)"/>{hints && hints<q.hints.length ? t('More','Lagi') : t('Hint','Bantu')}</button>
+          ) : !tunas ? (
             <motion.button whileTap={{ scale: 0.92 }} className={cx('hint-btn', hints && 'on')} onClick={openHints} aria-label="Hint">
               <motion.span style={{ display: 'inline-flex' }}>
                 <Lightbulb size={19} weight="fill" color="var(--kunyit)" />
@@ -213,8 +222,13 @@ function PracticeRun({ plan, pack, ...params }) {
                 <span className="pr-count">{t(`Question ${idx + 1} of ${plan.length}`, `Soalan ${idx + 1} / ${plan.length}`)}</span>
               </div>
               <QuestionStem q={q} autoSpeak={tunas} />
+              {littleHint && hints>0 && phase==='answer' && (
+                <div className="hint-inline" role="status"><Lightbulb size={18} weight="fill" color="var(--kunyit)"/>
+                  <span><Prose text={readText(q.hints[hints-1])}/></span>
+                </div>
+              )}
               <Options q={q} selected={sel} onSelect={(id) => phase === 'answer' && setSel(id)} result={phase === 'answer' ? null : phase} disabled={phase !== 'answer'} />
-              {hints > 0 && phase === 'answer' && (
+              {!littleHint && hints > 0 && phase === 'answer' && (
                 <motion.div className="hint-inline" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} onClick={openHints}>
                   <Lightbulb size={16} weight="fill" color="var(--kunyit)" />
                   <span><Prose text={pick(t, q.hints[hints - 1])} /></span>

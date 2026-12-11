@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { PACKS, PERSONAS, packFor } from '../data/packs.js'
 import { todayIdx } from './util.js'
-import { QUESTIONS, BANK_SKILLS, BANK_MIS, loadYear, onBankLoad, yearIdOf } from '../data/maths/index.js'
+import { QUESTIONS, BANK_SKILLS, BANK_MIS, loadYear, loadLegacyIndices, onBankLoad, yearIdOf } from '../data/maths/index.js'
 import { packForStudent } from './forms.js'
 
 /* A pack sees the whole maths bank too: its own questions, skills and slips
@@ -108,6 +108,24 @@ export function StoreProvider({ children }) {
       setProfile: (patch) => up((s) => ({ ...s, profile: { ...s.profile, ...patch } })),
 
       /* ---------- learning events ---------- */
+      finishYearOneActivity: (id) => upProg((p) => ({
+        ...p, yearOneStars: { ...p.yearOneStars, [id]: true },
+      })),
+      finishYearTwoActivity: (id) => upProg((p) => ({
+        ...p, yearTwoStars: { ...p.yearTwoStars, [id]: true },
+      })),
+      finishYearThreeActivity: (id) => upProg((p) => ({
+        ...p, yearThreeStars: { ...p.yearThreeStars, [id]: true },
+      })),
+      finishYearFourActivity: (id) => upProg((p) => ({
+        ...p, yearFourStars: { ...p.yearFourStars, [id]: true },
+      })),
+      finishYearFiveActivity: (id) => upProg((p) => ({
+        ...p, yearFiveStars: { ...p.yearFiveStars, [id]: true },
+      })),
+      finishYearSixActivity: (id) => upProg((p) => ({
+        ...p, yearSixStars: { ...p.yearSixStars, [id]: true },
+      })),
       recordAnswer: ({ qid, correct, mis, skill }) =>
         upProg((p) => {
           const mistakes = correct
@@ -182,6 +200,10 @@ export function StoreProvider({ children }) {
   // load the student's own year of the bank, and any year their mistakes come from
   const [bankV, setBankV] = useState(0)
   useEffect(() => onBankLoad(() => setBankV((v) => v + 1)), [])
+  const hasLegacyIndices = progress?.mistakes?.some(m => /^m3c1_\d+$/.test(m.qid))
+  useEffect(() => {
+    if (hasLegacyIndices && !QUESTIONS.m3c1_1) loadLegacyIndices()
+  }, [hasLegacyIndices])
   const ownYear = state.profile ? (state.profile.level === 'primary' ? 'T' : 'F') + state.profile.year : null
   const mistakeYears = (progress?.mistakes || []).map((m) => yearIdOf(m.qid)).filter(Boolean).join(',')
   useEffect(() => {

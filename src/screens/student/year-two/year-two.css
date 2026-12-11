@@ -1,0 +1,88 @@
+/* Year 2 textbook visual boards (extends year-one.css) */
+.y2-blocks { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 14px; min-height: 112px; width: 100%; padding: 10px; border-radius: 18px; background: #fff; border: 2px solid #e2ece6; }
+.y2-bkey { display: flex; gap: 18px; align-items: center; }
+.y2-bkey span { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #193e49; }
+.y2-col { display: flex; flex-wrap: wrap; gap: 5px; align-items: flex-end; max-width: 140px; }
+.y2-flat { display: inline-block; width: 42px; height: 42px; border-radius: 6px; background: repeating-linear-gradient(0deg, #56b88e 0 4px, #2b8a62 4px 5px), repeating-linear-gradient(90deg, #56b88e 0 4px, #2b8a62 4px 5px); border: 2px solid #1d6b4a; }
+.y2-rod { display: inline-block; width: 10px; height: 42px; border-radius: 4px; background: #569ce3; border: 1.5px solid #2466b9; }
+.y2-cube { display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: #f6b243; border: 1.5px solid #b56d14; }
+.y2-bgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+
+.y2-compare .y-option { min-width: 120px; padding: 14px 16px; }
+.y2-pv-mini { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.y2-pv-mini b { font-size: 26px; }
+.y2-pv-mini small { font-size: 12px; font-weight: 700; color: #2b7a62; }
+
+.y2-pv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; max-width: 280px; }
+.y2-pv > div { display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border-radius: 14px; background: #fff; border: 2px solid #d7e4dd; }
+.y2-pv > div.hi { background: #fff3c4; border-color: #e59128; box-shadow: 0 0 0 3px rgba(229, 145, 40, .2); }
+.y2-pv small { font-size: 11px; font-weight: 800; color: #476862; text-transform: uppercase; }
+.y2-pv b { font-size: 30px; font-weight: 900; color: #193e49; }
+
+/* Bentuk Lazim (Standard written method) */
+.y2-lazim { display: flex; flex-direction: column; gap: 4px; padding: 14px 20px; border-radius: 18px; background: #fff; border: 2px solid #d7e4dd; min-width: 210px; font-variant-numeric: tabular-nums; }
+.y2-lrow { display: grid; grid-template-columns: 36px repeat(3, 42px); align-items: center; text-align: center; }
+.y2-lrow:has(:nth-child(3):last-child) { grid-template-columns: 36px repeat(2, 46px); }
+.y2-lrow.head small { font-size: 11px; font-weight: 800; color: #2b7a62; }
+.y2-lrow b { font-size: 28px; font-weight: 900; color: #193e49; line-height: 1.25; }
+.y2-lrow.line { border-bottom: 3px solid #193e49; padding-bottom: 4px; margin-bottom: 4px; }
+.y2-op { font-size: 24px; font-weight: 900; color: #d94b38; }
+.y2-pre { font-size: 14px; font-weight: 800; color: #2b7a62; }
+.y2-lrow.ans .slot { background: #eef7f2; border-radius: 8px; margin: 0 2px; color: #147a58; }
+.y2-unit { font-size: 12px; font-weight: 700; color: #476862; }
+
+/* Estimation Jars */
+.y2-jars { display: flex; gap: 22px; justify-content: center; align-items: flex-end; }
+.y2-jar { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.y2-jar-body { width: 74px; height: 100px; border-radius: 12px 12px 18px 18px; border: 3px solid #276686; background: #f5fbff; display: flex; align-items: flex-end; overflow: hidden; padding: 3px; }
+.y2-jar-body i { width: 100%; border-radius: 6px 6px 12px 12px; background: radial-gradient(circle at 8px 8px, #ff9966 4px, #f6c243 5px, #5fbbef 9px); background-size: 18px 18px; }
+.y2-jar strong { font-size: 13px; color: #193e49; }
+
+/* Equal groups & sharing */
+.y2-groups { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.y2-tray { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-radius: 14px; background: #fff; border: 2px dashed #5aa886; max-width: 128px; justify-content: center; }
+.y2-tag { font-size: 11px; font-weight: 800; padding: 3px 6px; border-radius: 6px; background: #dff4e8; color: #14694a; }
+.y2-share-info { font-size: 15px; font-weight: 800; color: #193e49; background: #fff; padding: 6px 14px; border-radius: 999px; border: 2px solid #d7e4dd; }
+
+/* Fraction strip & Tenths grid */
+.y2-strip { display: grid; grid-template-columns: repeat(var(--parts), 1fr); gap: 4px; width: 100%; max-width: 310px; height: 64px; padding: 6px; border-radius: 16px; background: #fff; border: 3px solid #193e49; }
+.y2-strip button { border-radius: 8px; background: #f3f7f5; border: 2px solid #c9dad2; transition: all .15s; }
+.y2-strip button.on { background: #48b885; border-color: #1c7a52; }
+
+.y2-tenths { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 280px; padding: 8px; border-radius: 16px; background: #fff; border: 3px solid #193e49; }
+.y2-tenths button { height: 48px; border-radius: 10px; background: #f3f7f5; border: 2px solid #c9dad2; font-size: 13px; font-weight: 800; color: #fff; transition: all .15s; }
+.y2-tenths button.on { background: #3b8ee2; border-color: #1c5ea3; }
+
+/* 0-to-1 Fraction / Decimal number line */
+.y2-fline { display: grid; grid-template-columns: repeat(11, 1fr); width: 100%; padding: 14px 6px; border-radius: 16px; background: #fff; border: 2px solid #d7e4dd; }
+.y2-fline > div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.y2-fline i { width: 2px; height: 18px; background: #193e49; border-radius: 2px; }
+.y2-fline .mark i { width: 6px; height: 24px; background: #d94b38; }
+.y2-fline small { font-size: 11px; font-weight: 800; color: #2b7a62; min-height: 15px; }
+.y2-fline b { font-size: 12px; font-weight: 900; color: #193e49; min-height: 16px; }
+
+/* Ringgit note colours (Malaysia RM1 blue, RM5 green, RM10 red, RM20 orange, RM50 teal) */
+.y2-notes .rm1 { background: #4b8fe2; color: #fff; }
+.y2-notes .rm5 { background: #2fa36b; color: #fff; }
+.y2-notes .rm10 { background: #df5752; color: #fff; }
+.y2-notes .rm20 { background: #eb9334; color: #fff; }
+.y2-notes .rm50 { background: #1c8a8c; color: #fff; }
+
+/* cm Ruler, Dial, Beaker, Net */
+.y2-ruler .y2-ticks { display: grid; grid-template-columns: repeat(13, 1fr); width: 100%; margin-top: 6px; font-size: 11px; font-weight: 800; color: #193e49; text-align: center; }
+.y2-ruler .y2-ticks span.on { background: #d94b38; color: #fff; border-radius: 6px; }
+.y2-dial, .y2-beaker { width: 100%; max-width: 220px; display: block; margin: 0 auto; }
+.y2-net { width: 100%; max-width: 190px; display: block; margin: 0 auto; }
+
+/* Tally & Bar Chart */
+.y2-tally { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.y2-tally button { display: grid; grid-template-columns: 1fr auto 34px; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 2px solid #d7e4dd; font-weight: 800; color: #193e49; text-align: left; }
+.y2-marks { font-family: monospace; font-size: 20px; letter-spacing: 3px; color: #147a58; }
+
+.y2-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; max-width: 280px; padding: 14px; border-radius: 18px; background: #fff; border: 2px solid #d7e4dd; }
+.y2-bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.y2-bar-track { width: 46px; height: 120px; border-bottom: 3px solid #193e49; display: flex; align-items: flex-end; justify-content: center; background: repeating-linear-gradient(0deg, transparent 0 19px, #eef4f1 19px 20px); }
+.y2-bar-track i { width: 34px; border-radius: 8px 8px 0 0; background: #5aa3e8; display: flex; justify-content: center; align-items: flex-start; padding-top: 4px; transition: height .25s; }
+.y2-bar-track i.live { background: #2fb17c; }
+.y2-bar-track i b { font-size: 12px; font-weight: 900; color: #fff; font-style: normal; }
+.y2-bar-col small { font-size: 12px; font-weight: 800; color: #193e49; }

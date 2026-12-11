@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { motion } from 'motion/react'
 import { GeometryDiagram } from './GeometryDiagram.jsx'
+import { MathText } from './MathText.jsx'
 /* SPM-paper style chemistry & maths diagrams, drawn as SVG so they stay sharp and bilingual.
    A question opts in with `figure: { kind, ... }`; labels may be plain strings or L(en, ms).
    Pass `animate` (used inside Walkthrough.jsx) to progressively draw curves, scale arrows and trig sides. */
@@ -259,7 +260,7 @@ function Table({ fig, tc }) {
       </thead>
       <tbody>
         {fig.rows.map((r, i) => (
-          <tr key={i}>{r.map((c, k) => <td key={k}>{tc(c)}</td>)}</tr>
+          <tr key={i}>{r.map((c, k) => <td key={k}>{fig.typeset ? <MathText prose>{tc(c)}</MathText> : tc(c)}</td>)}</tr>
         ))}
       </tbody>
     </table>

@@ -31,7 +31,7 @@ export function poolsFor(n, objective, ...practice) {
   const build = (items, offset) => Object.fromEntries(items.map((item, i) => {
     const { code, name } = chapter.sks[item.sp - 1]
     const { prompt, options, hints, why, rule, work, figure, guide, tag = 'advance' } = item
-    return q(`m3c${n}_${offset + i + 1}`, code, tag, [code + ' ' + name.en, code + ' ' + name.ms],
+    return q(`${item.prefix || 'm3c'+n}_${offset + i + 1}`, code, tag, [code + ' ' + name.en, code + ' ' + name.ms],
       prompt, options.map(o => typeof o === 'number' ? String(o) : o), hints, why,
       { guide: T(guide), figure, math: [{ expr: T(rule) }], work })
   }))

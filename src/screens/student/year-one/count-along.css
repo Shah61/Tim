@@ -1,0 +1,7 @@
+.count-along { text-align:center; font-size:14px; font-weight:700; margin:10px 0; color:var(--jade) }
+.count-along>div>div { display:grid; grid-template-columns:repeat(var(--cols), minmax(44px,54px)); justify-content:center; width:fit-content; margin:5px auto; gap:4px; padding:5px; border-radius:18px }
+.count-along .grouped { background:#f0e9d9 }
+.count-along button { display:grid; place-items:center; position:relative; min-height:46px; border-radius:13px; background:white; font-size:28px; touch-action:manipulation }
+.count-along button[aria-pressed=true] { background:#d7f6de; box-shadow:inset 0 0 0 2px #248261 }
+.count-along b { position:absolute; top:-4px; right:-1px; min-width:21px; height:21px; line-height:21px; border-radius:12px; background:var(--jade); color:white; font-size:13px }
+.count-along strong { line-height:1; font-size:22px }

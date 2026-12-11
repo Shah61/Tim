@@ -61,6 +61,36 @@ export function Syllabus({ year }) {
           <span className="tiny faint">{t(`${y.chapters.length} chapters · ${nq} questions · ${nf} diagrams`, `${y.chapters.length} bab · ${nq} soalan · ${nf} rajah`)}</span>
         </div>
 
+        {y.id === 'T1' && <div className="pad" style={{ marginBottom: 12 }}>
+          <Btn kind="jade" block icon={<Play weight="fill" size={20} />} onClick={() => nav.push('YearOne')}>
+            {t('Play Year 1 Maths', 'Jom main Matematik Tahun 1')}
+          </Btn>
+        </div>}
+        {y.id === 'T2' && <div className="pad" style={{ marginBottom: 12 }}>
+          <Btn kind="jade" block icon={<Play weight="fill" size={20} />} onClick={() => nav.push('YearTwo')}>
+            {t('Play Year 2 Maths', 'Jom main Matematik Tahun 2')}
+          </Btn>
+        </div>}
+        {y.id === 'T3' && <div className="pad" style={{ marginBottom: 12 }}>
+          <Btn kind="jade" block icon={<Play weight="fill" size={20} />} onClick={() => nav.push('YearThree')}>
+            {t('Play Year 3 Maths', 'Jom main Matematik Tahun 3')}
+          </Btn>
+        </div>}
+        {y.id === 'T4' && <div className="pad" style={{ marginBottom: 12 }}>
+          <Btn kind="ink" block icon={<Play weight="fill" size={18} />} onClick={() => nav.push('YearFour')}>
+            {t('Open Year 4 Mathematics Studio', 'Buka Studio Matematik Tahun 4')}
+          </Btn>
+        </div>}
+        {y.id === 'T5' && <div className="pad" style={{ marginBottom: 12 }}>
+          <Btn kind="ink" block icon={<Play weight="fill" size={18} />} onClick={() => nav.push('YearFive')}>
+            {t('Open Year 5 Mathematics Studio', 'Buka Studio Matematik Tahun 5')}
+          </Btn>
+        </div>}
+        {y.id === 'T6' && <div className="pad" style={{ marginBottom: 12 }}>
+          <Btn kind="ink" block icon={<Play weight="fill" size={18} />} onClick={() => nav.push('YearSix')}>
+            {t('Open Year 6 Mathematics Studio', 'Buka Studio Matematik Tahun 6')}
+          </Btn>
+        </div>}
         <div className="pad" style={{ marginBottom: 12 }}>
           <KbatCard n={kb.length} loading={!yl} onClick={() => kb.length && nav.push('Practice', { mode: 'topic', qids: kb, title: t('KBAT questions', 'Soalan KBAT') }, 'up')} />
         </div>
@@ -70,7 +100,13 @@ export function Syllabus({ year }) {
             const [n, f] = countFor(c.id)
             const v = progress?.skills[`mt.${y.id}.${c.n}`]
             return (
-              <Tap key={c.id} className="syl-ch" onClick={() => form3Practice(c.id)
+              <Tap key={c.id} className="syl-ch" onClick={() => y.id === 'T1'
+                ? nav.push('YearOne', { chapter: c.n }) : y.id === 'T2'
+                ? nav.push('YearTwo', { chapter: c.n }) : y.id === 'T3'
+                ? nav.push('YearThree', { chapter: c.n }) : y.id === 'T4'
+                ? nav.push('YearFour', { chapter: c.n }) : y.id === 'T5'
+                ? nav.push('YearFive', { chapter: c.n }) : y.id === 'T6'
+                ? nav.push('YearSix', { chapter: c.n }) : form3Practice(c.id)
                 ? nav.push('Topic', { subj: 'mt', topicId: c.id })
                 : nav.push('SyllabusChapter', { id: c.id })} style={{ '--a': AREA_COLOR[c.area], '--as': AREA_SOFT[c.area] }}>
                 <span className="syl-n num">{c.n}</span>

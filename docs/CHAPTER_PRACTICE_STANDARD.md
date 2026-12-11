@@ -213,12 +213,14 @@ Then build (Node 20.12 here needs a `styleText` shim for Vite; or just use the d
 
 ### Mathematics (KSSM, `src/data/mathsSyllabus.js`)
 
+Form 3 Indices follows the [Chapter 1 Mind Tests and Dynamic Challenge](https://anyflip.com/dsfoh/rccd/basic/). All five practice sets and the 14-question objective set use the standard A–D layout. Students work on paper and select one answer. Keep the hints and animated worked solution available for every question.
+
 Maths chapters use the same flow as Kimia: each question has `subj: 'mt'` and `cp: true`, built with `mq(skill)` from `src/data/mtq.js`.
 Put expressions in backticks (`` `x² − 4x + 3` ``) so letters are drawn as maths. Maths figure kinds: `cartesian` (graphs, axes through the origin; `shade` polygons and `notes` labels), `dims` (labelled rectangle, right-angled triangle, frame), `venn` (subset logic), `sets` (Venn diagrams of sets: two, three, subset or apart, with shaded regions and elements) and `network` (vertices, weighted, directed, loop and multiple edges); tables use `table`. Inequality graphs use `ineqFig` in `src/data/mt4c6Fig.js`, which works out each shaded region from the rules. Motion graphs use `motionFig` (`mt4c7Fig.js`); dot plots, box plots and stem-and-leaf tables use `dotPlot`, `boxPlot` and `stemLeaf` (`mt4c8Fig.js`); probability tree diagrams use `tree` on the `network` kind, and sample-space grids use `grid` and `sums` (`mt4c9Fig.js`). Set and network chapters pass `mq(skill, { upright: true })` so capital set and vertex names stay upright.
 
 | Chapter | Set 1 | Practice (15/subtopic) | Practice diagrams | Flash cards | Speed quiz |
 |---|---|---|---|---|---|
-| F3 Ch 1 Indices | ✅ 14 | ✅ 30 | 13 | ✅ 72 | ✅ 60 items |
+| F3 Ch 1 Indices | ✅ 14 | ✅ 75 (15 + 60) | 19 | ✅ 72 | ✅ 60 items |
 | F3 Ch 2 Standard Form | ✅ 14 | ✅ 30 | 16 | ✅ 72 | ✅ 60 items |
 | F3 Ch 3 Consumer Mathematics | ✅ 14 | ✅ 30 | 20 | ✅ 72 | ✅ 60 items |
 | F3 Ch 4 Scale Drawings | ✅ 14 | ✅ 15 | 12 | ✅ 72 | ✅ 60 items |

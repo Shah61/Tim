@@ -34,8 +34,8 @@ const practice = (objectiveSets,practiceQids,cards,decks,speed,descriptions) => 
 })
 const modes = [
   practice(MT3C1_SETS,MT3C1_PRACTICE_QIDS,MT3C1_FLASHCARDS,MT3C1_DECKS,indicesSpeed,[
-    L('Read bases and indices, expand powers and model repeated growth.', 'Kenal pasti asas dan indeks, kembangkan kuasa dan wakili pertumbuhan berulang.'),
-    L('Combine powers and evaluate zero, negative and fractional indices.', 'Gabungkan kuasa dan nilaikan indeks sifar, negatif dan pecahan.'),
+    L('Work with signed bases, mixed numbers, decimals and algebraic factors.', 'Gunakan asas bertanda, nombor bercampur, perpuluhan dan faktor algebra.'),
+    L('Simplify algebraic fractions, combine index laws and solve equations.', 'Permudahkan pecahan algebra, gabungkan hukum indeks dan selesaikan persamaan.'),
   ]),
   practice(MT3C2_SETS,MT3C2_PRACTICE_QIDS,MT3C2_FLASHCARDS,MT3C2_DECKS,standardSpeed,[
     L('Count significant digits and round measurements to the required precision.', 'Kira angka bererti dan bundarkan ukuran kepada ketepatan yang diminta.'),

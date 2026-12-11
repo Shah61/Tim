@@ -19,6 +19,13 @@ const byYear = {}
 const pending = {}
 const listeners = new Set()
 
+// Old mistakes must still open the question the student originally answered.
+export async function loadLegacyIndices() {
+  const { MT3C1_QUESTIONS } = await import('./form3/indicesLegacy.js')
+  Object.assign(QUESTIONS, MT3C1_QUESTIONS)
+  listeners.forEach(fn => fn('F3'))
+}
+
 export const yearIdOf = (qid) => (/^[TF]\d-/.test(qid || '') ? qid.slice(0, 2) : null)
 export const isBankQid = (qid) => !!yearIdOf(qid)
 export const yearLoaded = (yid) => !!byYear[yid]

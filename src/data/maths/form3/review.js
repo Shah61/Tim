@@ -1,6 +1,6 @@
 import { L } from '../../dsl.js'
 import { T } from '../../mtq.js'
-import { power as p, times } from './shared.js'
+import { power as p } from './shared.js'
 
 // Each drill doubles as a recall card. Four quick-answer decks and one concept deck.
 const series = fn => Array.from({ length:15 }, (_,i)=>fn(i))
@@ -9,21 +9,25 @@ const money = n => 'RM' + n
 const numbers = n => [n,n+1,n-1]
 const decimal = n => Number(n.toPrecision(9)).toString()
 const indices = [
-  theme(['Powers','Kuasa'],['Find the value','Cari nilai'],['Multiply equal factors.','Darab faktor yang sama.'],i=>{
-    const b=2+i%5, n=2+Math.floor(i/5)
-    return [p(b,n),[b**n,b**n+b,b**n-1],times(b,n)+' = '+b**n]
+  theme(['Signs and reciprocals','Tanda dan salingan'],['Evaluate','Nilaikan'],['Check the sign before taking the reciprocal.','Semak tanda sebelum mencari salingan.'],i=>{
+    const b=2+i%5, n=2+Math.floor(i/5), d=b**n
+    const minus=n%2?'−':''
+    return [p('(−'+b+')',-n),[minus+'1/'+d,(minus?'':'−')+'1/'+d,minus+d],
+      '1/'+p('(−'+b+')',n)+' = '+minus+'1/'+d]
   }),
-  theme(['Products','Hasil darab'],['Final index?','Indeks akhir?'],['Add indices for the same base.','Tambah indeks bagi asas sama.'],i=>{
-    const b=2+i%4,m=2+i%5,n=3+Math.floor(i/5)
-    return [`${p(b,m)} × ${p(b,n)}`,numbers(m+n),`${m} + ${n} = ${m+n}`]
+  theme(['Combined laws','Gabungan hukum'],['Find k for all x > 0','Cari k bagi semua x > 0'],['Expand the bracket first.','Kembangkan kurungan dahulu.'],i=>{
+    const m=2+i%5, n=2+Math.floor(i/5), r=3+i%3, t=5+i%7, k=m*n+r-t
+    return [p('('+p('x',m)+')',n)+' × '+p('x',r)+' ÷ '+p('x',t)+' = xᵏ',
+      [k,m*n+r+t,m*n-t],m+' × '+n+' + '+r+' − '+t+' = '+k]
   }),
-  theme(['Quotients','Hasil bahagi'],['Final index?','Indeks akhir?'],['Subtract the second index.','Tolak indeks kedua.'],i=>{
-    const b=3+i%5,m=4+i%5,n=2+Math.floor(i/5)
-    return [`${p(b,m)} ÷ ${p(b,n)}`,numbers(m-n),`${m} − ${n} = ${m-n}`]
+  theme(['Roots and powers','Punca dan kuasa'],['Evaluate','Nilaikan'],['Start with the root.','Mulakan dengan punca.'],i=>{
+    const a=2+i%5, b=2+Math.floor(i/5), k=a*a+b
+    return ['(∛'+a**3+')² + √'+b**2,[k,a+b,a**3+b],p(a,2)+' + '+b+' = '+k]
   }),
-  theme(['Nested powers','Kuasa bagi kuasa'],['Final index?','Indeks akhir?'],['Multiply the two indices.','Darab kedua-dua indeks.'],i=>{
-    const b=2+i%3,m=2+i%5,n=2+Math.floor(i/5)
-    return [p(`(${p(b,m)})`,n),numbers(m*n),`${m} × ${n} = ${m*n}`]
+  theme(['Index equations','Persamaan indeks'],['Find x','Cari x'],['Change to a common base.','Tukar kepada asas sepunya.'],i=>{
+    const b=2+i%3, n=2+i%2, m=2+i%5, x=1+Math.floor(i/3), k=n*x+m
+    return [b**n+'ˣ × '+p(b,m)+' = '+p(b,k),[x,k-m,k],
+      n+'x + '+m+' = '+k+' ⇒ x = '+x]
   }),
 ]
 const standard = [
@@ -128,12 +132,18 @@ const trig = [
 
 const concepts = [
   [
-    ['Base in 7³?','Asas dalam 7³?','7'],['Index in 6⁴?','Indeks dalam 6⁴?','4'],
-    ['Index of a written alone?','Indeks bagi a yang ditulis sendiri?','1'],['a⁰ for a ≠ 0?','a⁰ jika a ≠ 0?','1'],
-    ['Meaning of a⁻¹ for a ≠ 0?','Maksud a⁻¹ jika a ≠ 0?','1/a'],['Write 3⁻² as a fraction','Tulis 3⁻² sebagai pecahan','1/9'],
-    ['What is 9 to the power ½?','Berapakah 9 kuasa ½?','√9 = 3'],['Cube root of 27?','Punca kuasa tiga bagi 27?','3'],
-    ['Expand (2x)³','Kembangkan (2x)³','8x³'],['Simplify (ab)²','Permudahkan (ab)²','a²b²'],
-    ['2ˣ = 32. Find x.','2ˣ = 32. Cari x.','5'],['Which is larger, 2³ or 3²?','Yang manakah lebih besar, 2³ atau 3²?','3² = 9'],
+    ['Compare (−3)⁴ and −3⁴','Bandingkan (−3)⁴ dengan −3⁴','81, −81'],
+    ['(−2x)³ ÷ 4x, x ≠ 0','(−2x)³ ÷ 4x, x ≠ 0','−8x³ ÷ 4x = −2x²'],
+    ['Simplify (a³)⁴ × a²','Permudahkan (a³)⁴ × a²','a¹² × a² = a¹⁴'],
+    ['(a − b)⁰ if a ≠ b','(a − b)⁰ jika a ≠ b','1'],
+    ['Write (2/3)⁻³ as a fraction','Tulis (2/3)⁻³ sebagai pecahan','(3/2)³ = 27/8'],
+    ['Simplify x² ÷ x⁻³, x ≠ 0','Permudahkan x² ÷ x⁻³, x ≠ 0','x⁵'],
+    ['Evaluate 27 to the power −2/3','Nilaikan 27 kuasa −2/3','(∛27)⁻² = 1/9'],
+    ['Evaluate 16 to the power 3/4','Nilaikan 16 kuasa 3/4','(⁴√16)³ = 8'],
+    ['Expand (3x²y³)²','Kembangkan (3x²y³)²','9x⁴y⁶'],
+    ['Simplify √(25x⁶) for x > 0','Permudahkan √(25x⁶) bagi x > 0','5x³'],
+    ['4ˣ × 2³ = 128. Find x.','4ˣ × 2³ = 128. Cari x.','2x + 3 = 7 ⇒ x = 2'],
+    ['If 2ˣ = 3, find 8ˣ','Jika 2ˣ = 3, cari 8ˣ','(2ˣ)³ = 3³ = 27'],
   ],
   [
     ['Standard form of a positive number?','Bentuk piawai nombor positif?','A × 10ⁿ, 1 ≤ A < 10'],
@@ -192,7 +202,8 @@ const concepts = [
 
 const local = x => L(T(typeof x === 'number' ? String(x) : x))
 export function build(n, themes, title, blurb, keyIdeas = concepts[n-1]) {
-  const prefix = 'm3c'+n
+  // Keep the previous recall scores separate from the new Indices drills.
+  const prefix = n === 1 ? 'm3c1d' : 'm3c'+n
   const decks = [{id:'all',label:L('All','Semua')}]
   const sets = [{id:prefix+'_mix',mix:true,label:L('Mixed','Campuran'),sub:L('All four skills','Keempat-empat kemahiran')}]
   const items=[], cards=[]
@@ -214,7 +225,7 @@ export function build(n, themes, title, blurb, keyIdeas = concepts[n-1]) {
   return {cards,decks,speed:{title:T(title),blurb:T(blurb),sets,items}}
 }
 
-export const {cards:MT3C1_FLASHCARDS,decks:MT3C1_DECKS,speed:indicesSpeed} = build(1,indices,['Indices speed quiz','Kuiz pantas indeks'],['Powers and laws of indices','Kuasa dan hukum indeks'])
+export const {cards:MT3C1_FLASHCARDS,decks:MT3C1_DECKS,speed:indicesSpeed} = build(1,indices,['Indices speed quiz','Kuiz pantas indeks'],['Reciprocals, combined laws, roots and equations','Salingan, gabungan hukum, punca dan persamaan'])
 export const {cards:MT3C2_FLASHCARDS,decks:MT3C2_DECKS,speed:standardSpeed} = build(2,standard,['Standard form speed quiz','Kuiz pantas bentuk piawai'],['Count, round and convert','Kira, bundar dan tukar'])
 export const {cards:MT3C3_FLASHCARDS,decks:MT3C3_DECKS,speed:consumerSpeed} = build(3,consumer,['Money speed quiz','Kuiz pantas kewangan'],['Interest, returns and repayments','Faedah, pulangan dan bayaran balik'])
 export const {cards:MT3C4_FLASHCARDS,decks:MT3C4_DECKS,speed:scaleSpeed} = build(4,scale,['Scale drawing speed quiz','Kuiz pantas lukisan berskala'],['Scales, lengths, plans and maps','Skala, panjang, pelan dan peta'])

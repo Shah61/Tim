@@ -214,7 +214,7 @@ function cardsFor(all, deck) {
 }
 
 const DECK_ICON = {
-  m3c1_1: Hash, m3c1_2: MathOperations, m3c1_3: Divide, m3c1_4: Stack, m3c1_5: Lightbulb,
+  m3c1d_1: Hash, m3c1d_2: MathOperations, m3c1d_3: Divide, m3c1d_4: Stack, m3c1d_5: Lightbulb,
   m3c2_1: ListNumbers, m3c2_2: Ruler, m3c2_3: Hash, m3c2_4: Calculator, m3c2_5: Lightbulb,
   m3c3_1: PiggyBank, m3c3_2: ChartLineUp, m3c3_3: Coins, m3c3_4: Wallet, m3c3_5: Lightbulb,
   m3c4_1: Scales, m3c4_2: Ruler, m3c4_3: GridFour, m3c4_4: Signpost, m3c4_5: Lightbulb,

@@ -67,6 +67,13 @@
 .mt-prose { display: inline; }
 .mt-prose i { font-style: italic; font-family: 'Iowan Old Style', 'Palatino', 'Palatino Linotype', Georgia, serif; font-weight: 500; font-size: 1.08em; }
 .mt-prose .mt-frac, .mt-prose .mt-mat { font-family: var(--font-math); }
+/* A flex row centres a superscript beside its base. Keep indices on a
+   raised baseline, including fractional indices inside a larger fraction. */
+.mt:has(> .mt-sup) { display: inline-block; }
+.mt-num:has(> .mt-sup), .mt-den:has(> .mt-sup) { display: block; }
+.mt-sup { font-size: .74em; vertical-align: .57em; line-height: 1.05; white-space: nowrap; }
+.mt-sup:has(> .mt-frac) { display: inline-block; vertical-align: .52em; overflow: hidden; }
+.mt-sup > .mt-frac { font-size: .94em; }
 .mt-mat { position: relative; display: inline-flex; vertical-align: middle; padding: 0 .42em; margin: .1em .14em; }
 .mt-mat::before, .mt-mat::after { content: ''; position: absolute; top: 0; bottom: 0; width: .26em; border: 1.7px solid currentColor; }
 .mt-mat::before { left: 0; border-right: 0; border-radius: .12em 0 0 .12em; }
