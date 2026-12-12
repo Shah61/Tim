@@ -357,6 +357,8 @@
 /* Guided maths solutions. Leave room under the current move for the controls. */
 .wt-guided .wt-step { scroll-margin-block: 10px 76px; }
 .wt-guided .wt-step.past { opacity: 1; }
+.index-drill-result { margin: 0 0 8px; font-weight: 800; color: var(--jade); }
+.index-drill-result.wrong { color: var(--coral); }
 .wt-guided .wt-ctrl { position: sticky; bottom: 0; z-index: 2; background: white; padding: 8px 0; }
 .wt-guided .wt-btn { min-height: 38px; height: auto; padding: 6px 10px; }
 .wt-guided .wt-play, .wt-guided .wt-back { flex: none; }

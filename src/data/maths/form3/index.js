@@ -1,4 +1,5 @@
 import { L } from '../../dsl.js'
+import { INDEX_DRILL_LEVELS, INDEX_DRILL_QUESTIONS } from './indexDrills.js'
 import { yearOf } from '../syllabus.js'
 import { MT3C1_QUESTIONS, MT3C1_SETS, MT3C1_PRACTICE_QIDS } from './indices.js'
 import { MT3C2_QUESTIONS, MT3C2_SETS, MT3C2_PRACTICE_QIDS } from './standard.js'
@@ -24,6 +25,7 @@ import {
 } from './geometryReview.js'
 
 export const FORM3_QUESTIONS = {
+  ...INDEX_DRILL_QUESTIONS,
   ...MT3C1_QUESTIONS, ...MT3C2_QUESTIONS, ...MT3C3_QUESTIONS, ...MT3C4_QUESTIONS, ...MT3C5_QUESTIONS,
   ...MT3C6_QUESTIONS, ...MT3C7_QUESTIONS, ...MT3C8_QUESTIONS, ...MT3C9_QUESTIONS,
 }
@@ -75,6 +77,10 @@ export const FORM3_TOPICS = yearOf('secondary',3).chapters.map(({id,n,name,sks},
   const topic = {id,ch:n,name,form:3,skill,mastery:0,status:i===0?'current':'available'}
   if (!modes[i]) return {...topic,bankOnly:true}
   const {descriptions,...content} = modes[i]
-  return {...topic,...content,sps:sks.map((sk,j)=>({...sk,skill,desc:descriptions[j]}))}
+  return {
+    ...topic, ...content,
+    ...(n === 1 && { drillLevels: INDEX_DRILL_LEVELS }),
+    sps: sks.map((sk,j)=>({...sk,skill,desc:descriptions[j]})),
+  }
 })
 export const form3Practice = id => FORM3_TOPICS.find(x=>x.id===id && x.objectiveSets)

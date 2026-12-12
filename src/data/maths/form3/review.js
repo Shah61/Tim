@@ -22,7 +22,7 @@ const indices = [
   }),
   theme(['Roots and powers','Punca dan kuasa'],['Evaluate','Nilaikan'],['Start with the root.','Mulakan dengan punca.'],i=>{
     const a=2+i%5, b=2+Math.floor(i/5), k=a*a+b
-    return ['(∛'+a**3+')² + √'+b**2,[k,a+b,a**3+b],p(a,2)+' + '+b+' = '+k]
+    return ['(∛('+a**3+'))² + √('+b**2+')',[k,a+b,a**3+b],p(a,2)+' + '+b+' = '+k]
   }),
   theme(['Index equations','Persamaan indeks'],['Find x','Cari x'],['Change to a common base.','Tukar kepada asas sepunya.'],i=>{
     const b=2+i%3, n=2+i%2, m=2+i%5, x=1+Math.floor(i/3), k=n*x+m
@@ -138,8 +138,8 @@ const concepts = [
     ['(a − b)⁰ if a ≠ b','(a − b)⁰ jika a ≠ b','1'],
     ['Write (2/3)⁻³ as a fraction','Tulis (2/3)⁻³ sebagai pecahan','(3/2)³ = 27/8'],
     ['Simplify x² ÷ x⁻³, x ≠ 0','Permudahkan x² ÷ x⁻³, x ≠ 0','x⁵'],
-    ['Evaluate 27 to the power −2/3','Nilaikan 27 kuasa −2/3','(∛27)⁻² = 1/9'],
-    ['Evaluate 16 to the power 3/4','Nilaikan 16 kuasa 3/4','(⁴√16)³ = 8'],
+    ['Evaluate 27 to the power −2/3','Nilaikan 27 kuasa −2/3','(∛(27))⁻² = 1/9'],
+    ['Evaluate 16 to the power 3/4','Nilaikan 16 kuasa 3/4','(∜(16))³ = 8'],
     ['Expand (3x²y³)²','Kembangkan (3x²y³)²','9x⁴y⁶'],
     ['Simplify √(25x⁶) for x > 0','Permudahkan √(25x⁶) bagi x > 0','5x³'],
     ['4ˣ × 2³ = 128. Find x.','4ˣ × 2³ = 128. Cari x.','2x + 3 = 7 ⇒ x = 2'],

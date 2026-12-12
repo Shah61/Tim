@@ -61,6 +61,9 @@
 .mt-num { padding: 0 .25em .08em; border-bottom: 1.7px solid currentColor; display: inline-flex; gap: 0 .1em; }
 .mt-den { padding: .1em .25em 0; display: inline-flex; gap: 0 .1em; }
 .mt-root { position: relative; display: inline-flex; align-items: center; padding-left: .62em; margin: 0 .05em 0 .14em; }
+.mt-root-indexed { margin-left: .42em; }
+.mt-root-degree { position: absolute; right: calc(100% - .35em); top: .02em; line-height: 1; font-size: .63em; }
+.mt-times { font-family: var(--font-ui); font-style: normal; font-weight: 800; padding-inline: .06em; }
 .mt-radic { position: absolute; left: 0; top: 0; bottom: 0; width: .62em; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7px; stroke-linejoin: round; vector-effect: non-scaling-stroke; overflow: visible; }
 .mt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .mt-rad { border-top: 1.7px solid currentColor; padding: .08em .15em 0; display: inline-flex; align-items: center; gap: 0 .1em; }

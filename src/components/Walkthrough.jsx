@@ -40,7 +40,7 @@ export function buildSteps(q) {
 
 const DUR = { formula: 1700, work: 1900, think: 2600 }
 
-export function Walkthrough({ q, tc, t, onAnswer }) {
+export function Walkthrough({ q, tc, t, onAnswer, quick = false }) {
   const reduce = useReducedMotion()
   const [steps] = useState(() => buildSteps(q))
   const last = steps.length - 1
@@ -51,6 +51,7 @@ export function Walkthrough({ q, tc, t, onAnswer }) {
   const curRef = useRef(null)
   const rightIdx = q.options.findIndex((o) => o.correct)
   const diagram = q.figure?.kind === 'geometry'
+  const upright = !/^m3c1[dl]?_/.test(q.id)
 
   useEffect(() => {
     if (at === last && !told.current) { told.current = true; onAnswer?.(true) }
@@ -58,7 +59,8 @@ export function Walkthrough({ q, tc, t, onAnswer }) {
     curRef.current?.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth', block: 'nearest' })
     if (!playing || at >= last) return
     const kind = steps[at].kind
-    const duration = diagram ? (kind === 'keywords' ? 6500 : 4900)
+    const duration = quick ? (kind === 'keywords' ? 2500 : 1900)
+      : diagram ? (kind === 'keywords' ? 6500 : 4900)
       : q.guide ? ({ keywords: 5200, graph: 4700, visual: 3600, formula: 3100, work: 3600 })[kind] : DUR[kind]
     const id = setTimeout(() => setAt((a) => Math.min(last, a + 1)), duration || 1800)
     return () => clearTimeout(id)
@@ -123,7 +125,7 @@ export function Walkthrough({ q, tc, t, onAnswer }) {
                   {s.rows.map((r, k) => (
                     <motion.div key={k} className="wt-frow" initial={{ opacity: 0, scale: 0.6, rotate: -4 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 18, delay: 0.15 + k * 0.35 }}>
                       {r.label && <span className="wt-flabel">{tc(r.label)}</span>}
-                      {r.eq ? <ChemEq eq={r.eq} /> : <Formula expr={tc(r.expr)} />}
+                      {r.eq ? <ChemEq eq={r.eq} /> : <Formula expr={tc(r.expr)} upright={upright} />}
                     </motion.div>
                   ))}
                 </>
@@ -134,7 +136,7 @@ export function Walkthrough({ q, tc, t, onAnswer }) {
                   <span className="wt-n">{num}</span>
                   <div className="wt-body">
                     {!diagram && s.label && <span className="wt-lbl">{tc(s.label)}</span>}
-                    <WriteIn simple={q.guide && reduce}>{s.eq ? <ChemEq eq={s.eq} small /> : <Formula expr={tc(s.expr)} />}</WriteIn>
+                    <WriteIn simple={q.guide && reduce}>{s.eq ? <ChemEq eq={s.eq} small /> : <Formula expr={tc(s.expr)} upright={upright} />}</WriteIn>
                   </div>
                 </>
               )}

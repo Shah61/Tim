@@ -7,14 +7,11 @@ const frac = (a,b) => '{'+a+'}/{'+b+'}'
 const pow = (base,index) => base+'^{'+index+'}'
 const fp = (base,m,n) => pow(base,frac(m,n))
 const sign = n => String(n).replace('-', '−')
-const pair = (first, second, a='P', b='Q') => table(
-  [['Label','Label'],['Expression','Ungkapan']], [a,first], [b,second])
 const value = n => ({'':String(n)})
 const single = (k,n) => ({[k]:String(n)})
 const given = (en,ms,expr) => [en+' '+formula(expr)+'.',ms+' '+formula(expr)+'.']
 const calc = expr => given('**Evaluate** without a calculator.', '**Nilaikan** tanpa kalkulator.', expr)
 const solve = expr => given('**Solve for x**.', '**Cari nilai x**.', expr)
-const tableAsk = (en,ms) => ['Use **Table 1**. '+en,'Gunakan **Jadual 1**. '+ms]
 const asAnswer = fields => Object.entries(fields).map(([key,v])=>{
   const [n,d]=String(v).split('/')
   return (key?key+' = ':'')+(d?frac(sign(n),d):sign(n))
@@ -41,9 +38,9 @@ const sameBase = ['Rewrite every term with the same base before comparing the in
 const equalRule = 'aᵐ = aⁿ ⇒ m = n  (a > 1)'
 
 // 1.1. Include signed, fractional, decimal and algebraic bases.
-function matchBase(base, n, result, trail, shown=false) {
+function matchBase(base, n, result, trail) {
   const eq=pow(base,'k')+' = '+result
-  const question=shown?tableAsk('Find **k** if `P = Q`.','Cari **k** jika `P = Q`.'):given('Find **k** if','Cari **k** jika',eq)
+  const question=given('Find the **missing index k**.','Cari **indeks k yang belum diketahui**.',eq)
   return exercise(1,question,single('k',n),
     ['Build a list of powers using the entire stated base. Watch the sign after each multiplication.',
       'Senaraikan kuasa bagi keseluruhan asas yang diberi. Perhatikan tanda selepas setiap pendaraban.'],
@@ -53,34 +50,36 @@ function matchBase(base, n, result, trail, shown=false) {
       s('Match the result and read the index','Padankan hasil dan baca indeks','k = '+n),
     ],['The first factor counts as power 1. There are '+n+' factors, even though there are only '+(n-1)+' multiplication signs.',
        'Faktor pertama ialah kuasa 1. Terdapat '+n+' faktor walaupun hanya ada '+(n-1)+' tanda darab.'],
-    shown?pair(pow(base,'k'),result):undefined,'refresh')
+    undefined,'refresh')
 }
-function signed(b,n,op) {
+function signed(b,n) {
   const base='(−'+b+')', a=p(base,n), c='−'+p(b,n), v=b**n, first=(-b)**n
-  const result=op==='−'?first+v:first-v
-  return exercise(1,tableAsk('Find the **value** of '+formula('P '+op+' Q')+'.','Cari **nilai** '+formula('P '+op+' Q')+'.'),value(result),
-    ['Look at the position of the minus sign in each row. Only one sign is inside the brackets.',
-     'Perhatikan kedudukan tanda negatif dalam setiap baris. Hanya satu tanda berada di dalam kurungan.'],
+  const result=first+v
+  return exercise(1,[
+    'A calculator gives different results for '+formula(a)+' and '+formula(c)+'. **How much larger** is the first result?',
+    'Kalkulator memberikan hasil yang berbeza bagi '+formula(a)+' dan '+formula(c)+'. **Berapakah beza** apabila hasil kedua ditolak daripada hasil pertama?',
+  ],value(result),
+    ['Look at the position of the minus sign in each expression. Only one sign is inside the brackets.',
+     'Perhatikan kedudukan tanda negatif dalam setiap ungkapan. Hanya satu tanda berada di dalam kurungan.'],
     '−aⁿ = −(aⁿ)',[
-      s('Include the negative sign in every factor of P','Sertakan tanda negatif dalam setiap faktor P','P = '+Array(n).fill(base).join(' × ')),
-      s('Count pairs of negative factors','Kira pasangan faktor negatif','P = '+sign(first)),
-      s('Apply the minus sign after raising the base in Q','Kenakan tanda negatif selepas mengira kuasa dalam Q','Q = −('+v+') = −'+v),
-      s('Substitute both signed values','Gantikan kedua-dua nilai bertanda',sign(first)+' '+op+' (−'+v+') = '+sign(result)),
-    ],['Brackets make the minus sign part of the base in P. In Q the power acts on the positive number alone.',
-       'Kurungan menjadikan tanda negatif sebahagian daripada asas P. Dalam Q, kuasa hanya melibatkan nombor positif.'],pair(a,c))
+      s('Include the negative sign in every factor of the first power','Sertakan tanda negatif dalam setiap faktor kuasa pertama',a+' = '+Array(n).fill(base).join(' × ')),
+      s('Count pairs of negative factors','Kira pasangan faktor negatif',a+' = '+sign(first)),
+      s('Apply the minus sign after raising the second power','Kenakan tanda negatif selepas mengira kuasa kedua',c+' = −('+v+') = −'+v),
+      s('Substitute both signed values','Gantikan kedua-dua nilai bertanda',sign(first)+' − (−'+v+') = '+sign(result)),
+    ],['Brackets make the first base negative. In the second expression, the minus sign applies after the power.',
+       'Kurungan menjadikan asas pertama negatif. Dalam ungkapan kedua, kenakan tanda negatif selepas mengira kuasa.'])
 }
-function expand(b,n,x,shown=false) {
+function expand(b,n,x) {
   const factor='('+sign(b)+x+')', product=Array(n).fill(factor).join(' × '), result=b**n
   const form='A'+pow(x,'k')
-  return exercise(1,shown?tableAsk('If `P = Q` for all '+x+', **find A and k**.','Jika `P = Q` bagi semua '+x+', **cari A dan k**.'):
-    ['Write '+formula(product)+' as '+formula(form)+'. **Find A and k**.','Tulis '+formula(product)+' sebagai '+formula(form)+'. **Cari A dan k**.'],
+  return exercise(1,['Write '+formula(product)+' as '+formula(form)+'. **Find A and k**.','Tulis '+formula(product)+' sebagai '+formula(form)+'. **Cari A dan k**.'],
     {A:result,k:n},repeated,powerRule,[
       s('Group identical factors','Kumpulkan faktor yang sama',p(factor,n)),
       s('Separate the numbers from the letters','Asingkan nombor daripada huruf',p('('+sign(b)+')',n)+' × '+p(x,n)),
       s('Multiply the numerical factors','Darab faktor nombor',Array(n).fill('('+sign(b)+')').join(' × ')+' = '+sign(result)),
       s('Read the coefficient and index','Baca pekali dan indeks',sign(result)+p(x,n)),
     ],['The number also repeats '+n+' times. Keeping it unchanged would raise only the variable.',
-       'Nombor juga berulang '+n+' kali. Jika nombor dikekalkan, hanya pemboleh ubah dikuasakan.'],shown?pair(product,form):undefined)
+       'Nombor juga berulang '+n+' kali. Jika nombor dikekalkan, hanya pemboleh ubah dikuasakan.'])
 }
 function evaluateFraction(a,b,n) {
   const base='('+frac(sign(a),b)+')', num=a**n, den=b**n
@@ -94,15 +93,19 @@ function evaluateFraction(a,b,n) {
 }
 function comparePowers(b,n,m) {
   const left=(-b)**n, right=b**m
-  return exercise(1,tableAsk('Calculate **P − 2Q**.','Hitung **P − 2Q**.'),value(left-2*right),
-    ['Evaluate both powers before doing the subtraction. The 2 multiplies the value of Q.',
-     'Hitung kedua-dua kuasa sebelum menolak. Nombor 2 mendarab nilai Q.'],powerRule,[
-      s('Expand P with its sign','Kembangkan P bersama tandanya','P = '+Array(n).fill('(−'+b+')').join(' × ')),
-      s('Find both powers','Cari kedua-dua kuasa','P = '+sign(left)+', Q = '+right),
-      s('Double Q first','Gandakan Q dahulu','2Q = 2 × '+right+' = '+2*right),
+  const a=p('(−'+b+')',n), c=p(b,m)
+  return exercise(1,[
+    'Your starting score is '+formula(a)+' points. The game then deducts '+formula(c)+' points for each of **two penalties**. What is your **final score**?',
+    'Skor awal kamu ialah '+formula(a)+' mata. Permainan menolak '+formula(c)+' mata bagi setiap satu daripada **dua penalti**. Berapakah **skor akhir** kamu?',
+  ],value(left-2*right),
+    ['Evaluate both powers before doing the subtraction. Each penalty has the same cost.',
+     'Hitung kedua-dua kuasa sebelum menolak. Setiap penalti menolak bilangan mata yang sama.'],powerRule,[
+      s('Expand the starting score','Kembangkan skor awal',a+' = '+Array(n).fill('(−'+b+')').join(' × ')),
+      s('Find both powers','Cari kedua-dua kuasa',a+' = '+sign(left)+', '+c+' = '+right),
+      s('Find the total penalty','Cari jumlah penalti','2 × '+right+' = '+2*right),
       s('Subtract the whole product','Tolak seluruh hasil darab',sign(left)+' − '+2*right+' = '+sign(left-2*right)),
     ],['Twice a power means two copies of its value. Squaring the value would give a different result.',
-       'Dua kali suatu kuasa bermaksud dua kali nilainya. Mengkuasa duakan nilai itu memberikan hasil yang berlainan.'],pair(p('(−'+b+')',n),p(b,m)))
+       'Dua kali suatu kuasa bermaksud dua kali nilainya. Mengkuasa duakan nilai itu memberikan hasil yang berlainan.'])
 }
 function mixedNumber(whole,num,den,n) {
   const u=whole*den+num
@@ -117,23 +120,37 @@ function mixedNumber(whole,num,den,n) {
     ],['The minus applies to the entire mixed number. Its sign after expansion depends on whether the index is odd or even.',
        'Tanda negatif melibatkan seluruh nombor bercampur. Tanda hasil bergantung pada indeks ganjil atau genap.'])
 }
-function unknownBase(n,b,positive) {
+const mosaic = exercise(1,[
+  'A square mosaic is made of identical square panels. Each panel is `x` tiles wide, and the mosaic is `x` panels wide. There are **1,296 tiles** altogether. What is **x**?',
+  'Sebuah mozek segi empat sama dibina daripada panel segi empat sama yang serupa. Setiap panel selebar `x` jubin, dan mozek itu selebar `x` panel. Jumlahnya **1,296 jubin**. Berapakah **x**?',
+],single('x',6),[
+  'Work out how many tiles are in a single row across the whole mosaic. Then use the fact that the mosaic is square.',
+  'Cari bilangan jubin dalam satu baris yang merentasi seluruh mozek. Kemudian gunakan fakta bahawa mozek itu berbentuk segi empat sama.',
+],'(a²)² = a⁴',[
+  s('Multiply panels per row by tiles per panel','Darab bilangan panel sebaris dengan bilangan jubin pada sisi panel','x × x = x²'),
+  s('Square the number of tiles in one row','Kuasa duakan bilangan jubin dalam satu baris','(x²)² = x⁴ = 1296'),
+  s('Take the square root to get the tiles per row','Cari punca kuasa dua untuk memperoleh bilangan jubin sebaris','x² = √(1296) = 36'),
+  s('Find the positive length','Cari panjang positif','x = √(36) = 6'),
+],['There are six panels in each row, with six tiles along the side of each panel. That gives 36 tiles in each of 36 rows.',
+    'Terdapat enam panel dalam sebaris, dengan enam jubin pada sisi setiap panel. Maka setiap satu daripada 36 baris mengandungi 36 jubin.'])
+
+function unknownBase(n,b) {
   const v=b**n
-  return exercise(1,given(positive?'Find the **positive base** x if':'Find the **real base** x if',positive?'Cari **asas positif** x jika':'Cari **asas nyata** x jika',p('x',n)+' = '+sign(v)),single('x',b),
+  return exercise(1,given('Find the **real base** x if','Cari **asas nyata** x jika',p('x',n)+' = '+sign(v)),single('x',b),
     ['Factor the magnitude into equal groups. Use the sign of the result to check your choice.',
      'Faktorkan nilai mutlak kepada kumpulan yang sama. Semak pilihan menggunakan tanda hasil.'],powerRule,[
       s('Factor the magnitude','Faktorkan nilai mutlak',Math.abs(v)+' = '+Array(n).fill(Math.abs(b)).join(' × ')),
       s('Choose the sign required by the question','Pilih tanda yang dikehendaki soalan',p('('+sign(b)+')',n)+' = '+sign(v)),
       s('Read the base, not the index','Baca asas, bukan indeks','x = '+sign(b)),
-    ],positive?['An even power allows two signs. The question requires the positive one.','Kuasa genap membenarkan dua tanda. Soalan meminta nilai positif.']:
-      ['An odd number of negative factors gives a negative product.','Bilangan faktor negatif yang ganjil menghasilkan nilai negatif.'])
+    ],['An odd number of negative factors gives a negative product.',
+       'Bilangan faktor negatif yang ganjil menghasilkan nilai negatif.'])
 }
 const notation = [
-  expand(-3,3,'x'), signed(4,4,'−'), matchBase('(−3)',5,'−243',[9,'−27',81,'−243']),
-  evaluateFraction(-3,5,3), matchBase('0.2',4,'0.0016',['0.04','0.008','0.0016'],true),
-  expand(2,4,'y',true), mixedNumber(1,1,2,3), unknownBase(4,6,true),
+  expand(-3,3,'x'), signed(4,4), matchBase('(−3)',5,'−243',[9,'−27',81,'−243']),
+  evaluateFraction(-3,5,3), matchBase('0.2',4,'0.0016',['0.04','0.008','0.0016']),
+  expand(2,4,'y'), mixedNumber(1,1,2,3), mosaic,
   comparePowers(3,3,4), matchBase('('+frac(2,3)+')',4,frac(16,81),[frac(4,9),frac(8,27),frac(16,81)]),
-  evaluateFraction(-2,3,5), unknownBase(5,-4,false), mixedNumber(2,1,3,2),
+  evaluateFraction(-2,3,5), unknownBase(5,-4), mixedNumber(2,1,3,2),
   exercise(1,calc('(−0.4)³ + (−0.2)²'),value('-0.024'),
     ['Work out the sign of each term before adding.','Tentukan tanda setiap sebutan sebelum menambah.'],powerRule,[
       s('Square the first decimal first','Kuasa duakan perpuluhan pertama dahulu','(−0.4)² = 0.16'),
@@ -141,14 +158,16 @@ const notation = [
       s('Evaluate the other square','Hitung kuasa dua yang satu lagi','(−0.2)² = 0.04'),
       s('Align decimal places and add','Sejajarkan tempat perpuluhan dan tambah','−0.064 + 0.040 = −0.024'),
     ],['A negative cube and a positive square have opposite signs. The cube has the larger magnitude.','Kuasa tiga negatif dan kuasa dua positif berlainan tanda. Nilai mutlak kuasa tiga lebih besar.']),
-  exercise(1,tableAsk('Write **P and Q** as powers of 2. If `P = 2^{m}` and `Q = 2^{n}`, find **m and n**.',
-    'Tulis **P dan Q** sebagai kuasa bagi 2. Jika `P = 2^{m}` dan `Q = 2^{n}`, cari **m dan n**.'),{m:9,n:7},
+  exercise(1,[
+    'Two switches can each be on or off, giving `2² = 4` possible settings. Two control panels have `512` and `128` settings, respectively. **How many switches** does each panel have (m, n)?',
+    'Dua suis boleh dihidupkan atau dimatikan secara berasingan, memberikan `2² = 4` tetapan. Dua panel masing-masing mempunyai `512` dan `128` tetapan. **Berapakah bilangan suis** pada setiap panel (m, n)?',
+  ],{m:9,n:7},
     ['Divide each value by 2 repeatedly until 1 remains.','Bahagi setiap nilai dengan 2 berulang kali sehingga berbaki 1.'],powerRule,[
-      s('Halve P four times','Bahagi P dengan 2 sebanyak empat kali','512 → 256 → 128 → 64 → 32'),
+      s('Halve the first count four times','Bahagi bilangan pertama dengan 2 sebanyak empat kali','512 → 256 → 128 → 64 → 32'),
       s('Keep halving down to one','Terus bahagi dengan 2 hingga satu','32 → 16 → 8 → 4 → 2 → 1'),
-      s('Count the divisions for P','Kira bilangan pembahagian bagi P','512 = 2⁹'),
-      s('Q starts two divisions later','Q bermula dua pembahagian kemudian','128 = 2⁷'),
-    ],['Count arrows, not entries. The final 1 has no factor of 2 left.','Kira anak panah. Pada nilai akhir 1, tiada lagi faktor 2.'],pair('512','128')),
+      s('Count the halvings for the first panel','Kira bilangan pembahagian bagi panel pertama','512 = 2⁹'),
+      s('Count from 128 for the second panel','Kira dari 128 bagi panel kedua','128 = 2⁷'),
+    ],['Each extra switch doubles the number of settings. The exponent counts the switches.','Setiap suis tambahan menggandakan bilangan tetapan. Indeks menunjukkan bilangan suis.']),
 ]
 
 // 1.2 Set 1. Work with the coefficient and each variable independently.
@@ -161,11 +180,11 @@ const algebraWhy=['The outer power multiplies each inner index. For a quotient, 
 const unit=(b,e)=>e===0?'':e===1?b:p(b,e)
 const term=(c,i,j)=> (c===1?'':sign(c))+unit('x',i)+unit('y',j)
 const exponent=(v,n)=>n===1?v:p('('+v+')',n)
-function collect([a,i,j,n],[b,k,l,m],op,shown=false) {
+function collect([a,i,j,n],[b,k,l,m],op) {
   const left=exponent(term(a,i,j),n),right=exponent(term(b,k,l),m)
   const div=op==='÷', A=div?a**n/b**m:a**n*b**m
   const r=i*n+(div?-1:1)*k*m, z=j*n+(div?-1:1)*l*m
-  const expr=shown?'P '+op+' Q':div?frac(left,right):left+' × '+right
+  const expr=div?frac(left,right):left+' × '+right
   const question=['**Simplify** '+formula(expr)+' in the form `Ax^{r}y^{s}`. Find **A, r and s**.',
     '**Permudahkan** '+formula(expr)+' dalam bentuk `Ax^{r}y^{s}`. Cari **A, r dan s**.']
   const line=(v,h,g)=>v+' = '+h*n+(div?' − ':' + ')+g*m+' = '+(h*n+(div?-1:1)*g*m)
@@ -173,7 +192,7 @@ function collect([a,i,j,n],[b,k,l,m],op,shown=false) {
   const guide = plain ? ['Group the numbers, the powers of x and the powers of y separately.',
     'Kumpulkan nombor, kuasa x dan kuasa y secara berasingan.'] : coeffGuide
   const law = div ? quotientRule : 'aᵐ × aⁿ = a^{m+n}'
-  return exercise(2,shown?tableAsk(...question):question,{A,r,s:z},guide,plain?law:combinedRule,[
+  return exercise(2,question,{A,r,s:z},guide,plain?law:combinedRule,[
     s(plain?'Separate the variable factors':'Apply each outer index to the variables',
       plain?'Asingkan faktor pemboleh ubah':'Kenakan setiap indeks luar pada pemboleh ubah',
       term(1,i*n,j*n)+' '+op+' '+term(1,k*m,l*m)),
@@ -183,7 +202,7 @@ function collect([a,i,j,n],[b,k,l,m],op,shown=false) {
     s('Put the three parts together','Gabungkan ketiga-tiga bahagian',term(A,r,z)),
   ],plain ? (div ? ['Divide the coefficients and subtract the matching indices.','Bahagi pekali dan tolak indeks bagi asas yang sama.']
     : ['Multiply the coefficients and add the matching indices.','Darab pekali dan tambah indeks bagi asas yang sama.']) : algebraWhy,
-    shown?pair(left,right):undefined,plain?'refresh':'advance')
+    undefined,plain?'refresh':'advance')
 }
 function common(b,i,j,k,m,n) {
   const u=i*m+j*n-k
@@ -212,16 +231,19 @@ function factorPower(a,b,n) {
 function cancel(b,m,n,k,r) {
   const j=m*n-k*r
   const left=p('('+p('a',m)+')',n),right=p('('+p('a',k)+')',r)
-  return exercise(2,tableAsk('Given '+formula('a = '+b)+', **evaluate** `P ÷ Q`.',
-    'Diberi '+formula('a = '+b)+', **nilaikan** `P ÷ Q`.'),value(b**j),
+  const ratio = formula(frac(left,right))
+  return exercise(2,[
+    'Given '+formula('a = '+b)+', find the value of '+ratio+'. **Cancel common factors first**.',
+    'Diberi '+formula('a = '+b)+', cari nilai '+ratio+'. **Batalkan faktor sepunya dahulu**.',
+  ],value(b**j),
     ['Simplify with letters before substituting the number. The large powers cancel.',
      'Permudahkan sebutan algebra sebelum menggantikan nombor. Kuasa yang besar saling dibatalkan.'],quotientRule,[
-      s('Multiply the indices within P and Q','Darab indeks bagi P dan Q','P = '+p('a',m*n)+', Q = '+p('a',k*r)),
-      s('Subtract the index of Q','Tolak indeks Q',pow('a',m*n+'−'+k*r)+' = '+p('a',j)),
+      s('Multiply the indices in each bracket','Darab indeks dalam setiap kurungan',frac(p('a',m*n),p('a',k*r))),
+      s('Subtract the denominator index','Tolak indeks penyebut',pow('a',m*n+'−'+k*r)+' = '+p('a',j)),
       s('Substitute the value of a','Gantikan nilai a',p(b,j)+' = '+b**j),
-    ],j===0?['P and Q are equal and non-zero, so the quotient is 1. Zero is the index.','P dan Q sama dan bukan sifar, maka hasil bahagi ialah 1. Sifar ialah indeks.']:
+    ],j===0?['The numerator and denominator are equal and non-zero, so the quotient is 1. Zero is the index.','Pengangka dan penyebut sama dan bukan sifar, maka hasil bahagi ialah 1. Sifar ialah indeks.']:
       ['The quotient cancels equal factors, so the indices are subtracted rather than divided.',
-       'Pembahagian membatalkan faktor sepunya. Oleh itu indeks ditolak dan bukannya dibahagi.'],pair(left,right))
+       'Pembahagian membatalkan faktor sepunya. Oleh itu indeks ditolak dan bukannya dibahagi.'])
 }
 function simplifyRatio(a,b,i,j,k,l,n) {
   const A=(a/b)**n,r=(i-k)*n,z=(j-l)*n
@@ -237,11 +259,11 @@ function simplifyRatio(a,b,i,j,k,l,n) {
     ],algebraWhy)
 }
 const products = [
-  collect([3,4,2,1],[5,3,5,1],'×'), collect([24,9,8,1],[6,4,2,1],'÷',true),
+  collect([3,4,2,1],[5,3,5,1],'×'), collect([24,9,8,1],[6,4,2,1],'÷'),
   collect([-2,3,2,3],[3,2,4,1],'×'), factorPower(2,1,5), common(2,2,3,5,4,2),
-  collect([3,2,3,2],[2,3,1,3],'×',true), cancel(3,5,4,3,6),
+  collect([3,2,3,2],[2,3,1,3],'×'), cancel(3,5,4,3,6),
   collect([-4,3,4,2],[2,2,3,2],'÷'), simplifyRatio(12,4,7,5,3,2,2), common(3,2,3,8,5,2),
-  collect([2,3,2,4],[2,5,3,2],'÷',true), factorPower(3,2,4),
+  collect([2,3,2,4],[2,5,3,2],'÷'), factorPower(3,2,4),
   simplifyRatio(15,5,6,8,4,3,3), cancel(7,6,4,8,3),
   collect([-3,4,5,3],[3,3,2,2],'÷'),
 ]
@@ -250,7 +272,7 @@ const products = [
 const rootGuide=['The denominator gives the root. The numerator gives the power. A minus sign also requires a reciprocal.',
   'Penyebut menentukan punca. Pengangka menentukan kuasa. Tanda negatif juga memerlukan salingan.']
 const rootRule='a^{{m}/{n}} = (a^{{1}/{n}})ᵐ'
-function rootProduct(b,n,m,c,k,j,op,shown=false) {
+function rootProduct(b,n,m,c,k,j,op) {
   const u=fp(b**n,sign(m),n),v=fp(c**k,sign(j),k)
   const a=b**Math.abs(m),d=c**Math.abs(j)
   const num=(m<0?1:a)*((op==='×'?j:-j)<0?1:d)
@@ -259,14 +281,14 @@ function rootProduct(b,n,m,c,k,j,op,shown=false) {
   const g=gcd(num,den)
   const final=den===g?String(num/g):frac(num/g,den/g)
   const answer=den===g?num/g:num/g+'/'+den/g
-  return exercise(2,shown?tableAsk('**Evaluate** '+formula('P '+op+' Q')+'.','**Nilaikan** '+formula('P '+op+' Q')+'.'):calc(u+' '+op+' '+v),
+  return exercise(2,calc(op==='÷'?frac(u,v):u+' × '+v),
     value(answer),rootGuide,rootRule,[
       s('Find the two perfect powers','Cari dua kuasa sempurna',b**n+' = '+p(b,n)+', '+c**k+' = '+p(c,k)),
       s('Take each root before applying its numerator','Cari setiap punca sebelum menggunakan pengangkanya',p(b,m)+' '+op+' '+p(c,j)),
       s('Use reciprocals for negative powers','Gunakan salingan bagi kuasa negatif',(m<0?frac(1,a):a)+' '+op+' '+(j<0?frac(1,d):d)),
       s(op==='÷'?'Multiply by the reciprocal of the divisor':'Multiply and reduce',op==='÷'?'Darab dengan salingan pembahagi':'Darab dan ringkaskan',frac(num,den)+(g>1||den===1?' = '+final:'')),
     ],['Taking the roots first keeps the arithmetic small. A negative index reverses a fraction without making it negative.',
-       'Cari punca dahulu untuk mengecilkan nombor. Indeks negatif menyongsangkan pecahan tanpa menjadikan nilainya negatif.'],shown?pair(u,v):undefined)
+       'Cari punca dahulu untuk mengecilkan nombor. Indeks negatif menyongsangkan pecahan tanpa menjadikan nilainya negatif.'])
 }
 function negativeFraction(a,b,n) {
   const expr=p('('+frac(a,b)+')',-n)
@@ -278,13 +300,13 @@ function negativeFraction(a,b,n) {
       s('Evaluate in lowest terms','Hitung dalam sebutan terendah',frac(b**n,a**n)),
     ],['Inverting only one part changes the value. The entire base is the fraction.','Menyongsangkan satu bahagian sahaja mengubah nilainya. Seluruh pecahan ialah asas.'],undefined,'refresh')
 }
-function negativeRatio(a,b,i,j,k,l,n,shown=false) {
+function negativeRatio(a,b,i,j,k,l,n) {
   const top=term(a,-i,j),bottom=term(b,k,-l)
   const A=(b/a)**n,r=(i+k)*n,z=(j+l)*n
-  const expr=p('('+(shown?'P ÷ Q':frac(top,bottom))+')',-n)
+  const expr=p('('+frac(top,bottom)+')',-n)
   const question=['**Simplify** '+formula(expr)+' as `{Ax^{r}}/{y^{s}}` using **positive indices**. Find A, r and s.',
     '**Permudahkan** '+formula(expr)+' sebagai `{Ax^{r}}/{y^{s}}` dengan **indeks positif**. Cari A, r dan s.']
-  return exercise(2,shown?tableAsk(...question):question,{A,r,s:z},
+  return exercise(2,question,{A,r,s:z},
     ['The outer negative index reverses the entire quotient. Simplify inside the new brackets before raising to the power.',
      'Indeks negatif di luar menyongsangkan seluruh hasil bahagi. Permudahkan dalam kurungan baharu sebelum mengkuasakan.'],
     '(a ÷ b)⁻ⁿ = (b ÷ a)ⁿ',[
@@ -294,7 +316,7 @@ function negativeRatio(a,b,i,j,k,l,n,shown=false) {
       s('Reduce the coefficient and collect','Ringkaskan pekali dan kumpul',p('('+frac(term(b/a,i+k,0),unit('y',j+l))+')',n)),
       s('Raise the numerator and denominator','Kuasakan pengangka dan penyebut',frac(term(A,r,0),unit('y',z))),
     ],['Subtracting a negative index adds its magnitude. The remaining negative power of y belongs below the fraction bar.',
-       'Menolak indeks negatif menambah magnitudnya. Kuasa negatif y yang tinggal mesti ditulis pada penyebut.'],shown?pair(top,bottom):undefined)
+       'Menolak indeks negatif menambah magnitudnya. Kuasa negatif y yang tinggal mesti ditulis pada penyebut.'])
 }
 function algebraRoot(b,n,m,i,j,k,l) {
   const expr=frac(fp('('+term(b**n,i*n,j*n)+')',m,n),term(1,k,l))
@@ -320,10 +342,10 @@ function zeroMix(b,k,m) {
        'Pembahagian ini sama dengan membahagikan 1/'+v+' dengan 1/'+(v*b)+'. Kuasa sifar bernilai 1, bukan 0.'])
 }
 const roots=[
-  negativeFraction(3,5,3),zeroMix(5,2,9),rootProduct(3,4,3,2,3,-2,'×',true),
+  negativeFraction(3,5,3),zeroMix(5,2,9),rootProduct(3,4,3,2,3,-2,'×'),
   rootProduct(2,5,3,5,2,3,'÷'),negativeRatio(2,6,2,4,3,1,2),
   rootProduct(5,3,-2,2,4,-3,'÷'),negativeFraction(4,7,4),
-  algebraRoot(3,2,3,2,3,4,5),rootProduct(4,3,2,3,2,-3,'×'),negativeRatio(3,6,4,2,2,5,3,true),
+  algebraRoot(3,2,3,2,3,4,5),rootProduct(4,3,2,3,2,-3,'×'),negativeRatio(3,6,4,2,2,5,3),
   rootProduct(2,6,-5,3,4,3,'÷'),zeroMix(7,3,2),algebraRoot(2,3,2,4,3,2,3),
   rootProduct(3,5,-2,5,3,-2,'÷'),negativeRatio(4,12,1,3,4,5,2),
 ]
@@ -374,9 +396,14 @@ function quadratic(b,u,v) {
 }
 function simultaneous(b,c,k,x,y) {
   const m=k*x+y,n=x-y
-  return exercise(2,tableAsk('**Solve both equations** for x and y.','**Selesaikan kedua-dua persamaan** bagi x dan y.'),{x,y},
-    ['Each row has its own common base. Change each row into a linear equation in x and y.',
-     'Setiap baris mempunyai asas sepunya sendiri. Tukar setiap baris kepada persamaan linear dalam x dan y.'],
+  const first = formula(pow(b**k,'x')+' × '+pow(b,'y')+' = '+p(b,m))
+  const second = formula(frac(pow(c,'x'),pow(c,'y'))+' = '+p(c,n))
+  return exercise(2,[
+    'Find **one pair (x, y)** that satisfies both '+first+' and '+second+'.',
+    'Cari **satu pasangan (x, y)** yang memenuhi kedua-dua persamaan '+first+' dan '+second+'.',
+  ],{x,y},
+    ['Each equation has its own common base. Change each equation into a linear equation in x and y.',
+     'Setiap persamaan mempunyai asas sepunya sendiri. Tukar setiap persamaan kepada persamaan linear dalam x dan y.'],
     equalRule,[
       s('Rewrite the first base as a power','Tulis semula asas pertama sebagai kuasa',b**k+' = '+p(b,k)),
       s('Add the indices in the first equation','Tambah indeks dalam persamaan pertama',k+'x + y = '+m),
@@ -385,13 +412,16 @@ function simultaneous(b,c,k,x,y) {
       s('Divide to find x','Bahagi untuk mencari x','x = '+x),
       s('Substitute into the first equation','Gantikan ke dalam persamaan pertama','y = '+m+' − '+k+'('+x+') = '+sign(y)),
       s('Check the second equation','Semak persamaan kedua',x+' − ('+sign(y)+') = '+sign(n)),
-    ],['The first row adds the exponents while the quotient in the second row subtracts them. The pair must satisfy both.',
-       'Baris pertama menambah indeks manakala hasil bahagi pada baris kedua menolak indeks. Pasangan itu mesti memenuhi kedua-duanya.'],
-    table([['Row','Baris'],['Equation','Persamaan']],['I',pow(b**k,'x')+' × '+pow(b,'y')+' = '+p(b,m)],['II',pow(c,'x')+' ÷ '+pow(c,'y')+' = '+p(c,n)]))
+    ],['The product in the first equation adds the indices while the quotient in the second equation subtracts them. The pair must satisfy both.',
+       'Hasil darab dalam persamaan pertama menambah indeks manakala hasil bahagi dalam persamaan kedua menolak indeks. Pasangan itu mesti memenuhi kedua-duanya.'])
 }
 function substitute(a,b,m,n) {
   const e=a*m+b*n, expr=pow(2**a,'m')+' × '+pow(2**b,'n')
-  return exercise(2,tableAsk('**Evaluate** '+formula(expr)+'.','**Nilaikan** '+formula(expr)+'.'),value(e<0?'1/'+2**(-e):2**e),
+  const inputs = formula('m = '+sign(m)+', n = '+sign(n))
+  return exercise(2,[
+    'An app takes the inputs '+inputs+' and returns '+formula(expr)+'. **What is the output?**',
+    'Satu aplikasi menerima input '+inputs+' dan mengembalikan '+formula(expr)+'. **Apakah nilai outputnya?**',
+  ],value(e<0?'1/'+2**(-e):2**e),
     ['Use powers of 2 and substitute each signed value in brackets.',
      'Gunakan kuasa bagi 2 dan gantikan setiap nilai bertanda dalam kurungan.'],combinedRule,[
       s('Express the bases as powers of 2','Ungkapkan asas sebagai kuasa bagi 2',2**a+' = '+p(2,a)+', '+2**b+' = '+p(2,b)),
@@ -399,14 +429,16 @@ function substitute(a,b,m,n) {
       s('Substitute before simplifying the signs','Gantikan sebelum meringkaskan tanda',a+'('+sign(m)+') + '+b+'('+sign(n)+') = '+sign(e)),
       s('Evaluate the resulting power','Hitung kuasa yang terhasil',p(2,e)+' = '+(e<0?frac(1,2**(-e)):2**e)),
     ],['The signed exponent multiplies the power of the base. A negative final index calls for a reciprocal.',
-       'Indeks bertanda mendarab kuasa asas. Indeks akhir yang negatif memerlukan salingan.'],pair(sign(m),sign(n),'m','n'))
+       'Indeks bertanda mendarab kuasa asas. Indeks akhir yang negatif memerlukan salingan.'])
 }
 function growth(start,base,end) {
   const total=start*base**end
-  return exercise(2,tableAsk('The same growth factor applies each round. **Which round** first has '+total+' cells?',
-    'Faktor pertumbuhan sama bagi setiap pusingan. **Pusingan manakah** yang mula-mula mempunyai '+total+' sel?'),
-    single('n',end),['Find the multiplier between successive rows. The initial count is a factor, not an extra round.',
-      'Cari faktor pendaraban antara baris berturutan. Bilangan awal ialah faktor, bukan pusingan tambahan.'],start+' × '+pow(base,'n')+' = '+total,[
+  return exercise(2,[
+    'This lab log tracks a cell culture that grows by a **constant multiplier** each round. In which round n does it reach **'+total+' cells**?',
+    'Jadual ini merekodkan kultur sel yang bertambah dengan **faktor pendaraban tetap** pada setiap pusingan. Pada pusingan n yang manakah bilangannya mencapai **'+total+' sel**?',
+  ],
+    single('n',end),['Find the multiplier between consecutive cell counts. The initial count is a factor, not an extra round.',
+      'Cari faktor pendaraban antara bilangan sel yang berturutan. Bilangan awal ialah faktor, bukan pusingan tambahan.'],start+' × '+pow(base,'n')+' = '+total,[
       s('Divide consecutive counts','Bahagi bilangan berturutan',start*base+' ÷ '+start+' = '+base),
       s('Write the number after n rounds','Tulis bilangan selepas n pusingan',start+' × '+pow(base,'n')+' = '+total),
       s('Divide out the initial count','Bahagi dengan bilangan awal',pow(base,'n')+' = '+total/start),
@@ -431,16 +463,30 @@ function radical(b,c) {
 const mixed=[
   substitute(3,2,4,-5),linear(2,2,3,2,8),inverseEq(3,2,4,5),
   radical(5,3),linear(3,3,1,2,11),substitute(4,3,-3,2),
-  exercise(2,tableAsk('Given **a and b**, evaluate `81^{a} × 32^{b} ÷ 9`.','Diberi **a dan b**, nilaikan `81^{a} × 32^{b} ÷ 9`.'),value('3/4'),
+  exercise(2,[
+    'Mei says `81^{a} × 32^{b} ÷ 9` is greater than 1. **Check her claim** by finding the exact value for `a = {3}/{4}` and `b = {−2}/{5}`.',
+    'Mei mengatakan `81^{a} × 32^{b} ÷ 9` lebih besar daripada 1. **Semak dakwaannya** dengan mencari nilai tepat bagi `a = {3}/{4}` dan `b = {−2}/{5}`.',
+  ],value('3/4'),
     ['Use the denominator of each index to identify the root. Keep the negative sign on b.',
      'Gunakan penyebut setiap indeks untuk mengenal pasti punca. Kekalkan tanda negatif pada b.'],rootRule,[
       s('Identify the perfect powers','Kenal pasti kuasa sempurna','81 = 3⁴, 32 = 2⁵'),
       s('Multiply by the given indices','Darab dengan indeks yang diberi','3³ × 2⁻² ÷ 9'),
       s('Convert the negative power','Tukar kuasa negatif','27 × {1}/{4} ÷ 9'),
       s('Cancel the factor of 9','Batalkan faktor 9','{27}/{36} = {3}/{4}'),
-    ],['A negative two-fifths index means take the fifth root, square it and use the reciprocal.',
-       'Indeks negatif dua perlima bermaksud cari punca kelima, kuasa duakan dan ambil salingannya.'],pair(frac(3,4),frac('−2',5),'a','b')),
-  inverseEq(2,3,5,4),growth(6,3,5),quadratic(2,2,5),simultaneous(3,2,2,4,3),
+    ],['Mei’s claim fails because 3/4 is less than 1. The negative index turns the power of 32 into 1/4.',
+       'Dakwaan Mei salah kerana 3/4 kurang daripada 1. Indeks negatif menukarkan kuasa bagi 32 kepada 1/4.']),
+  inverseEq(2,3,5,4),exercise(2,[
+    'In a puzzle game, you start with **6 points**. Each upgrade triples your entire score. **How many upgrades** take you to **1,458 points**?',
+    'Dalam permainan teka-teki, kamu bermula dengan **6 mata**. Setiap naik taraf menjadikan skor kamu tiga kali ganda. **Berapakah bilangan naik taraf** untuk mencapai **1,458 mata**?',
+  ],single('n',5),[
+    'Divide the target score by the starting score. Then ask how often you must multiply by 3.',
+    'Bahagi skor sasaran dengan skor awal. Kemudian tentukan bilangan kali kamu perlu mendarab dengan 3.',
+  ],'6 × 3^{n} = 1458',[
+    s('Model the score after n upgrades','Wakilkan skor selepas n naik taraf','6 × 3^{n} = 1458'),
+    s('Remove the starting factor of 6','Bahagi kedua-dua belah dengan faktor awal 6','3^{n} = 1458 ÷ 6 = 243'),
+    s('Factor the multiplier to count the upgrades','Faktorkan faktor pendaraban untuk mengira naik taraf','243 = 3 × 3 × 3 × 3 × 3 = 3⁵'),
+  ],['The first 6 points are already there at upgrade zero. Each later upgrade contributes one factor of 3.',
+     'Enam mata awal sudah ada sebelum sebarang naik taraf. Setiap naik taraf berikutnya menyumbang satu faktor 3.']),quadratic(2,2,5),simultaneous(3,2,2,4,3),
   exercise(2,['A square has **area** `2^{3x+1}` cm² and **side length** `4^{x−1}` cm. Find **x**.',
     'Sebuah segi empat sama mempunyai **luas** `2^{3x+1}` cm² dan **panjang sisi** `4^{x−1}` cm. Cari **x**.'],
     single('x',5),['Square the whole side length first. Then express the area using base 2.',
@@ -593,15 +639,15 @@ const mastery = [
 // A separate whole-chapter paper. Distractors reflect errors in sign,
 // reciprocals, base conversion and applying the power only to a variable.
 const paper=[
-  objective(signed(3,4,'−'),'0','−162','81'),
-  objective(expand(-2,3,'x',true),'A = −2, k = 3','A = 8, k = 3','A = −6, k = 3'),
-  objective(matchBase('0.5',5,'0.03125',['0.25','0.125','0.0625','0.03125'],true),'k = 4','k = 6','k = 3'),
+  objective(signed(3,4),'0','−162','81'),
+  objective(expand(-2,3,'x'),'A = −2, k = 3','A = 8, k = 3','A = −6, k = 3'),
+  objective(matchBase('0.5',5,'0.03125',['0.25','0.125','0.0625','0.03125']),'k = 4','k = 6','k = 3'),
   objective(mixedNumber(1,2,3,3),frac(125,27),frac('−25',9),frac('−27',125)),
   objective(comparePowers(2,4,3),'32','−16','8'),
   objective(factorPower(2,3,3),'r = 5, s = 6','r = 2, s = 9','r = 6, s = 3'),
   objective(common(2,3,4,7,2,3),'r = 10','r = 25','r = 5'),
   objective(cancel(2,7,3,4,5),'0','4','1'),
-  objective(rootProduct(3,3,-2,2,4,3,'×',true),frac('−8',9),frac(9,8),'72'),
+  objective(rootProduct(3,3,-2,2,4,3,'×'),frac('−8',9),frac(9,8),'72'),
   objective(zeroMix(3,3,5),'3',frac(4,3),'−2'),
   objective(substitute(2,3,3,-3),'8',frac('−1',8),'1'),
   objective(inverseEq(2,2,3,9),'x = 2','x = −1','x = 3'),

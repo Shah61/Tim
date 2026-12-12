@@ -347,6 +347,13 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
   const tunas = mode === 'tunas'
   const tag = TAGS[q.tag] || TAGS.advance
   const totalHints = q.hints?.length || 0
+  const indexDrill = q.id.startsWith('m3c1l_')
+  const isIndices = indexDrill || /^m3c1d?_/.test(q.id)
+  const focusedSolution = isIndices && (phase === 'revealed' || (indexDrill && phase !== 'answer'))
+
+  useEffect(() => {
+    if (focusedSolution && bodyRef.current) bodyRef.current.scrollTop = 0
+  }, [focusedSolution])
 
   const optObj = q.options.find((o, i) => (o.id ?? String(i)) === sel)
   const rightIdx = q.options.findIndex((o) => o.correct)
@@ -363,7 +370,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
     } else {
       setPhase('wrong')
       // make sure the explanation is on screen
-      setTimeout(() => bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' }), 250)
+      if (!indexDrill) setTimeout(() => bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' }), 250)
     }
   }
 
@@ -372,7 +379,10 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
     setResults(r)
     if (idx + 1 >= plan.length) {
       const elapsed = Math.max(1, Math.round((Date.now() - before.current.started) / 60000))
-      nav.replace('Summary', { results: r, before: before.current.skills, minutes: elapsed, mode: params.mode, fixed: 0 }, 'fade')
+      nav.replace('Summary', {
+        results: r, before: before.current.skills, minutes: elapsed, mode: params.mode, fixed: 0,
+        drillLevel: params.drillLevel,
+      }, 'fade')
       return
     }
     setIdx(idx + 1)
@@ -406,7 +416,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
     if (phase !== 'answer') return
     actions.recordAnswer({ qid: q.id, correct: false, conf: 'think', skill: q.skill })
     setPhase('revealed')
-    setTimeout(() => bodyRef.current?.querySelector('.wt')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+    if (!isIndices) setTimeout(() => bodyRef.current?.querySelector('.wt')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
   }
   const hintsOut = totalHints > 0 && hints >= totalHints
 
@@ -459,9 +469,19 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
           <AnimatePresence mode="wait">
             <motion.div key={q.id} initial={{ opacity: 0, x: 60, rotate: 1.5 }} animate={{ opacity: 1, x: 0, rotate: 0 }} exit={{ opacity: 0, x: -60, rotate: -1.5 }} transition={{ type: 'spring', stiffness: 320, damping: 30 }}>
               <div className="pr-meta" style={{ justifyContent: 'space-between' }}>
-                <span className="pr-topic2"><i style={{ background: tag.color }} />{t(q.topic.en, q.topic.ms)}</span>
+                <span className="pr-topic2"><i style={{ background: tag.color }} />{params.drillLevel
+                  ? t(`Level ${params.drillLevel} · ${params.title.en}`, `Tahap ${params.drillLevel} · ${params.title.ms}`)
+                  : t(q.topic.en, q.topic.ms)}</span>
                 <span className="pr-count">{t(`Question ${idx + 1} of ${plan.length}`, `Soalan ${idx + 1} / ${plan.length}`)}</span>
               </div>
+              {focusedSolution ? (
+                <>
+                  {indexDrill && phase !== 'revealed' && <p className={cx('index-drill-result', phase)} role="status">
+                    {phase === 'correct' ? t('Correct', 'Betul') : t('Not quite', 'Belum tepat')}
+                  </p>}
+                  <Walkthrough q={q} tc={tc} t={t} quick={indexDrill} />
+                </>
+              ) : <>
               <div className={q.guide && hints > 0 ? 'pr-guided' : undefined}>
                 <QuestionStem q={q} autoSpeak={tunas} />
               </div>
@@ -502,6 +522,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
                   <button className="ask-ai" onClick={askAI}><Sparkle size={14} weight="fill" /> {t('Still confused? Ask Tim', 'Masih keliru? Tanya Tim')}</button>
                 </motion.div>
               )}
+              </>}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -517,7 +538,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
               </motion.div>
             )}
 
-            {phase === 'correct' && (
+            {phase === 'correct' && !indexDrill && (
               <motion.div key="ok" className="fb fb-ok" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} transition={{ type: 'spring', damping: 26, stiffness: 300 }}>
                 <div className="fb-ok2">
                   <DrawCheck size={52} />
@@ -539,7 +560,7 @@ function KimiaPracticeRun({ plan, pack, ...params }) {
               </motion.div>
             )}
 
-            {(phase === 'wrong' || phase === 'revealed') && (
+            {(phase === 'wrong' || phase === 'revealed' || (indexDrill && phase === 'correct')) && (
               <motion.div key="no" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }} transition={{ duration: 0.25 }}>
                 <Btn kind="ink" block onClick={next} iconRight={<ArrowRight size={18} weight="bold" />}>
                   {isLast ? t('See what changed', 'Lihat perubahan') : t('Next question', 'Soalan seterusnya')}

@@ -46,8 +46,8 @@ export function ChemEq({ eq, small }) {
 }
 
 /** A formula such as pH = −log[H⁺] or M = {n}/{V}. */
-export function Formula({ expr }) {
-  return <MathText upright className="fx-expr">{expr}</MathText>
+export function Formula({ expr, upright = true }) {
+  return <MathText upright={upright} className="fx-expr">{expr}</MathText>
 }
 
 /** The formula box shown under a question stem. */

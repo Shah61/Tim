@@ -185,13 +185,6 @@ export function Topic({ subj, topicId }) {
         </div>
 
         <PracticeModes pack={pack} chapter={x} sets={sets} onObjective={openObjective} />
-        {practiceChapter && (
-          <div className="pad" style={{ marginTop: 12 }}>
-            <Btn kind="ghost" block onClick={() => nav.push('SyllabusChapter', { id: x.id })}>
-              {t('More practice questions', 'Soalan latihan tambahan')}
-            </Btn>
-          </div>
-        )}
 
         {x.sps && (
           <>
@@ -276,6 +269,26 @@ function PracticeModes({ pack, chapter, sets: objSets, onObjective }) {
   const mixBest = speedSets[0] ? speedBest(speedSets[0].id) : null
   const nObj = objSets.reduce((n, s) => n + s.qids.length, 0)
   const nSets = objSets.length
+  const drillLevels = chapter.drillLevels
+
+  const chooseDrillLevel = () => nav.openSheet(close => (
+    <ModeSheet
+      icon={<Stack size={22} weight="fill" />}
+      tone="obj"
+      title={t('Indices drills', 'Latihan indeks')}
+      sub={t('Start at Level 1 or choose a law to revise.', 'Mula di Tahap 1 atau pilih hukum untuk diulang kaji.')}
+      rows={drillLevels.map(level => ({
+        id: level.id,
+        label: {en: `Level ${level.number} · ${level.label.en}`, ms: `Tahap ${level.number} · ${level.label.ms}`},
+        sub: {en: `${level.qids.length} questions`, ms: `${level.qids.length} soalan`},
+      }))}
+      onPick={id => {
+        const level = drillLevels.find(item => item.id === id)
+        close()
+        nav.push('Practice', {mode: 'topic', qids: level.qids, title: level.label, drillLevel: level.number}, 'up')
+      }}
+    />
+  ))
 
   const chooseSpeed = () =>
     nav.openSheet((close) => (
@@ -299,6 +312,14 @@ function PracticeModes({ pack, chapter, sets: objSets, onObjective }) {
         <span className="tiny faint">{t('Pick how you want to drill', 'Pilih cara latihan')}</span>
       </div>
       <div className="pad pm-list">
+        {drillLevels && <Tap className="pm-row obj" onClick={chooseDrillLevel}>
+          <span className="pm-ico"><Stack size={22} weight="fill" /></span>
+          <div className="grow">
+            <b>{t('Indices drills', 'Latihan indeks')}</b>
+            <span>{t(`${drillLevels.length} levels · from the basics`, `${drillLevels.length} tahap · bermula daripada asas`)}</span>
+          </div>
+          <CaretRight size={16} weight="bold" className="faint" />
+        </Tap>}
         {nSets > 0 && <Tap className="pm-row obj" onClick={onObjective}>
           <span className="pm-ico"><ListChecks size={22} weight="fill" /></span>
           <div className="grow">

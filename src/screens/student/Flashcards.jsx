@@ -6,6 +6,7 @@ import { useStore } from '../../lib/store.jsx'
 import { useT } from '../../lib/i18n.js'
 import { Btn, IconBtn } from '../../components/ui.jsx'
 import { useContentT } from '../../components/Question.jsx'
+import { MathText } from '../../components/MathText.jsx'
 import { fx } from '../../components/fx.jsx'
 import { knownCards, setCardKnown, shuffle } from '../../lib/practiceLocal.js'
 import { cx } from '../../lib/util.js'
@@ -306,7 +307,7 @@ function FlashCard({ card, n, of, flipped, onFlip, onRate, tc, t }) {
             <span className="fc-tag">{tc(card.tag)}</span>
             <span className="fc-no num">{String(n).padStart(2, '0')}<i>/{of}</i></span>
           </div>
-          <p className={cx('fc-q', sizeQ(q))}>{q}</p>
+          <p className={cx('fc-q', sizeQ(q))}>{card.deck.startsWith('m3c1d_') ? <MathText prose>{q}</MathText> : q}</p>
           <div className="fc-foot">
             <span className="fc-hint"><ArrowsClockwise size={14} weight="bold" /> {t('Tap to flip', 'Tekan untuk terbalikkan')}</span>
           </div>
@@ -318,7 +319,7 @@ function FlashCard({ card, n, of, flipped, onFlip, onRate, tc, t }) {
             <span className="fc-no num">{String(n).padStart(2, '0')}<i>/{of}</i></span>
           </div>
           <div className={cx('fc-a', sizeA(a), lines.length > 1 && 'rows')}>
-            {lines.map((l, k) => <div key={k} className="fc-a-line">{l}</div>)}
+            {lines.map((l, k) => <div key={k} className="fc-a-line">{card.deck.startsWith('m3c1d_') ? <MathText prose>{l}</MathText> : l}</div>)}
           </div>
           {card.tip && (
             <div className="fc-tip">

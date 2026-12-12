@@ -6,6 +6,7 @@ import { useStore } from '../../lib/store.jsx'
 import { useT } from '../../lib/i18n.js'
 import { Btn, IconBtn } from '../../components/ui.jsx'
 import { useContentT } from '../../components/Question.jsx'
+import { MathText } from '../../components/MathText.jsx'
 import { fx } from '../../components/fx.jsx'
 import { saveSpeedResult, speedBest, shuffle } from '../../lib/practiceLocal.js'
 import { cx } from '../../lib/util.js'
@@ -122,7 +123,7 @@ export function SpeedQuiz({ topicId = 'f4-b6', set }) {
               <motion.div key={item.id + ':' + seed} initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -16 }} transition={{ type: 'spring', stiffness: 380, damping: 32 }}>
                 <div className="sq-card">
                   <span className="sq-n num">{t(`Q${i + 1} of ${items.length}`, `S${i + 1} / ${items.length}`)}</span>
-                  <p className="sq-prompt">{tc(item.prompt)}</p>
+                  <p className="sq-prompt">{topicId === 'F3-1' ? <MathText prose>{tc(item.prompt)}</MathText> : tc(item.prompt)}</p>
                   <p className="sq-ask">{tc(item.ask)}</p>
                 </div>
                 {/* same answer buttons as objective questions (.opts / .opt) */}
@@ -157,7 +158,7 @@ export function SpeedQuiz({ topicId = 'f4-b6', set }) {
                     <div className="tiny faint" style={{ fontWeight: 700, marginBottom: 2 }}>{t('Fix these', 'Betulkan ini')}</div>
                     {wrong.map(({ item: w }) => (
                       <div key={w.id} className="fc-missed-row">
-                        <b>{tc(w.prompt)} — {tc(w.choices.find((c) => c.key === w.answer).label)}</b>
+                        <b>{topicId === 'F3-1' ? <MathText prose>{tc(w.prompt)}</MathText> : tc(w.prompt)} — {tc(w.choices.find((c) => c.key === w.answer).label)}</b>
                         <span>{tc(w.why)}</span>
                       </div>
                     ))}

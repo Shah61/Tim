@@ -11,7 +11,7 @@ import { FORM3_TOPICS } from '../../data/maths/form3/index.js'
 
 const STICKERS = ['🐅', '🦜', '🐘', '🌴', '🥭', '🪁', '🛶', '🦋', '🐢', '🌺', '🐒', '🍍']
 
-export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, fixed = 0 }) {
+export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, fixed = 0, drillLevel }) {
   const nav = useNav()
   const t = useT()
   const lang = useLang()
@@ -20,6 +20,8 @@ export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, f
   const total = results.length
   const correct = results.filter((r) => r.correct).length
   const wrong = total - correct
+  const nextLevel = drillLevel && FORM3_TOPICS.find(topic => topic.id === 'F3-1')
+    ?.drillLevels.find(level => level.number === drillLevel + 1)
   const kid = mode !== 'secondary'
   const sticker = useMemo(() => (kid ? STICKERS.find((s) => !progress.stickers.includes(s)) : null), []) // eslint-disable-line
 
@@ -129,7 +131,12 @@ export function Summary({ results = [], before = {}, minutes = 1, mode: pmode, f
           </Rise>
 
           <div className="sum-cta">
-            <Btn kind="lime" block onClick={done} iconRight={<ArrowRight size={18} weight="bold" />} className={kid ? 'chunky' : ''}>
+            {nextLevel && <Btn kind="lime" block iconRight={<ArrowRight size={18} weight="bold" />} onClick={() => nav.replace('Practice', {
+              mode: 'topic', qids: nextLevel.qids, title: nextLevel.label, drillLevel: nextLevel.number,
+            }, 'fade')}>
+              {t(`Level ${nextLevel.number} · ${nextLevel.label.en}`, `Tahap ${nextLevel.number} · ${nextLevel.label.ms}`)}
+            </Btn>}
+            <Btn kind={nextLevel ? 'glass' : 'lime'} block onClick={done} iconRight={<ArrowRight size={18} weight="bold" />} className={kid ? 'chunky' : ''}>
               {pmode === 'topic' ? t('Back to chapter', 'Kembali ke bab') : t('Back to home', 'Kembali ke utama')}
             </Btn>
             {cardTopic && (

@@ -65,22 +65,34 @@ function parse(s, up = false, prose = false) {
         continue
       }
     }
-    if (ch === '√' && s[i + 1] === '(') {
-      const close = matchParen(s, i + 1)
+    const rootDegrees = '⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ'
+    const index = rootDegrees.indexOf(ch)
+    const indexed = index >= 0 && s[i + 1] === '√'
+    const degree = ch === '∛' ? '3' : ch === '∜' ? '4' : indexed ? (index === 10 ? 'n' : String(index)) : null
+    const opening = i + (indexed ? 2 : 1)
+    if ((ch === '√' || degree) && s[opening] === '(') {
+      const close = matchParen(s, opening)
       if (close > 0) {
         flush()
         out.push(
-          <span className="mt-root" key={'r' + i}>
+          <span className={'mt-root'+(degree ? ' mt-root-indexed' : '')} key={'r' + i}>
+            {degree && <span className="mt-root-degree" aria-hidden="true">{degree}</span>}
             <svg className="mt-radic" viewBox="0 0 10 24" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0.6 14.5 L2.8 13 L5.6 23.2 L9.6 0.9 L10 0.9" />
             </svg>
-            <span className="mt-sr">√</span>
-            <span className="mt-rad">{parse(s.slice(i + 2, close), up)}</span>
+            <span className="mt-sr">{degree ? degree+'√' : '√'}</span>
+            <span className="mt-rad">{parse(s.slice(opening + 1, close), up)}</span>
           </span>,
         )
         i = close + 1
         continue
       }
+    }
+    if (ch === '×') {
+      flush()
+      out.push(<span className="mt-times" key={'times'+i}>×</span>)
+      i++
+      continue
     }
     // a^{m + n}, 8^{{2}/{3}}: a raised index (may hold a fraction or letters)
     if (ch === '^' && s[i + 1] === '{') {

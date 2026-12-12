@@ -220,7 +220,7 @@ Put expressions in backticks (`` `x² − 4x + 3` ``) so letters are drawn as ma
 
 | Chapter | Set 1 | Practice (15/subtopic) | Practice diagrams | Flash cards | Speed quiz |
 |---|---|---|---|---|---|
-| F3 Ch 1 Indices | ✅ 14 | ✅ 75 (15 + 60) | 19 | ✅ 72 | ✅ 60 items |
+| F3 Ch 1 Indices | ✅ 14 | ✅ 75 (15 + 60) | 0 | ✅ 72 | ✅ 60 items |
 | F3 Ch 2 Standard Form | ✅ 14 | ✅ 30 | 16 | ✅ 72 | ✅ 60 items |
 | F3 Ch 3 Consumer Mathematics | ✅ 14 | ✅ 30 | 20 | ✅ 72 | ✅ 60 items |
 | F3 Ch 4 Scale Drawings | ✅ 14 | ✅ 15 | 12 | ✅ 72 | ✅ 60 items |
